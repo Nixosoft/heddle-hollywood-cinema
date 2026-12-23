@@ -1,0 +1,72 @@
+# ENERGY PORTAL — VFX element: a swirling interdimensional portal ignites from a spark,
+# counter-rotating energy rings and arcs spin around a turbulent core, sparks are pulled
+# inward, and a shockwave ring bursts outward on ignition. Sub riser + impact in the audio.
+scene "VFX — Energy Portal Ignition" {
+  canvas: 1920x804
+  fps: 24
+  duration: 8s
+  lang: en
+  seed: 17
+  background: "radial-gradient(ellipse at 50% 50%, #0a0f22, #020308 70%)"
+
+  layer sound: audio {
+    sequence: stack(
+      note("<c2 c2>").s("sawtooth").lpf(200 + 900*min(t/3, 1)).gain(0.35),
+      s("white").lpf(800).decay(1.2).struct("x ~ ~ ~ ~ ~ ~ ~").gain(0.5),
+      s("pink").hpf(3000).gain(0.05)
+    ).bpm(60)
+    fadeIn: 0.2s; fadeOut: 1.2s
+  }
+
+  layer haze: canvas { at: [0, 0]; w: 1920; h: 804; pattern: "nebula"; hue: 250; speed: 0.15; opacity: 0.25 }
+
+  # portal assembly centred with at: center
+  layer portal: group {
+    transform: { scale: keys{ 0s: 0.02; 0.6s: 0.1; 1.4s: 1.12 ease outExpo; 2s: 1 ease outCubic } }
+    opacity: keys{ 0s: 0; 0.4s: 1 }
+
+    layer outerGlow: shape.circle { at: center; radius: 300; fill: "radial-gradient(circle at 50% 50%, rgba(120,90,255,0), rgba(120,90,255,0) 70%, rgba(150,120,255,0.55) 88%, rgba(80,200,255,0) 100%)"
+      blend: "add"; transform: { scaleX: 0.82 } }
+    layer core: shape.circle { at: center; radius: 250; opacity: 0.9; fill: "radial-gradient(circle at 50% 50%, #d8ccff, #7a5cf0 28%, #2a1d78 60%, rgba(10,8,40,0) 100%)"
+      blend: "add"; transform: { scaleX: 0.82; scale: 1 + 0.03*sin(t*5) } }
+    layer swirlA: shape.arc { at: center; radius: 262; inner: 0.86; start: 140*t; end: 140*t + 250; fill: "#b9a6ff"; blend: "add"; opacity: 0.85
+      transform: { scaleX: 0.84 }; filter: [ glow(18, 0.8) ] }
+    layer swirlB: shape.arc { at: center; radius: 284; inner: 0.93; start: -90*t + 40; end: -90*t + 200; fill: "#6fe0ff"; blend: "add"; opacity: 0.8
+      transform: { scaleX: 0.84 }; filter: [ glow(14, 0.7) ] }
+    layer swirlC: shape.arc { at: center; radius: 236; inner: 0.9; start: 220*t + 120; end: 220*t + 210; fill: "#ff8ae0"; blend: "add"; opacity: 0.55
+      transform: { scaleX: 0.84 } }
+    layer rim: shape.circle { at: center; radius: 262; fill: "transparent"; stroke: "#d8ccff"; strokeWidth: 5; blend: "add"; opacity: 0.9
+      transform: { scaleX: 0.84 }; filter: [ glow(22, 1) ] }
+  }
+
+  # ignition flash
+  layer flash: shape.circle { at: center; radius: 60; fill: "#ffffff"; blend: "add"; filter: [ glow(80, 2) ]
+    transform: { scale: keys{ 0.9s: 0.2; 1.4s: 6 ease outCubic } }
+    opacity: keys{ 0.9s: 0; 1.2s: 0.9; 1.9s: 0 } }
+  # shockwave
+  layer shock: shape.circle { at: center; radius: 270; fill: "transparent"; stroke: "#cfe8ff"; strokeWidth: 6; blend: "add"
+    transform: { scale: keys{ 1.2s: 0.6; 2.6s: 3.2 ease outCubic }; scaleY: 1 }
+    opacity: keys{ 1.2s: 0.8; 2.6s: 0 } }
+
+  # sparks pulled toward the portal
+  layer sparks: particles {
+    seed: 9; blend: add; from: 1.2s
+    emit: { shape: circle, at: [960, 402], radius: 620, rate: 90 }
+    init: { angle: 0, angleSpread: 360, speed: -120, speedSpread: 50, life: 2.4, lifeSpread: 0.8,
+            size: 4, sizeSpread: 2.5, color: "#c9b8ff" }
+    forces: { turbulence: 60, turbulenceFreq: 0.6 }
+    over_life: { opacity: keys{ 0: 0; 0.2: 1; 0.85: 0.8; 1: 0 } }
+    sprite: glow
+  }
+  # embers drifting up
+  layer embers: particles {
+    seed: 2; blend: add
+    emit: { shape: box, at: [960, 760], w: 1400, h: 40, rate: 18 }
+    init: { angle: 90, angleSpread: 25, speed: 40, speedSpread: 20, life: 6, lifeSpread: 2, size: 3, sizeSpread: 2, color: "#ffb070" }
+    forces: { turbulence: 70, turbulenceFreq: 0.4 }
+    over_life: { opacity: keys{ 0: 0; 0.15: 0.8; 1: 0 } }
+    sprite: glow
+  }
+
+  layer finish: adjustment { filter: [ look("scifi", 0.3), grain(0.2, 1.2, 0.05), vignette(0.6) ] }
+}
