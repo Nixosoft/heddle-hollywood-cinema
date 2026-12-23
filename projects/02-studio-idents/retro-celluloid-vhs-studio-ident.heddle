@@ -1,0 +1,59 @@
+# RETRO STUDIO IDENT — celluloid / VHS. A film-leader countdown with rotating sweep hand and
+# grease-pencil marks gives way to a chrome 80s wordmark on a sunset grid, finished with VHS
+# tracking noise, chroma bleed and scanlines.
+scene "Sunset Reel Home Video — Retro Celluloid / VHS Ident" {
+  canvas: 1440x1080
+  fps: 24
+  duration: 9s
+  lang: en
+  background: "#0a0708"
+
+  layer sound: audio {
+    sequence: stack(
+      s("bd*4").gain(0.9),
+      s("~ cp ~ cp").room(0.3).gain(0.6),
+      s("hh*8").gain(0.3),
+      note("<a1 a1 f1 g1>*2").s("sawtooth").lpf(700).gain(0.6),
+      chord("<Am F C G>").voicing().s("supersaw").lpf(2200).room(0.4).gain(0.35)
+    ).bpm(112)
+    from: 3s
+    fadeIn: 0.2s; fadeOut: 1.2s
+  }
+
+  seq {
+    # ---- film leader countdown ----
+    clip 3s {
+      layer leader: solid { fill: "#cdbf9f" }
+      layer ring: shape.circle { at: center; radius: 330; fill: "transparent"; stroke: "#2a241c"; strokeWidth: 6 }
+      layer cross1: shape.rect { at: [0, 538]; w: 1440; h: 3; fill: "#2a241c" }
+      layer cross2: shape.rect { at: [718, 0]; w: 3; h: 1080; fill: "#2a241c" }
+      layer hand: shape.rect { at: [716, 210]; w: 8; h: 330; fill: "#2a241c"; origin: [720, 540]
+        transform: { rotate: 360 * fract(t) } }
+      layer num: text { content: "" + (3 - floor(t)); font: display; size: 420; weight: 800; fill: "#2a241c"; at: center }
+      layer scratch: shape.rect { at: [300, 0]; w: 2; h: 1080; fill: "#3a3024"; opacity: 0.5
+        transform: { x: 200 * noise(t*7) } }
+      layer dirt: adjustment { filter: [ grain(0.6, 2.0, 0.1), vignette(0.35) ] }
+    }
+    # ---- 80s chrome ident ----
+    clip 6s {
+      layer sky: solid { fill: "linear-gradient(180deg, #1a0636, #6a1b6d 45%, #ff5e62 70%, #ffb347)" }
+      layer sun: shape.circle { at: center; radius: 260; fill: "linear-gradient(180deg, #ffe27a, #ff4f81)"; transform: { y: 40 } }
+      layer sunbars: shape.rect { at: [0, 560]; w: 1440; h: 10; fill: "#6a1b6d"
+        repeater: { copies: 7, x: 0, y: 34 } }
+      layer grid: canvas { at: [0, 700]; w: 1440; h: 380; pattern: "checker"; hue: 300; size: 60; speed: 1.2; opacity: 0.0 }
+      layer horizon: shape.rect { at: [0, 700]; w: 1440; h: 3; fill: "#ff8ad8"; filter: [ glow(20, 1.5) ] }
+      layer gl1: shape.rect { at: [0, 740]; w: 1440; h: 2; fill: "#d95cff"; opacity: 0.7
+        repeater: { copies: 8, x: 0, y: 44 } }
+      layer chrome: text { content: "SUNSET REEL"; font: display; size: 170; weight: 800; tracking: 6
+        fill: "linear-gradient(180deg, #ffffff, #9fd8ff 45%, #2a4a9a 50%, #f0f6ff)"; at: center
+        transform: { y: -120; scale: keys{ 0s: 1.6; 0.8s: 1 ease outBack } }
+        in: fade over 300ms
+        filter: [ stroke(4, "#1a0636"), glow(24, 0.8) ] }
+      layer hv: text { content: "H O M E   V I D E O"; font: body; size: 44; tracking: 16; fill: "#ffe27a"
+        at: center; transform: { y: 10 }
+        from: 1.0s; in: rise(30) + fade over 600ms ease outCubic
+        filter: [ glow(12, 0.8) ] }
+      layer tape: adjustment { filter: [ vhs(0.55), scanlines(0.3), fringe(3), grain(0.25, 1.4, 0.1) ] }
+    }
+  }
+}
