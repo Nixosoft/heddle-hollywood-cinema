@@ -1,0 +1,62 @@
+# LOCATION LOCATOR — "24 HOURS EARLIER" style locator. A stylised top-down city map pans
+# slowly, a red pin drops onto the target with a ripple, a leader line draws out to a
+# location label block, and a time stamp types in beneath it.
+scene "Locator — Reykjavik, 24 Hours Earlier" {
+  canvas: 1920x804
+  fps: 24
+  duration: 8s
+  lang: en
+  seed: 4
+  background: "#0d141c"
+
+  layer sound: audio {
+    sequence: stack(
+      note("<d2 d2 a1 c2>").s("sawtooth").lpf(260).gain(0.35),
+      s("white").hpf(3000).decay(0.05).struct("~ ~ ~ x").gain(0.12)
+    ).slow(2).bpm(70)
+    fadeIn: 0.5s; fadeOut: 1.2s
+  }
+
+  # stylised map: drifting blocks of city, water, roads
+  layer map: group {
+    transform: { x: -40 + 8*t; y: 20 - 4*t; scale: 1.05 }
+    layer water: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[0, 0], [620, 0], [560, 180], [700, 330], [520, 520], [600, 804], [0, 804]]
+      fill: "#0a2233" }
+    layer blocks: canvas { at: [-200, -200]; w: 2400; h: 1300; pattern: "cells"; hue: 210; count: 22; speed: 0; opacity: 0.16 }
+    layer road1: shape.rect { at: [-200, 380]; w: 2400; h: 6; fill: "#3d5266"; opacity: 0.7; transform: { rotate: -6 } }
+    layer road2: shape.rect { at: [-200, 600]; w: 2400; h: 4; fill: "#3d5266"; opacity: 0.6; transform: { rotate: 3 } }
+    layer road3: shape.rect { at: [1180, -200]; w: 5; h: 1300; fill: "#3d5266"; opacity: 0.7; transform: { rotate: 8 } }
+    layer road4: shape.rect { at: [820, -200]; w: 3; h: 1300; fill: "#3d5266"; opacity: 0.5; transform: { rotate: -4 } }
+    layer road5: shape.rect { at: [-200, 150]; w: 2400; h: 3; fill: "#3d5266"; opacity: 0.5; transform: { rotate: 2 } }
+
+    # target point (map coords ~ (1240, 400))
+    layer ripple1: shape.circle { at: [1240 - 60*fract(t/1.6), 400 - 60*fract(t/1.6)]; radius: 60*fract(t/1.6) + 0.01
+      fill: "transparent"; stroke: "#ff4b3e"; strokeWidth: 3; opacity: (t > 1.4 ? 1 : 0) * (1 - fract(t/1.6)) }
+    layer ripple2: shape.circle { at: [1240 - 100*fract(t/1.6 - 0.3), 400 - 100*fract(t/1.6 - 0.3)]; radius: 100*fract(t/1.6 - 0.3) + 0.01
+      fill: "transparent"; stroke: "#ff4b3e"; strokeWidth: 2; opacity: (t > 1.9 ? 0.6 : 0) * (1 - fract(t/1.6 - 0.3)) }
+    layer pinShadow: shape.circle { at: [1226, 394]; radius: 14; fill: "rgba(0,0,0,0.5)"; transform: { scaleY: 0.45 } }
+    layer pin: shape.circle { at: [1224, 384]; radius: 16; fill: "#ff4b3e"; stroke: "#ffffff"; strokeWidth: 3
+      filter: [ shadow(0, 6, 14, "rgba(0,0,0,0.7)") ]
+      transform: { y: keys{ 0.6s: -500; 1.3s: 0 ease inQuad; 1.45s: -26 ease outQuad; 1.6s: 0 ease inQuad }
+                   scale: keys{ 0.6s: 0; 0.8s: 1 } } }
+  }
+
+  # leader line and label (screen-fixed)
+  layer leader: shape.rect { at: [1290, 392]; w: 190; h: 2; fill: "#ff4b3e"
+    transform: { scaleX: keys{ 1.7s: 0; 2.4s: 1 ease outExpo } } }
+  layer labelBar: shape.rect { at: [1480, 330]; w: 6; h: 130; fill: "#ff4b3e"
+    transform: { scaleY: keys{ 2.2s: 0; 2.8s: 1 ease outExpo } } }
+  layer place: text { content: "REYKJAVÍK"; font: display; size: 78; weight: 800; tracking: 6; fill: "#f4f1ea"; at: [1510, 326]
+    filter: [ shadow(0, 4, 18, "rgba(0,0,0,0.9)") ]
+    from: 2.4s; types: mask(dir: left, dur: 900ms, ease: outExpo, based: chars, each: 25ms) }
+  layer country: text { content: "ICELAND  ·  64.1466° N, 21.9426° W"; font: mono; size: 24; tracking: 3; fill: "#b9c6d3"; at: [1512, 420]
+    from: 3.2s; in: fade over 700ms }
+  layer when: text { content: "24 HOURS EARLIER"; font: body; size: 26; tracking: 10; fill: "#ff6a5c"; at: [124, 640]
+    filter: [ shadow(0, 3, 12, "rgba(0,0,0,0.9)") ]
+    from: 3.8s; in: rise(18) + fade over 800ms ease outCubic }
+  layer rule: shape.rect { at: [124, 690]; w: 300; h: 2; fill: "#ff6a5c"
+    transform: { scaleX: keys{ 4s: 0; 5s: 1 ease outExpo } } }
+
+  layer finish: adjustment { filter: [ look("thriller", 0.4), grain(0.3, 1.2, 0.07), vignette(0.6) ] }
+}
