@@ -1,0 +1,83 @@
+# EXPLOSION FIREBALL — VFX element on black (for screen/add compositing): a shockwave
+# ring, a fireball of layered hot particles that bloom and cool into smoke, sparks and
+# debris flung outward with gravity, and embers lingering. Boom + rumble in the audio.
+scene "VFX — Explosion Fireball" {
+  canvas: 1920x804
+  fps: 24
+  duration: 7s
+  lang: en
+  seed: 31
+  background: "#000000"
+
+  layer sound: audio {
+    sequence: stack(
+      s("brown").lpf(220).decay(3.5).struct("x ~ ~ ~ ~ ~ ~").gain(0.9),
+      s("white").lpf(2500).decay(0.6).struct("x ~ ~ ~ ~ ~ ~").gain(0.5),
+      note("c1").s("sine").decay(2.5).struct("x ~ ~ ~ ~ ~ ~").gain(0.7)
+    ).bpm(60)
+    fadeOut: 1s
+  }
+
+  # initial flash
+  layer flash: solid { fill: "#fff2d8"; blend: "add"
+    opacity: keys{ 0s: 0; 0.08s: 0.85; 0.35s: 0.15; 0.8s: 0 } }
+
+  # shockwave ring
+  layer shock: shape.circle { at: center; radius: 120; fill: "transparent"; stroke: "#ffd9a0"; strokeWidth: 10; blend: "add"
+    transform: { scale: keys{ 0.05s: 0.2; 1.1s: 7 ease outCubic }; scaleY: 0.7 }
+    opacity: keys{ 0.05s: 0.9; 1.1s: 0 } }
+
+  # fireball core glow
+  layer core: shape.circle { at: center; radius: 200; blend: "add"
+    fill: "radial-gradient(circle at 50% 50%, #fff4d0, #ffb347 30%, #ff5a1f 60%, rgba(120,20,0,0) 100%)"
+    transform: { y: keys{ 0s: 40; 4s: -60 }; scale: keys{ 0s: 0.1; 0.5s: 1.25 ease outExpo; 1.6s: 1.5 ease outCubic; 4s: 1.9 }
+                 scaleX: 1.15 }
+    opacity: keys{ 0s: 0; 0.15s: 1; 1.8s: 0.8; 3.6s: 0 } }
+
+  # fire particles
+  layer fire: particles {
+    seed: 4; blend: add
+    emit: { shape: circle, at: [960, 440], radius: 90, rate: 260, until: 1.4s }
+    init: { angle: 90, angleSpread: 150, speed: 150, speedSpread: 110, life: 2.2, lifeSpread: 0.8,
+            size: 70, sizeSpread: 40, color: "#ff8a2a" }
+    forces: { gravity: -60, turbulence: 120, turbulenceFreq: 0.5, drag: 0.6 }
+    over_life: { size: keys{ 0: 0.4; 0.3: 1.2; 1: 1.8 }
+                 color: keys{ 0: "#fff1b8"; 0.25: "#ffb03a"; 0.6: "#e03a12"; 1: "#3a2a26" }
+                 opacity: keys{ 0: 0; 0.1: 0.9; 0.6: 0.6; 1: 0 } }
+    sprite: glow
+  }
+
+  # smoke rolling up after
+  layer smoke: particles {
+    seed: 7; from: 0.8s
+    emit: { shape: circle, at: [960, 420], radius: 160, rate: 40 }
+    init: { angle: 90, angleSpread: 70, speed: 60, speedSpread: 30, life: 4.5, lifeSpread: 1.2,
+            size: 120, sizeSpread: 60, color: "#3b3633" }
+    forces: { gravity: -30, turbulence: 80, turbulenceFreq: 0.3 }
+    over_life: { size: keys{ 0: 0.6; 1: 2.2 }; opacity: keys{ 0: 0; 0.2: 0.45; 1: 0 } }
+    sprite: glow
+  }
+
+  # sparks
+  layer sparks: particles {
+    seed: 12; blend: add; motionBlur: true; shutter: 1.2; mbSamples: 10
+    emit: { shape: point, at: [960, 440], rate: 900, until: 0.25s }
+    init: { angle: 90, angleSpread: 180, speed: 900, speedSpread: 500, life: 1.8, lifeSpread: 0.8,
+            size: 4, sizeSpread: 2, color: "#ffd27a" }
+    forces: { gravity: 700, drag: 0.25 }
+    over_life: { opacity: keys{ 0: 1; 0.7: 0.8; 1: 0 } }
+    sprite: glow
+  }
+
+  # debris chunks
+  layer debris: particles {
+    seed: 21; motionBlur: true; shutter: 1; mbSamples: 8
+    emit: { shape: point, at: [960, 450], rate: 260, until: 0.2s }
+    init: { angle: 90, angleSpread: 170, speed: 650, speedSpread: 350, life: 3, lifeSpread: 0.6,
+            size: 12, sizeSpread: 8, color: "#2a2320" }
+    forces: { gravity: 900, drag: 0.15 }
+    over_life: { opacity: keys{ 0: 1; 0.85: 1; 1: 0 } }
+  }
+
+  layer finish: adjustment { filter: [ look("blockbuster", 0.25), grain(0.22, 1.2, 0.05), vignette(0.5) ] }
+}
