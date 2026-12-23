@@ -1,0 +1,26 @@
+// @category 03-trailer-cards
+// @features glitch, flash, seq
+// @description Three flash-cut trailer cards tear between titles.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Glitch Flash Cuts" {
+  canvas: 1920x804
+  fps: 24
+  duration: 4.5s
+  background: "#050506"
+  seq {
+    clip 1.2s {
+      layer a: text { content: "NO WITNESSES"; font: display; size: 84; fill: "#ffffff"; at: center; filter: [ glitch(0.7), rgbSplit(12) ] }
+      layer fa: solid { fill: "#ffffff"; opacity: 0.8 -> 0 over 120ms }
+    }
+    clip 1.2s {
+      layer b: text { content: "NO LEDGER"; font: display; size: 84; fill: "#ffffff"; at: center; filter: [ slices(0.8, 16), rgbSplit(10) ] }
+      layer fb: solid { fill: "#ffffff"; opacity: 0.8 -> 0 over 120ms }
+    }
+    clip 2.1s {
+      layer c: text { content: "ZERO DAY LEDGER"; font: display; size: 72; fill: "#f0c36a"; at: center; tracking: 8; in: fade over 200ms }
+    }
+  }
+  use FilmLook(grainAmt: 0.22, vig: 0.4)
+}

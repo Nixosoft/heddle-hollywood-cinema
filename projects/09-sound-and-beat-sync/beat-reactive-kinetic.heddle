@@ -1,0 +1,17 @@
+// @category 09-sound-and-beat-sync
+// @features beat-sync, expressions, procedural-audio
+// @description Kinetic type punches on kick, snare, and hats.
+heddle "0.47"
+scene "Beat Reactive Kinetic" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 8s
+  background: "#08090c"
+  layer beat: audio {
+    sequence: { bpm: 110, lanes: { kick: "X...X...X...X...", snare: "....X.......X...", hat: "x.x.x.x.x.x.x.x." } }
+    gain: 0.75
+  }
+  layer k: text { content: "KICK"; font: display; size: 120; fill: "#f0c36a"; at: center; transform: { y: -160, scale: 1 + 0.2 * audio.kick } }
+  layer s: text { content: "SNARE"; font: display; size: 90; fill: "#ff8aaa"; at: center; transform: { scale: 1 + 0.16 * audio.snare } }
+  layer h: text { content: "HATS"; font: display; size: 64; fill: "#9fd4ff"; at: center; transform: { y: 160 }; opacity: 0.4 + 0.6 * audio.hats }
+}

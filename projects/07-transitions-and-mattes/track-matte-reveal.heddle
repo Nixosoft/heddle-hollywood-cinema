@@ -1,0 +1,13 @@
+// @category 07-transitions-and-mattes
+// @features track-matte, text
+// @description Title revealed through a growing circular matte.
+heddle "0.47"
+scene "Track Matte Reveal" {
+  canvas: 1920x804
+  fps: 24
+  duration: 4.5s
+  background: "#08090c"
+  layer plate: solid { fill: "linear-gradient(120deg, #2a1a10, #101828)" }
+  layer hole: shape.circle { at: center; radius: 10 -> 900 over 1.4s ease outCubic after 0.3s; fill: white }
+  layer title: text { content: "REVEAL"; font: display; size: 140; fill: "#f3ead4"; at: center; tracking: 16; matte: hole }
+}

@@ -1,0 +1,14 @@
+// @category 09-sound-and-beat-sync
+// @features procedural-audio, expressions
+// @description Thriller heartbeat: low pulse drives a vignette and title.
+heddle "0.47"
+using "@/components/film-look.heddle"
+scene "Heartbeat Thriller" {
+  canvas: 1920x804
+  fps: 24
+  duration: 8s
+  background: "#080406"
+  layer heart: audio { sequence: { bpm: 72, lanes: { kick: "X.......X......." } }; gain: 0.8; fx: [ lowpass(freq: 180) ] }
+  layer title: text { content: "STILL HERE"; font: display; size: 72; fill: "#e8d8d0"; at: center; transform: { scale: 1 + 0.05 * audio.kick } }
+  use FilmLook(grainAmt: 0.26, vig: 0.55)
+}

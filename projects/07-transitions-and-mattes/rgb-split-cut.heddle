@@ -1,0 +1,16 @@
+// @category 07-transitions-and-mattes
+// @features rgbSplit, seq
+// @description RGB-split cut between two kinetic titles.
+heddle "0.47"
+scene "RGB Split Cut" {
+  canvas: 1920x804
+  fps: 24
+  duration: 3.6s
+  background: "#050506"
+  seq {
+    transition rgbSplit { over: 0.4
+      clip 1.6s { layer a: text { content: "SIGNAL"; font: display; size: 90; fill: white; at: center } }
+      clip 1.6s { layer b: text { content: "LOST"; font: display; size: 90; fill: white; at: center } }
+    }
+  }
+}

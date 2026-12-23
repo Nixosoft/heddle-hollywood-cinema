@@ -1,0 +1,19 @@
+// @category 06-vfx-and-3d-elements
+// @features matter, liquid
+// @description Nebula plate poured as liquid with splash and settle.
+heddle "0.47"
+
+scene "Liquid Nebula" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 6s
+  background: "#04050c"
+  layer liquid: matter {
+    src: "@/assets/plates/nebula.png"
+    look: "liquid"
+    flow: 0.8
+    splash: 0.4
+    settle: 0.5
+    shine: 0.6
+  }
+}

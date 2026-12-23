@@ -1,0 +1,20 @@
+// @category 04-scifi-huds-and-fui
+// @features HUD, expressions, type
+// @description Orbital telemetry board: apoapsis, inclination, and a live clock.
+heddle "0.47"
+
+scene "Orbital Telemetry" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 6s
+  background: "#050814"
+  layer frame: shape.rect { at: [80, 80]; w: 1760; h: 920; fill: "transparent"; stroke: "#3d6f99"; strokeWidth: 2 }
+  layer title: text { content: "ORBITAL TELEMETRY  ·  VEHICLE NX-17"; font: mono; size: 24; fill: "#8fd0ff"; at: [120, 110] }
+  layer apo: text { content: "APO   412.8 KM"; font: mono; size: 36; fill: "#e8f4ff"; at: [140, 240] }
+  layer peri: text { content: "PERI  188.2 KM"; font: mono; size: 36; fill: "#e8f4ff"; at: [140, 310] }
+  layer inc: text { content: "INC   51.62 DEG"; font: mono; size: 36; fill: "#e8f4ff"; at: [140, 380] }
+  layer vel: text { content: "VEL   7.66 KM/S"; font: mono; size: 36; fill: "#f0c36a"; at: [140, 450] }
+  layer orbit: shape.circle { at: [1320, 540]; radius: 220; fill: "transparent"; stroke: "#3d6f99"; strokeWidth: 2 }
+  layer craft: shape.circle { at: [1320, 540]; radius: 8; fill: "#f0c36a"; transform: { x: 220 * cos(t * 0.7), y: 220 * sin(t * 0.7) } }
+  layer clock: text { content: "MET  00:14:22"; font: mono; size: 28; fill: "#8fd0ff"; at: [140, 880] }
+}

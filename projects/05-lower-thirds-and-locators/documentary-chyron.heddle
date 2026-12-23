@@ -1,0 +1,16 @@
+// @category 05-lower-thirds-and-locators
+// @features lower-third, components
+// @description Documentary chyron for a cinematographer interview.
+heddle "0.47"
+using "@/components/lower-third.heddle"
+using "@/components/film-look.heddle"
+
+scene "Documentary Chyron" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "#12151c"
+  layer plate: solid { fill: "linear-gradient(120deg, #1c2433, #10141c)" }
+  use CinemaLower(name: "MARA ELLISON", role: "Director of Photography  ·  THE LONG COUNT", accent: "#d4b483")
+  use FilmLook(grainAmt: 0.16, vig: 0.3)
+}

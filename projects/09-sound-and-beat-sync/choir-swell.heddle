@@ -1,0 +1,19 @@
+// @category 09-sound-and-beat-sync
+// @features procedural-audio, spectrum
+// @description Choir-like pad swell under a prestige title.
+heddle "0.47"
+using "@/components/film-look.heddle"
+scene "Choir Swell" {
+  canvas: 1920x804
+  fps: 24
+  duration: 8s
+  background: "#0e0d0c"
+  layer pad: audio {
+    sequence: note("<[c3,eb3,g3,bb3]>").s("pad").gain(0.4)
+    gain: 0.1 -> 0.55 over 4s
+    fx: [ space(room: "church", mix: 0.45), shimmer(mix: 0.2) ]
+  }
+  layer title: text { content: "AFTER THE QUIET"; font: display; size: 64; fill: "#f3ead4"; at: center; tracking: 8; opacity: 0.3 + 0.7 * audio.level }
+  layer bars: spectrum { at: [360, 560]; w: 1200; h: 120; bars: 36; color: "#cbb48a" }
+  use FilmLook(grainAmt: 0.16, vig: 0.38)
+}

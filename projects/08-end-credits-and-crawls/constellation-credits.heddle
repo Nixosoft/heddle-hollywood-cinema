@@ -1,0 +1,19 @@
+// @category 08-end-credits-and-crawls
+// @features particles, type
+// @description Credits as named stars in a small constellation.
+heddle "0.47"
+scene "Constellation Credits" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 6s
+  background: "#03050c"
+  layer s1: shape.circle { at: [620, 360]; radius: 4; fill: "#f0c36a" }
+  layer s2: shape.circle { at: [860, 300]; radius: 4; fill: "#f0c36a" }
+  layer s3: shape.circle { at: [1100, 380]; radius: 4; fill: "#f0c36a" }
+  layer s4: shape.circle { at: [980, 560]; radius: 4; fill: "#f0c36a" }
+  layer n1: text { content: "MARLOW"; font: mono; size: 18; fill: "#dce8ff"; at: [640, 350] }
+  layer n2: text { content: "ELLISON"; font: mono; size: 18; fill: "#dce8ff"; at: [880, 290] }
+  layer n3: text { content: "REED"; font: mono; size: 18; fill: "#dce8ff"; at: [1120, 370] }
+  layer n4: text { content: "SOLANO"; font: mono; size: 18; fill: "#dce8ff"; at: [1000, 550] }
+  layer title: text { content: "THE LAST ARMADA"; font: display; size: 36; fill: "#f0c36a"; at: center; transform: { y: 280 }; tracking: 8 }
+}

@@ -1,0 +1,14 @@
+// @category 08-end-credits-and-crawls
+// @features title-card, film-look
+// @description Prestige end card: title, then a held black.
+heddle "0.47"
+using "@/components/title-card.heddle"
+using "@/components/film-look.heddle"
+scene "Prestige End Card" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#0e0d0c"
+  use TitleCard(eyebrow: "A NORTHLINE FILM", title: "AFTER THE QUIET", accent: "#cbb48a")
+  use FilmLook(grainAmt: 0.16, vig: 0.36)
+}

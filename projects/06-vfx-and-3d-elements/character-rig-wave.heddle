@@ -1,0 +1,17 @@
+// @category 06-vfx-and-3d-elements
+// @features rig, skeleton, 3D
+// @description Character rig: Heddle wave pose as a lit GLB on a dark stage.
+heddle "0.47"
+using "@/components/camera-rig.heddle"
+using "@/components/film-look.heddle"
+
+scene "Character Rig Wave" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "#101218"
+  use StageLights(keyColor: "#ffe0c0", rimColor: "#8ab4ff")
+  layer person: model { src: "@/assets/rigs/thinking.glb"; at: center; w: 520; h: 900; transform: { rotateY: 12 * sin(t * 0.6) } }
+  layer cap: text { content: "CHARACTER RIG  ·  THINKING"; font: mono; size: 22; fill: "#d4b483"; at: [80, 60] }
+  use FilmLook(grainAmt: 0.12, vig: 0.4)
+}

@@ -1,0 +1,61 @@
+// @category 01-title-sequences
+// @features expressions, parent, 3D, bloom
+// @description Sci-fi title: nested orbital rings and a lensing disc reveal EVENTIDE PROTOCOL.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Eventide Protocol" {
+  canvas: 2560x1072
+  fps: 24
+  duration: 7s
+  background: "#03050c"
+
+  layer neb: solid { fill: "radial-gradient(circle at 50% 48%, #152044, #03050c 68%)" }
+
+  layer core: shape.circle {
+    at: center; radius: 54 + 6 * sin(t * 2.2)
+    fill: "#9fd4ff"
+    filter: [ bloom(0.9), glow(28, 1.6, 0.2) ]
+  }
+
+  layer ringA: shape.arc {
+    at: center; radius: 170; inner: 162; start: 0; end: 300
+    stroke: "#6ec8ff"; strokeWidth: 3; fill: "transparent"
+    transform: { rotate: 40 * t }
+    opacity: 0.85
+  }
+  layer ringB: shape.arc {
+    at: center; radius: 230; inner: 224; start: 40; end: 280
+    stroke: "#f0c36a"; strokeWidth: 2; fill: "transparent"
+    parent: ringA
+    transform: { rotate: -70 * t }
+  }
+  layer ringC: shape.circle {
+    at: center; radius: 300; fill: "transparent"; stroke: "#3d5f99"; strokeWidth: 1
+    transform: { scaleX: 1.35, scaleY: 0.42, rotate: 12 * sin(t) }
+    opacity: 0.55
+  }
+
+  layer title: text {
+    content: "EVENTIDE PROTOCOL"
+    font: display
+    size: 92
+    fill: "#e8f3ff"
+    at: center
+    tracking: 16
+    transform: { y: 390 }
+    in: rise(40) + fade over 900ms ease outCubic after 1.4s
+  }
+  layer code: text {
+    content: "ORBIT 7  ·  LENSING EVENT  ·  04:12 UTC"
+    font: mono
+    size: 22
+    fill: "#7ea0c8"
+    at: center
+    tracking: 4
+    transform: { y: 450 }
+    in: fade over 500ms after 2.2s
+  }
+
+  use FilmLook(grainAmt: 0.16, vig: 0.46)
+}

@@ -1,0 +1,21 @@
+// @category 06-vfx-and-3d-elements
+// @features raytrace, glass, caustics
+// @description Path-traced glass reliquary: sphere and diamond over a lit wall.
+heddle "0.47"
+
+scene "Glass Reliquary" {
+  canvas: 1280x720
+  fps: 24
+  duration: 4s
+  perspective: 680
+  background: "#06080d"
+  raytrace: true
+  spp: 20
+  bounces: 7
+  denoise: 2
+  caustics: 100000
+  layer window: mesh { shape: "plane"; at: [555, -80]; w: 170; h: 170; fill: "#ffd9a6"; emit: 70; transform: { z: -330 } }
+  layer wall: mesh { shape: "plane"; at: center; w: 4200; h: 4200; fill: "#aab0bc"; transform: { z: 330 } }
+  layer lens: mesh { shape: "sphere"; detail: 48; at: [430, 280]; w: 240; h: 240; fill: "#ffffff"; glass: true; ior: 1.5; transform: { z: 60 } }
+  layer gem: mesh { shape: "diamond"; detail: 16; at: [820, 270]; w: 220; h: 220; fill: "#ffffff"; glass: true; ior: 2.0; dispersion: 0.08; transform: { z: 60, rotateX: -70, rotateY: 15 * t } }
+}

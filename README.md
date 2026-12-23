@@ -1,2 +1,93 @@
-# heddle-hollywood-cinema
-High-quality Hollywood cinema motion graphics, 3D, VFX, and title sequence projects written in Heddle (https://heddle.hiradnikoo.com)
+# Heddle Hollywood Cinema
+
+A public library of Hollywood-style motion graphics written in [Heddle](https://heddle.hiradnikoo.com): title sequences, studio idents, trailer cards, FUI/HUDs, lower thirds, VFX/3D elements, transitions, end credits, and procedural sound.
+
+Every picture is a `.heddle` text file. Validate it, then render it with the `heddle` CLI.
+
+## Requirements
+
+- [`heddle`](https://heddle.hiradnikoo.com/install/) 0.47 or newer
+- `ffmpeg` on `PATH` (needed for video export)
+
+The official site download asks for a Nixosoft account. The same Linux and Windows builds are published on GitHub:
+
+```bash
+# Linux x86_64 example
+curl -L -o heddle.tar.gz \
+  https://github.com/Nixosoft/setup-releases/releases/download/heddle-v0.47.0/heddle-0.47.0-linux-x86_64.tar.gz
+tar -xzf heddle.tar.gz
+# put the extracted `heddle` binary and its fonts/ folder on your PATH
+heddle --version
+heddle doctor
+```
+
+## Validate and render
+
+```bash
+# one scene
+heddle validate projects/01-title-sequences/action-iron-horizon.heddle
+heddle render   projects/01-title-sequences/action-iron-horizon.heddle -o frame.png --time 1.5
+heddle export   projects/01-title-sequences/action-iron-horizon.heddle -o iron-horizon.mp4
+
+# every .heddle file in the repo
+./scripts/validate-all.sh
+
+# rebuild the catalog after adding scenes
+python3 scripts/generate-catalog.py
+```
+
+`heddle live scene.heddle` opens a preview window that reloads on save.
+
+## Directory guide
+
+| Path | What it holds |
+| --- | --- |
+| `projects/01-title-sequences/` | Genre title sequences: action, sci-fi, neo-noir, horror, thriller, fantasy, prestige drama, western, espionage, documentary, cyberpunk, space opera |
+| `projects/02-studio-idents/` | Studio logos: extrusion, glass, light sweeps, monoliths, celluloid idents |
+| `projects/03-trailer-cards/` | Trailer slates, critic quotes, date cards, rating-band homages, countdowns |
+| `projects/04-scifi-huds-and-fui/` | Cockpit HUDs, telemetry, radar, scanners, reticles, holographic terminals |
+| `projects/05-lower-thirds-and-locators/` | Location stamps, documentary chyrons, news, multilingual `tr{}` cards |
+| `projects/06-vfx-and-3d-elements/` | Camera moves, lighting, `matter`, voxels, path-traced glass, rigs |
+| `projects/07-transitions-and-mattes/` | Glitch cuts, track mattes, anamorphic wipes, shutter flashes, light leaks |
+| `projects/08-end-credits-and-crawls/` | Vertical crawls, split cast cards, stylized closers |
+| `projects/09-sound-and-beat-sync/` | Procedural stingers, risers, sub-drops, beat-reactive pictures |
+| `components/` | Reusable parameterized components (`FilmLook`, `ScopeMask`, `TitleCard`, `StageLights`, `CinemaLower`) |
+| `assets/plates/` | Procedural stills used by `matter` shots |
+| `assets/rigs/` | Heddle character BVH / GLB poses used by rig scenes |
+| `scripts/validate-all.sh` | Runs `heddle validate` on every `.heddle` file and reports pass/fail counts |
+| `scripts/generate-catalog.py` | Rebuilds `CATALOG.md` from scene headers |
+| `CATALOG.md` | Index of every project: category, canvas, fps, duration, features, description |
+| `heddle.project` | Optional project manifest for batch preview renders |
+
+## How batches are organized
+
+Batch 1 lives in the nine `projects/` folders above. Later batches keep the same folders and add files; they do not reshuffle earlier work. File names are kebab-case and unique across the library.
+
+Each scene starts with catalog comments:
+
+```heddle
+// @category 01-title-sequences
+// @features 3D, text3d, expressions, film-look
+// @description Forged title assembling out of iron shards over a slow push-in.
+```
+
+Shared finishing is imported, not copied:
+
+```heddle
+using "@/components/film-look.heddle"
+// ...
+use FilmLook()
+```
+
+`@/` resolves from the repository root because `heddle.project` is present.
+
+## Scene conventions
+
+- Theatrical timing: **24 fps** unless a HUD or news sting needs 30.
+- Common canvases: scope `1920x804` or `2560x1072`, HD `1920x1080`, occasional 4K `3840x2160`.
+- Original titles and studio names. Rating-band cards are homage slates, not real MPAA artwork.
+- Prefer Heddle features over fake stand-ins: `parent`, expressions of `t`, `keys{}`, `text3d`, `mesh`, `matter`, `voxel`, `raytrace`, `sequence:`, `tr{}`, track mattes, and components.
+
+## License
+
+Scene source in this repository is original work for the Heddle Hollywood Cinema library. Heddle itself is a Nixosoft project; see [heddle.hiradnikoo.com](https://heddle.hiradnikoo.com).

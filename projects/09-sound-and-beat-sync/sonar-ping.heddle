@@ -1,0 +1,14 @@
+// @category 09-sound-and-beat-sync
+// @features procedural-audio, expressions
+// @description Sonar ping: expanding rings locked to a repeating tone.
+heddle "0.47"
+scene "Sonar Ping" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 6s
+  background: "#031018"
+  layer ping: audio { sequence: note("a4").s("sine").gain(0.35); fx: [ delay(time: 500ms, mix: 0.3), space(room: "tunnel", mix: 0.25) ] }
+  layer r1: shape.circle { at: center; radius: 40 + 280 * fract(t / 1.5); fill: "transparent"; stroke: "#5dffd2"; strokeWidth: 2; opacity: 1 - fract(t / 1.5) }
+  layer r2: shape.circle { at: center; radius: 40 + 280 * fract((t + 0.75) / 1.5); fill: "transparent"; stroke: "#5dffd2"; strokeWidth: 2; opacity: 1 - fract((t + 0.75) / 1.5) }
+  layer label: text { content: "SONAR"; font: mono; size: 24; fill: "#9dffe8"; at: [80, 60] }
+}

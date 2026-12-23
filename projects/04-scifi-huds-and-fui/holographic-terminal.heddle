@@ -1,0 +1,22 @@
+// @category 04-scifi-huds-and-fui
+// @features glass, HUD, type
+// @description Holographic terminal with frosted panes and command log.
+heddle "0.47"
+
+scene "Holographic Terminal" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 6s
+  background: "linear-gradient(180deg, #07141c, #04080c)"
+  layer glow: shape.circle { at: [960, 540]; radius: 280; fill: "#1a6a88"; opacity: 0.2; filter: [ blur(40) ] }
+  layer pane: adjustment {
+    mask: [[360,180,0,0,0,0],[1560,180,0,0,0,0],[1560,900,0,0,0,0],[360,900,0,0,0,0]]
+    filter: [ glass(16, 6, "#9fe8ff", 0.14, 6) ]
+  }
+  layer title: text { content: "HOLOTERM  //  SESSION 44"; font: mono; size: 24; fill: "#9fe8ff"; at: [400, 220] }
+  layer l1: text { content: "> AUTH KEY ACCEPTED"; font: mono; size: 22; fill: "#d8f6ff"; at: [400, 300]; in: fade over 200ms after 0.4s }
+  layer l2: text { content: "> DECRYPTING MANIFEST"; font: mono; size: 22; fill: "#d8f6ff"; at: [400, 350]; in: fade over 200ms after 1.0s }
+  layer l3: text { content: "> 14 PACKETS  ·  2 FLAGGED"; font: mono; size: 22; fill: "#f0c36a"; at: [400, 400]; in: fade over 200ms after 1.6s }
+  layer l4: text { content: "> ROUTE: LUNA RELAY"; font: mono; size: 22; fill: "#d8f6ff"; at: [400, 450]; in: fade over 200ms after 2.2s }
+  layer cursor: shape.rect { at: [400, 510]; w: 14; h: 24; fill: "#9fe8ff"; opacity: blink(2) }
+}

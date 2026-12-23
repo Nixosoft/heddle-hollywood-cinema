@@ -1,0 +1,23 @@
+// @category 04-scifi-huds-and-fui
+// @features HUD, type, shapes
+// @description Mission control board: four station tiles and a go/no-go strip.
+heddle "0.47"
+
+scene "Mission Control Board" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 6s
+  background: "#070b12"
+  layer title: text { content: "MISSION CONTROL  ·  NIGHT SHIFT"; font: mono; size: 24; fill: "#8fd0ff"; at: [80, 50] }
+  layer t1: shape.rect { at: [80, 120]; w: 420; h: 280; fill: "#101826"; stroke: "#2a4a6a"; strokeWidth: 2 }
+  layer t2: shape.rect { at: [530, 120]; w: 420; h: 280; fill: "#101826"; stroke: "#2a4a6a"; strokeWidth: 2 }
+  layer t3: shape.rect { at: [980, 120]; w: 420; h: 280; fill: "#101826"; stroke: "#2a4a6a"; strokeWidth: 2 }
+  layer t4: shape.rect { at: [1430, 120]; w: 410; h: 280; fill: "#101826"; stroke: "#2a4a6a"; strokeWidth: 2 }
+  layer a: text { content: "PROP\nGO"; font: mono; size: 36; fill: "#7dffc4"; at: [120, 180] }
+  layer b: text { content: "GUID\nGO"; font: mono; size: 36; fill: "#7dffc4"; at: [570, 180] }
+  layer c: text { content: "EECOM\nGO"; font: mono; size: 36; fill: "#7dffc4"; at: [1020, 180] }
+  layer d: text { content: "FIDO\nHOLD"; font: mono; size: 36; fill: "#f0c36a"; at: [1470, 180]; opacity: 0.6 + 0.4 * blink(1.2) }
+  layer strip: shape.rect { at: [80, 460]; w: 1760; h: 80; fill: "#122033" }
+  layer go: text { content: "COUNTDOWN  T-00:04:12    RANGE GREEN    WEATHER GO"; font: mono; size: 26; fill: "#e8f4ff"; at: [120, 482] }
+  layer log: text { content: "FLIGHT: we are go for internal power"; font: mono; size: 22; fill: "#9ab0c8"; at: [80, 600] }
+}

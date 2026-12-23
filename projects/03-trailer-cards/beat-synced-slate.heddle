@@ -1,0 +1,28 @@
+// @category 03-trailer-cards
+// @features procedural-audio, beat-sync, expressions
+// @description Trailer slate punches on kick hits: IRON HORIZON / THIS FALL.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Beat Slate" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#070605"
+  layer sting: audio {
+    sequence: { bpm: 96, lanes: { kick: "X...X...X...X...", hat: "..x...x...x...x." } }
+    gain: 0.7
+  }
+  layer flash: solid { fill: "#ffffff"; opacity: 0.55 * audio.kick; blend: add }
+  layer title: text {
+    content: "IRON HORIZON"
+    font: display
+    size: 110
+    fill: "#f3ead4"
+    at: center
+    tracking: 12
+    transform: { scale: 1 + 0.06 * audio.kick }
+  }
+  layer sub: text { content: "THIS FALL"; font: mono; size: 28; fill: "#f0c36a"; at: center; tracking: 14; transform: { y: 90 } }
+  use FilmLook(grainAmt: 0.2, vig: 0.46)
+}

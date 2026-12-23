@@ -1,0 +1,19 @@
+// @category 06-vfx-and-3d-elements
+// @features camera, 3D, matter
+// @description Crane-style rise over a night skyline plate with a slow camera lift.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Crane Shot City" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#070b14"
+  cameras {
+    camera crane { y: 40 -> -30 over 5s ease inOutSine; z: 0 }
+    shots { shot crane { for: 6s } }
+  }
+  layer city: matter { src: "@/assets/plates/skyline.png"; look: "points"; relief: 0.45; turn: 8 * sin(t * 0.3) }
+  layer title: text { content: "NIGHT UNIT"; font: display; size: 48; fill: "#f0c36a"; at: [120, 80]; space: screen; tracking: 8 }
+  use FilmLook(grainAmt: 0.18, vig: 0.4)
+}

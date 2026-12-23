@@ -1,0 +1,16 @@
+// @category 07-transitions-and-mattes
+// @features wipe, anamorphic, seq
+// @description Horizontal anamorphic wipe between two scope cards.
+heddle "0.47"
+scene "Anamorphic Wipe" {
+  canvas: 1920x804
+  fps: 24
+  duration: 4s
+  background: "#000"
+  seq {
+    transition wipe { over: 0.7; dir: left
+      clip 1.8s { layer a: solid { fill: "#1a140e" } layer ta: text { content: "DAY 01"; font: display; size: 72; fill: "#f0c36a"; at: center } }
+      clip 1.8s { layer b: solid { fill: "#0e141c" } layer tb: text { content: "DAY 02"; font: display; size: 72; fill: "#9fd4ff"; at: center } }
+    }
+  }
+}

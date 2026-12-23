@@ -1,0 +1,24 @@
+// @category 03-trailer-cards
+// @features type, shapes, expressions
+// @description THIS SUMMER slams in over a widening gold rule.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "This Summer" {
+  canvas: 1920x804
+  fps: 24
+  duration: 4s
+  background: "#080706"
+  layer rule: shape.rect { at: center; w: 0 -> 720 over 600ms ease outCubic after 0.2s; h: 3; fill: "#f0c36a"; transform: { y: -70 } }
+  layer title: text {
+    content: "THIS SUMMER"
+    font: display
+    size: 120
+    fill: "#f7f1e4"
+    at: center
+    tracking: 16
+    in: pop(1.15) + fade over 380ms ease outBack after 0.35s
+  }
+  layer film: text { content: "RED MESA"; font: mono; size: 24; fill: "#c4a46a"; at: center; tracking: 10; transform: { y: 90 }; in: fade over 300ms after 1.1s }
+  use FilmLook(grainAmt: 0.2, vig: 0.42)
+}

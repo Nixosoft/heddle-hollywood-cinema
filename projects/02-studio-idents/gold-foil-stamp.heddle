@@ -1,0 +1,21 @@
+// @category 02-studio-idents
+// @features text, shapes, film-look
+// @description Gold foil stamp presses into black stock: HARBOR SEAL.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Harbor Seal" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 4.5s
+  background: "#0b0a09"
+  layer seal: shape.circle {
+    at: center; radius: 210
+    fill: "transparent"; stroke: "#d4b483"; strokeWidth: 10
+    transform: { scale: 1.25 -> 1 over 500ms ease outBack after 0.3s }
+  }
+  layer inner: shape.circle { at: center; radius: 170; fill: "transparent"; stroke: "#d4b483"; strokeWidth: 2; opacity: 0.7 }
+  layer word: text { content: "HARBOR"; font: display; size: 64; fill: "#e6c98a"; at: center; tracking: 10; transform: { y: -16 } }
+  layer sub: text { content: "SEAL"; font: display; size: 36; fill: "#e6c98a"; at: center; tracking: 16; transform: { y: 42 } }
+  use FilmLook(grainAmt: 0.22, vig: 0.46, hala: 0.35)
+}

@@ -1,0 +1,13 @@
+// @category 08-end-credits-and-crawls
+// @features tr{}, multilingual
+// @description Bilingual end credits in English and Persian.
+heddle "0.47"
+scene "Bilingual Credits" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 6s
+  langs: [en, fa]
+  background: "#0c1220"
+  layer a: text { content: tr{ en: "Directed by Lena Marlow"; fa: "کارگردان: لنا مارلو" }; font: display; size: 44; fill: "#ffffff"; at: center; transform: { y: -40 } }
+  layer b: text { content: tr{ en: "Photographed by Mara Ellison"; fa: "فیلمبردار: مارا الیسون" }; font: body; size: 32; fill: "#a8dadc"; at: center; transform: { y: 30 } }
+}

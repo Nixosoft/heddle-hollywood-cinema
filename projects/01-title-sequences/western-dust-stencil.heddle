@@ -1,0 +1,45 @@
+// @category 01-title-sequences
+// @features matter, particles, film-look
+// @description Western title: dust blows off a desert plate and RED MESA stays burned into the frame.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Red Mesa" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6.5s
+  background: "#1a100a"
+
+  layer sky: solid { fill: "linear-gradient(180deg, #3a2418, #c47a3a 55%, #1a100a)" }
+  layer dust: matter {
+    src: "@/assets/plates/desert.png"
+    look: "sand"
+    relief: 0.55
+    blow: keys{ 0: 0; 1.2: 0; 2.4: 0.7; 3.2: 0.15 }
+    wind: 20
+    flow: 0.6
+    linger: 1.1s
+    opacity: 0.85
+  }
+  layer title: text {
+    content: "RED MESA"
+    font: display
+    size: 140
+    fill: "#f3e0c0"
+    at: center
+    tracking: 18
+    filter: [ stroke(2, "#3a1c10") ]
+    in: fade over 700ms after 2.6s
+  }
+  layer year: text {
+    content: "A FRONTIER PICTURE"
+    font: mono
+    size: 22
+    fill: "#e0b070"
+    at: center
+    tracking: 8
+    transform: { y: 100 }
+    in: fade over 400ms after 3.3s
+  }
+  use FilmLook(grainAmt: 0.32, vig: 0.5, hala: 0.3)
+}

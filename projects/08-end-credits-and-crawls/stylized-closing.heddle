@@ -1,0 +1,14 @@
+// @category 08-end-credits-and-crawls
+// @features type, expressions
+// @description Stylized closer: title returns, then a quiet copyright line.
+heddle "0.47"
+using "@/components/film-look.heddle"
+scene "Stylized Closing" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#070605"
+  layer title: text { content: "VELVET ALIBI"; font: display; size: 84; fill: "#f4efe4"; at: center; tracking: 12; in: fade over 800ms }
+  layer copy: text { content: "© 2026 HARBOR UNIT"; font: mono; size: 20; fill: "#c4a46a"; at: center; tracking: 6; transform: { y: 80 }; in: fade over 400ms after 1.6s }
+  use FilmLook(grainAmt: 0.18, vig: 0.42)
+}

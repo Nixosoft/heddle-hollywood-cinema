@@ -1,0 +1,16 @@
+// Project manifest for the Hollywood cinema library.
+// Render a single scene with `heddle export projects/.../scene.heddle -o out.mp4`.
+// Render the listed scenes with `heddle export --project heddle.project`.
+let project = {
+  scenes: [
+    "projects/01-title-sequences/action-iron-horizon.heddle",
+    "projects/02-studio-idents/glass-caustic-orb.heddle",
+    "projects/06-vfx-and-3d-elements/pathtraced-glass-reliquary.heddle"
+  ],
+  defaultProfile: "preview",
+  outDir: "out",
+  profiles: {
+    preview: { width: 1280, height: 720, fps: 24, format: "mp4", crf: 28 },
+    final: { format: "mp4", crf: 18 }
+  }
+}

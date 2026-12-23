@@ -1,0 +1,37 @@
+// @category 02-studio-idents
+// @features 3D, mesh, lights, camera
+// @description A black monolith rises and a gold slit becomes the NORTHLINE mark.
+heddle "0.47"
+using "@/components/camera-rig.heddle"
+using "@/components/film-look.heddle"
+
+scene "Northline Monolith" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 6s
+  background: "#050608"
+  use StageLights(keyColor: "#dfe7ff", rimColor: "#f0c36a")
+  layer floor: mesh { shape: "plane"; at: [960, 860]; w: 2400; h: 800; fill: "#12141a"; transform: { rotateX: 78 } }
+  layer mono: mesh {
+    shape: "cube"
+    at: center; w: 220; h: 620
+    fill: "#0c0d12"; metal: 0.4; roughness: 0.35
+    transform: { y: 420 -> 40 over 1.8s ease outCubic, rotateY: -18 }
+  }
+  layer slit: shape.rect {
+    at: center; w: 8; h: 0 -> 280 over 700ms ease outCubic after 1.9s
+    fill: "#f0c36a"
+    filter: [ glow(16, 1.5, 0.2) ]
+  }
+  layer word: text {
+    content: "NORTHLINE"
+    font: display
+    size: 48
+    fill: "#efe6d2"
+    at: center
+    tracking: 16
+    transform: { y: 340 }
+    in: fade over 500ms after 2.6s
+  }
+  use FilmLook(grainAmt: 0.14, vig: 0.5)
+}

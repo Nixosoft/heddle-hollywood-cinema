@@ -1,0 +1,30 @@
+// @category 05-lower-thirds-and-locators
+// @features news, ticker, type
+// @description Breaking news sting with red bar and crawling headline.
+heddle "0.47"
+
+scene "Breaking News" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 6s
+  background: "#0b1220"
+  layer bar: shape.rect { at: [0, 860]; w: 1920; h: 140; fill: "#b3123c" }
+  layer tag: shape.rect { at: [0, 860]; w: 280; h: 140; fill: "#7a0c28" }
+  layer live: text { content: "BREAKING"; font: display; size: 36; fill: "#ffffff"; at: [40, 905] }
+  layer head: text {
+    content: "PORT AUTHORITY CLOSES EAST SPAN AFTER SENSOR ALARM"
+    font: display
+    size: 36
+    fill: "#ffffff"
+    at: [320, 905]
+    in: slide(60) + fade over 400ms
+  }
+  layer crawl: text {
+    content: "WINDS 42 KT   ·   FERRIES HELD   ·   MAYOR TO BRIEF AT 06:00"
+    font: mono
+    size: 22
+    fill: "#ffd0d8"
+    at: [1920, 1010]
+    transform: { x: -420 * t }
+  }
+}

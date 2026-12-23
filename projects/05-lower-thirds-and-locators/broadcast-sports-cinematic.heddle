@@ -1,0 +1,14 @@
+// @category 05-lower-thirds-and-locators
+// @features lower-third, shapes
+// @description Cinematic sports sting: athlete name and event clock.
+heddle "0.47"
+
+scene "Sports Lower" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 5s
+  background: "#0a1018"
+  layer slash: shape.rect { at: [80, 860]; w: 18; h: 120; fill: "#ffcc33"; transform: { skew: -12 } }
+  layer name: text { content: "KIRA SOLANO"; font: display; size: 52; fill: "#ffffff"; at: [120, 870]; in: slide(40) + fade over 300ms }
+  layer ev: text { content: "100M FINAL   ·   10.81"; font: mono; size: 24; fill: "#ffcc33"; at: [120, 940] }
+}

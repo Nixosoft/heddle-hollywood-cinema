@@ -1,0 +1,15 @@
+// @category 03-trailer-cards
+// @features shapes, type
+// @description Green-band homage slate for a wide-release trailer, original artwork.
+heddle "0.47"
+
+scene "Green Band Homage" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 4s
+  background: "#0a8a3a"
+  layer band: shape.rect { at: [0, 0]; w: 1920; h: 220; fill: "#06702e" }
+  layer title: text { content: "GREEN BAND"; font: display; size: 92; fill: "#f4ffe8"; at: center; tracking: 10; transform: { y: -40 } }
+  layer sub: text { content: "TRAILER HOMAGE  ·  ALL AUDIENCES"; font: mono; size: 26; fill: "#d8f5c8"; at: center; tracking: 4; transform: { y: 50 } }
+  layer foot: text { content: "ORIGINAL SLATE  ·  NOT A RATING CERTIFICATE"; font: mono; size: 18; fill: "#c6ebB4"; at: center; transform: { y: 420 } }
+}

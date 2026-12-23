@@ -1,0 +1,24 @@
+// @category 03-trailer-cards
+// @features type, letterbox, film-look
+// @description ONLY IN THEATERS end-slate with date lockup.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Only In Theaters" {
+  canvas: 1920x804
+  fps: 24
+  duration: 4.5s
+  background: "#050506"
+  layer title: text {
+    content: "ONLY IN THEATERS"
+    font: display
+    size: 84
+    fill: "#f4efe4"
+    at: center
+    tracking: 14
+    in: rise(30) + fade over 500ms ease outCubic
+  }
+  layer date: text { content: "DECEMBER 18"; font: display; size: 42; fill: "#f0c36a"; at: center; tracking: 10; transform: { y: 80 }; in: fade over 300ms after 0.7s }
+  layer fine: text { content: "AND IN PREMIUM LARGE FORMAT"; font: mono; size: 18; fill: "#9aa3b5"; at: center; tracking: 4; transform: { y: 140 }; in: fade over 300ms after 1.1s }
+  use FilmLook(grainAmt: 0.16, vig: 0.4)
+}

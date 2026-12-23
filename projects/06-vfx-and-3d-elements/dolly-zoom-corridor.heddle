@@ -1,0 +1,17 @@
+// @category 06-vfx-and-3d-elements
+// @features camera, dollyZoom, 3D
+// @description Dolly-zoom corridor: focal length changes while the frame holds the subject.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Dolly Zoom Corridor" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "#08090e"
+  layer cam: camera { focalLength: 35 -> 80 over 4s ease inOutCubic; dollyZoom: 4; pointAt: [0, 0, 0] }
+  layer hall: mesh { shape: "cube"; at: center; w: 280; h: 280; fill: "#2a3144"; transform: { z: 80, rotateY: 8 } }
+  layer subj: mesh { shape: "sphere"; at: center; w: 140; h: 140; fill: "#d4b483"; metal: 0.4; roughness: 0.3 }
+  layer label: text { content: "DOLLY ZOOM"; font: mono; size: 22; fill: "#d4b483"; at: [80, 60]; space: screen }
+  use FilmLook(grainAmt: 0.14, vig: 0.4)
+}

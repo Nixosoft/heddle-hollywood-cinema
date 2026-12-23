@@ -1,0 +1,59 @@
+// @category 01-title-sequences
+// @features 3D, text3d, particles, expressions, film-look
+// @description Forged action title: iron shards assemble, sparks burst, IRON HORIZON slams into frame.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Iron Horizon" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#070605"
+  seed: 11
+
+  layer plate: solid { fill: "radial-gradient(circle at 50% 42%, #2a1a10, #070605 70%)" }
+
+  layer sparks: particles {
+    seed: 3
+    blend: add
+    emit: { shape: point, at: [960, 430], burst: 180, burstAt: 1.15 }
+    init: { angle: 90, angleSpread: 180, speed: 520, speedSpread: 220, life: 1.4, lifeSpread: 0.4, size: 7, sizeSpread: 4, color: "#ffd27f", colorEnd: "#ff5a3c" }
+    forces: { gravity: 640, drag: 0.35 }
+    over_life: { opacity: keys{ 0: 0; 0.08: 1; 1: 0 }, size: 1 -> 0.2 }
+    sprite: glow
+  }
+
+  layer shardL: mesh {
+    shape: "cube"; at: [620, 400]; w: 90; h: 90; fill: "#8a8174"; metal: 0.8; roughness: 0.28
+    transform: { x: -280 + 280 * min(1, t/1.1), rotateZ: -40 + 40 * min(1, t/1.1), rotateY: 18 }
+  }
+  layer shardR: mesh {
+    shape: "cube"; at: [1300, 400]; w: 90; h: 90; fill: "#6f675c"; metal: 0.75; roughness: 0.32
+    transform: { x: 280 - 280 * min(1, t/1.1), rotateZ: 36 - 36 * min(1, t/1.1), rotateY: -16 }
+  }
+
+  layer title: text3d {
+    at: center; w: 1400; h: 280
+    content: "IRON HORIZON"
+    font: display
+    weight: 800
+    depth: 0.28
+    fill: "#d8c39a"
+    shine: 0.7; shininess: 48
+    transform: { y: 10, rotateX: 8, rotateY: -10 + 6 * sin(t * 0.7), scale: 0.86 + 0.14 * min(1, max(0, (t-1.05)/0.45)) }
+    opacity: 0 -> 1 over 400ms after 1.05s
+  }
+
+  layer sub: text {
+    content: "A RIDGEWAY PICTURE"
+    font: mono
+    size: 22
+    fill: "#c4a46a"
+    at: center
+    tracking: 10
+    transform: { y: 168 }
+    in: fade over 500ms after 2.1s
+  }
+
+  use FilmLook(grainAmt: 0.26, vig: 0.5)
+}

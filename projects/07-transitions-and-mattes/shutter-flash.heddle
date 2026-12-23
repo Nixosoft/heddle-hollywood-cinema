@@ -1,0 +1,16 @@
+// @category 07-transitions-and-mattes
+// @features flash, seq, transition
+// @description Camera-shutter flash transition between two stills.
+heddle "0.47"
+scene "Shutter Flash" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 3.5s
+  background: "#000"
+  seq {
+    transition flash { over: 0.28; color: "#ffffff"
+      clip 1.6s { layer a: solid { fill: "#201810" } layer ta: text { content: "TAKE 4"; font: display; size: 80; fill: white; at: center } }
+      clip 1.6s { layer b: solid { fill: "#101820" } layer tb: text { content: "TAKE 5"; font: display; size: 80; fill: white; at: center } }
+    }
+  }
+}

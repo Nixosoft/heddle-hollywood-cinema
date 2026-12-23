@@ -1,0 +1,44 @@
+// @category components
+// @features title-card, expressions, tracking
+// @description Parameterized prestige title card with eyebrow, title, and rule.
+heddle "0.47"
+
+component TitleCard(eyebrow: text = "A NIXOSOFT PICTURE", title: text = "TITLE", accent: color = "#d4b483") {
+  layer eye: text {
+    content: eyebrow
+    font: mono
+    size: 22
+    fill: accent
+    at: center
+    tracking: 8
+    transform: { y: -78 }
+    in: fade over 500ms after 200ms
+  }
+  layer rule: shape.rect {
+    at: center
+    w: 0 -> 280 over 700ms ease outCubic after 350ms
+    h: 2
+    fill: accent
+    transform: { y: -42 }
+  }
+  layer word: text {
+    content: title
+    font: display
+    size: 108
+    weight: 800
+    fill: "#f4efe4"
+    at: center
+    tracking: 12
+    transform: { y: 28 }
+    in: rise(36) + fade over 800ms ease outCubic after 280ms
+  }
+}
+
+scene "Component preview · TitleCard" {
+  canvas: 1920x804
+  fps: 24
+  duration: 3s
+  background: "#090a0e"
+  layer plate: solid { fill: "radial-gradient(circle at 50% 40%, #1a1d28, #07080c)" }
+  use TitleCard(title: "NORTHLINE")
+}

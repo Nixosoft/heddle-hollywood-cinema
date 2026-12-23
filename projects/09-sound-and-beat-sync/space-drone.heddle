@@ -1,0 +1,16 @@
+// @category 09-sound-and-beat-sync
+// @features procedural-audio, lfo
+// @description Space drone: slow detuned pad and a breathing star.
+heddle "0.47"
+scene "Space Drone" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 10s
+  background: "#02030a"
+  layer drone: audio {
+    sequence: note("<[c2,g2,c3]>").s("pad").gain(0.4)
+    fx: [ chorus(mix: 0.3), space(room: "cathedral", mix: 0.4) ]
+  }
+  layer star: shape.circle { at: center; radius: 18 + 6 * lfo("sine", 4); fill: "#dce8ff"; filter: [ bloom(0.7) ] }
+  layer title: text { content: "DRONE"; font: mono; size: 22; fill: "#8fd0ff"; at: [80, 60] }
+}

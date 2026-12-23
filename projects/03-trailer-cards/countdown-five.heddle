@@ -1,0 +1,21 @@
+// @category 03-trailer-cards
+// @features seq, type, shapes
+// @description Trailer countdown 5 to 1 with a final title hit.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Countdown Five" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 6s
+  background: "#08090c"
+  seq {
+    clip 1s { layer n: text { content: "5"; font: display; size: 260; fill: "#f4efe4"; at: center; in: pop(1.2) + fade over 200ms } }
+    clip 1s { layer n: text { content: "4"; font: display; size: 260; fill: "#f4efe4"; at: center; in: pop(1.2) + fade over 200ms } }
+    clip 1s { layer n: text { content: "3"; font: display; size: 260; fill: "#f4efe4"; at: center; in: pop(1.2) + fade over 200ms } }
+    clip 1s { layer n: text { content: "2"; font: display; size: 260; fill: "#f4efe4"; at: center; in: pop(1.2) + fade over 200ms } }
+    clip 1s { layer n: text { content: "1"; font: display; size: 260; fill: "#f0c36a"; at: center; in: pop(1.2) + fade over 200ms } }
+    clip 1s { layer n: text { content: "TONIGHT"; font: display; size: 96; fill: "#f4efe4"; at: center; tracking: 14 } }
+  }
+  use FilmLook(grainAmt: 0.18, vig: 0.42)
+}

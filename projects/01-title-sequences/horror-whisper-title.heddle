@@ -1,0 +1,44 @@
+// @category 01-title-sequences
+// @features text-animators, expressions, flicker, film-look
+// @description Horror title: THE HOLLOW HOUR writes itself letter by letter out of a black room.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "The Hollow Hour" {
+  canvas: 1920x804
+  fps: 24
+  duration: 7s
+  background: "#050406"
+
+  layer wall: solid { fill: "radial-gradient(circle at 50% 40%, #1a1214, #050406 72%)" }
+  layer breath: shape.circle {
+    at: center; radius: 220 + 18 * sin(t * 1.4)
+    fill: "#3a1014"; opacity: 0.18; filter: [ blur(40) ]
+  }
+
+  layer title: text {
+    content: "THE HOLLOW HOUR"
+    font: display
+    size: 86
+    fill: "#e8d8d0"
+    at: center
+    tracking: 10
+    animate: [
+      { props: { opacity: 0, y: 40, blur: 8 }, select: range(start: 0 -> 1 over 2.4s ease outCubic after 0.8s, end: 1, shape: square, based: characters) }
+    ]
+    opacity: 0.75 + 0.25 * flicker(7, 0.35)
+  }
+
+  layer whisper: text {
+    content: "do not answer the third knock"
+    font: body
+    size: 26
+    fill: "#8a6a6a"
+    at: center
+    transform: { y: 88 }
+    in: fade over 800ms after 3.4s
+    opacity: 0.4 + 0.3 * sin(t * 3)
+  }
+
+  use FilmLook(grainAmt: 0.34, vig: 0.62, hala: 0.18)
+}

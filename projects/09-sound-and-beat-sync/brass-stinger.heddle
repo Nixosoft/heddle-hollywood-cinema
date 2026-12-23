@@ -1,0 +1,16 @@
+// @category 09-sound-and-beat-sync
+// @features procedural-audio, sequence
+// @description Brass-like stinger chord with a title hit.
+heddle "0.47"
+scene "Brass Stinger" {
+  canvas: 1920x804
+  fps: 24
+  duration: 4s
+  background: "#0c0a08"
+  layer sting: audio {
+    sequence: note("<[c3,e3,g3,c4]>").s("supersaw").gain(0.45)
+    fx: [ "warmer, a little wider, in a hall" ]
+  }
+  layer title: text { content: "STINGER"; font: display; size: 88; fill: "#f0c36a"; at: center; in: pop(1.2) + fade over 280ms }
+  layer bars: spectrum { at: [360, 560]; w: 1200; h: 140; bars: 32; color: "#f0c36a" }
+}

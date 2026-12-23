@@ -1,0 +1,45 @@
+// @category 01-title-sequences
+// @features film-look, shapes, type
+// @description Documentary open: archive stamp, film gate, and THE LONG COUNT.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "The Long Count" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 6s
+  background: "#16130f"
+
+  layer gate: shape.rect { at: center; w: 1680; h: 920; fill: "#1e1a14"; stroke: "#3a3428"; strokeWidth: 18 }
+  layer perfL: shape.rect { at: [80, 80]; w: 36; h: 920; fill: "#0c0b09" }
+  layer perfR: shape.rect { at: [1804, 80]; w: 36; h: 920; fill: "#0c0b09" }
+
+  layer stamp: text {
+    content: "ARCHIVE  ·  REEL 04"
+    font: mono
+    size: 22
+    fill: "#c45a3a"
+    at: [220, 160]
+    transform: { rotate: -8 }
+    in: fade over 200ms after 0.4s
+  }
+  layer title: text {
+    content: "THE LONG COUNT"
+    font: display
+    size: 96
+    fill: "#efe4cc"
+    at: center
+    tracking: 8
+    in: fade over 800ms after 1.1s
+  }
+  layer sub: text {
+    content: "a documentary of unfinished elections"
+    font: body
+    size: 28
+    fill: "#b8a888"
+    at: center
+    transform: { y: 80 }
+    in: fade over 500ms after 2.0s
+  }
+  use FilmLook(grainAmt: 0.36, vig: 0.4, hala: 0.25)
+}

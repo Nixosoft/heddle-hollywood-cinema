@@ -1,0 +1,15 @@
+// @category 08-end-credits-and-crawls
+// @features type, HUD
+// @description Sci-fi credits styled as a debrief log.
+heddle "0.47"
+scene "SciFi Credits" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 6s
+  background: "#050814"
+  layer h: text { content: "DEBRIEF LOG  ·  NX-17"; font: mono; size: 24; fill: "#8fd0ff"; at: [120, 80] }
+  layer a: text { content: "CMD    LENA MARLOW"; font: mono; size: 32; fill: "#e8f4ff"; at: [120, 220]; in: fade over 200ms after 0.3s }
+  layer b: text { content: "NAV    KIRA SOLANO"; font: mono; size: 32; fill: "#e8f4ff"; at: [120, 280]; in: fade over 200ms after 0.7s }
+  layer c: text { content: "ENG    JONAH REED"; font: mono; size: 32; fill: "#e8f4ff"; at: [120, 340]; in: fade over 200ms after 1.1s }
+  layer d: text { content: "MED    AMELIA HART"; font: mono; size: 32; fill: "#e8f4ff"; at: [120, 400]; in: fade over 200ms after 1.5s }
+}

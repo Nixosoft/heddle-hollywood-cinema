@@ -1,0 +1,20 @@
+// @category 04-scifi-huds-and-fui
+// @features HUD, expressions, shapes
+// @description Targeting reticle tracks a drifting contact and locks.
+heddle "0.47"
+
+scene "Targeting Reticle" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 5s
+  background: "#08090c"
+  layer tgt: shape.circle { at: center; radius: 10; fill: "#ffcc66"; transform: { x: 180 * sin(t * 0.7), y: 80 * cos(t * 0.9) } }
+  layer lock: group {
+    transform: { x: 180 * sin(t * 0.7), y: 80 * cos(t * 0.9) }
+    layer ring: shape.circle { at: center; radius: 70 -> 48 over 1.2s ease outCubic after 1.4s; fill: "transparent"; stroke: "#ff5a6a"; strokeWidth: 2 }
+    layer h: shape.rect { at: center; w: 140; h: 2; fill: "#ff5a6a" }
+    layer v: shape.rect { at: center; w: 2; h: 140; fill: "#ff5a6a" }
+  }
+  layer state: text { content: "LOCK"; font: mono; size: 28; fill: "#ff5a6a"; at: [120, 80]; opacity: 0 -> 1 over 200ms after 1.6s }
+  layer rng: text { content: "RNG  1.84 KM"; font: mono; size: 22; fill: "#f0c36a"; at: [120, 120] }
+}

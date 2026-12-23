@@ -1,0 +1,18 @@
+// @category 03-trailer-cards
+// @features shapes, type
+// @description Festival laurel card for an official selection homage.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Festival Laurel" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 4.5s
+  background: "#0c0b09"
+  layer left: shape.arc { at: [760, 540]; radius: 160; inner: 148; start: 200; end: 340; stroke: "#d4b483"; strokeWidth: 8; fill: "transparent" }
+  layer right: shape.arc { at: [1160, 540]; radius: 160; inner: 148; start: 20; end: 160; stroke: "#d4b483"; strokeWidth: 8; fill: "transparent" }
+  layer fest: text { content: "NORTHLINE"; font: display; size: 42; fill: "#f3ead4"; at: center; tracking: 8; transform: { y: -20 } }
+  layer sel: text { content: "OFFICIAL SELECTION"; font: mono; size: 20; fill: "#d4b483"; at: center; tracking: 6; transform: { y: 30 } }
+  layer year: text { content: "2026"; font: display; size: 28; fill: "#f3ead4"; at: center; transform: { y: 80 } }
+  use FilmLook(grainAmt: 0.16, vig: 0.4)
+}

@@ -1,0 +1,16 @@
+// @category 03-trailer-cards
+// @features type, shapes
+// @description Exclusive engagement card for a limited theatrical run.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Exclusive Engagement" {
+  canvas: 1920x804
+  fps: 24
+  duration: 4s
+  background: "#090a0e"
+  layer box: shape.rect { at: center; w: 1100; h: 280; fill: "transparent"; stroke: "#d4b483"; strokeWidth: 2 }
+  layer a: text { content: "EXCLUSIVE ENGAGEMENT"; font: display; size: 56; fill: "#f4efe4"; at: center; tracking: 8; transform: { y: -30 } }
+  layer b: text { content: "NEW YORK  ·  LOS ANGELES  ·  DECEMBER 4"; font: mono; size: 22; fill: "#d4b483"; at: center; tracking: 3; transform: { y: 40 } }
+  use FilmLook(grainAmt: 0.14, vig: 0.38)
+}

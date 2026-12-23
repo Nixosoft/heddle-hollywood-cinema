@@ -1,0 +1,16 @@
+// @category 07-transitions-and-mattes
+// @features leak, blend, seq
+// @description Warm light-leak transition between two scenes.
+heddle "0.47"
+scene "Light Leak" {
+  canvas: 1920x804
+  fps: 24
+  duration: 4s
+  background: "#000"
+  seq {
+    transition leak { over: 0.8
+      clip 1.8s { layer a: solid { fill: "#1a120c" } layer ta: text { content: "INTERIOR"; font: display; size: 64; fill: "#f0e2c4"; at: center } }
+      clip 1.8s { layer b: solid { fill: "#0c1420" } layer tb: text { content: "EXTERIOR"; font: display; size: 64; fill: "#dce8ff"; at: center } }
+    }
+  }
+}

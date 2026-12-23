@@ -1,0 +1,18 @@
+// @category 09-sound-and-beat-sync
+// @features procedural-audio, sequence, spectrum
+// @description Trailer riser: noise swell and a rising filter into a hit.
+heddle "0.47"
+scene "Trailer Riser" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#070605"
+  layer rise: audio {
+    sequence: note("c2").s("sawtooth").lpf(200 + 1800 * min(1, t/5))
+    gain: 0.15 + 0.55 * min(1, t/5)
+    fx: [ space(room: "hall", mix: 0.35) ]
+  }
+  layer hit: audio { sequence: s("bd").gain(0.9); from: 5.1s }
+  layer bars: spectrum { at: [260, 220]; w: 1400; h: 280; bars: 40; color: "#f0c36a" }
+  layer title: text { content: "RISER"; font: display; size: 72; fill: "#f4efe4"; at: center; transform: { y: 220 }; opacity: 0.4 + 0.6 * audio.level }
+}

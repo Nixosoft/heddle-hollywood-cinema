@@ -1,0 +1,30 @@
+// @category 05-lower-thirds-and-locators
+// @features tr{}, multilingual, lower-third
+// @description Multilingual locator card in English and Persian.
+heddle "0.47"
+
+scene "Multilingual Locator" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  langs: [en, fa]
+  background: "#0c1220"
+  layer panel: shape.rect { at: [120, 820]; w: 980; h: 160; fill: "rgba(10,16,32,0.88)"; in: slide(50) + fade over 400ms }
+  layer bar: shape.rect { at: [120, 820]; w: 10; h: 160; fill: "#e63946" }
+  layer city: text {
+    content: tr{ en: "TEHRAN  —  21:40 IRST"; fa: "تهران  —  ۲۱:۴۰" }
+    font: display
+    size: 42
+    fill: "#ffffff"
+    at: [160, 850]
+    in: fade over 300ms after 0.2s
+  }
+  layer sub: text {
+    content: tr{ en: "MINISTRY DISTRICT  ·  NIGHT UNIT"; fa: "منطقه وزارتی  ·  واحد شب" }
+    font: body
+    size: 26
+    fill: "#a8dadc"
+    at: [160, 910]
+    in: fade over 300ms after 0.4s
+  }
+}

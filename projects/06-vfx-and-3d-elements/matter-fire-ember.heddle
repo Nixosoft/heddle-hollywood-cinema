@@ -1,0 +1,19 @@
+// @category 06-vfx-and-3d-elements
+// @features matter, fire
+// @description Ember plate catches fire from the bottom up.
+heddle "0.47"
+
+scene "Ember Fire" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 6s
+  background: "#050302"
+  layer fire: matter {
+    src: "@/assets/plates/ember.png"
+    look: "fire"
+    blow: keys{ 0: 0; 2.5: 0.85 }
+    smoke: 0.35
+    heat: 0.85
+    embers: 0.45
+  }
+}

@@ -1,0 +1,16 @@
+// @category 05-lower-thirds-and-locators
+// @features locator, film-look
+// @description Period drama locator: VIENNA, 1913 over a warm plate.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Period Drama Card" {
+  canvas: 1920x804
+  fps: 24
+  duration: 5s
+  background: "#1a140e"
+  layer plate: solid { fill: "radial-gradient(circle at 50% 40%, #3a2a1c, #1a140e)" }
+  layer loc: text { content: "VIENNA, 1913"; font: display; size: 64; fill: "#f0e2c4"; at: center; tracking: 10; in: fade over 600ms }
+  layer sub: text { content: "THE RINGSTRASSE  ·  AFTER THE OPERA"; font: mono; size: 20; fill: "#cbb48a"; at: center; tracking: 4; transform: { y: 60 }; in: fade over 400ms after 0.5s }
+  use FilmLook(grainAmt: 0.28, vig: 0.42, hala: 0.3)
+}

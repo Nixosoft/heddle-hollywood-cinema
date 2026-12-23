@@ -1,0 +1,24 @@
+// @category 06-vfx-and-3d-elements
+// @features text3d, lights, 3D
+// @description Extruded monument title turning under a warm key.
+heddle "0.47"
+using "@/components/camera-rig.heddle"
+using "@/components/film-look.heddle"
+
+scene "Monument Title" {
+  canvas: 1920x804
+  fps: 24
+  duration: 5s
+  background: "radial-gradient(circle at 50% 42%, #1a2030, #07080c)"
+  use StageLights()
+  layer word: text3d {
+    at: center; w: 1500; h: 320
+    content: "MONUMENT"
+    font: display
+    depth: 0.34
+    fill: "#e8d5a3"
+    shine: 0.7; shininess: 46
+    transform: { rotateY: 22 * sin(t * 0.7), rotateX: 10 }
+  }
+  use FilmLook(grainAmt: 0.14, vig: 0.4)
+}

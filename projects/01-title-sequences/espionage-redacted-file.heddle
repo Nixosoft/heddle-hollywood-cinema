@@ -1,0 +1,39 @@
+// @category 01-title-sequences
+// @features text, shapes, expressions
+// @description Espionage title: redaction bars slide away to reveal THE QUIET COURIER.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "The Quiet Courier" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 6s
+  background: "#10140f"
+
+  layer paper: shape.rect { at: center; w: 1280; h: 760; fill: "#e6e0d0"; radius: 4 }
+  layer head: text { content: "FIELD REPORT  19-C"; font: mono; size: 22; fill: "#3a4034"; at: [380, 220] }
+  layer line1: shape.rect { at: [380, 300]; w: 980; h: 18; fill: "#2a2e28" }
+  layer line2: shape.rect { at: [380, 350]; w: 860; h: 18; fill: "#2a2e28" }
+  layer line3: shape.rect { at: [380, 400]; w: 920; h: 18; fill: "#2a2e28" }
+
+  layer redact: shape.rect {
+    at: [380, 500]; w: 980 -> 0 over 900ms ease inOutCubic after 1.4s; h: 90; fill: "#111"
+  }
+  layer title: text {
+    content: "THE QUIET COURIER"
+    font: display
+    size: 64
+    fill: "#1a1e18"
+    at: [400, 512]
+    opacity: 0 -> 1 over 400ms after 2.1s
+  }
+  layer foot: text {
+    content: "BURN AFTER READING"
+    font: mono
+    size: 20
+    fill: "#8a3030"
+    at: [380, 820]
+    in: fade over 300ms after 2.8s
+  }
+  use FilmLook(grainAmt: 0.16, vig: 0.3)
+}
