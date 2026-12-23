@@ -4,7 +4,7 @@ A public library of Hollywood-style motion graphics written in [Heddle](https://
 
 Every picture is a `.heddle` text file. Validate it, then render it with the `heddle` CLI.
 
-The library currently holds **136 projects**: the 28 scenes already on `main`, plus the 108 Batch 1 scenes from this branch. The full index lives in [`CATALOG.md`](CATALOG.md).
+The library currently holds **136 projects** across nine categories, plus the 5 shared components and the flagship showcase **The Pale Archive**. The full index lives in [`CATALOG.md`](CATALOG.md).
 
 ## Requirements
 
@@ -42,7 +42,7 @@ python3 scripts/generate-catalog.py
 
 `heddle live scene.heddle` opens a preview window that reloads on save. Heddle Studio can also open any `.heddle` file for live preview and editing.
 
-All 136 projects pass `heddle validate` with 0 errors and 0 warnings on Heddle 0.47.0.
+All 136 projects, the components, and the showcase pass `heddle validate` with 0 errors and 0 warnings on Heddle 0.47.0.
 
 ## Directory guide
 
@@ -57,6 +57,7 @@ All 136 projects pass `heddle validate` with 0 errors and 0 warnings on Heddle 0
 | `projects/07-transitions-and-mattes/` | Glitch cuts, track mattes, anamorphic wipes, shutter flashes, light leaks |
 | `projects/08-end-credits-and-crawls/` | Vertical crawls, split cast cards, stylized closers |
 | `projects/09-sound-and-beat-sync/` | Procedural stingers, risers, sub-drops, beat-reactive pictures |
+| `showcase/` | Flagship contemporary Hollywood cinema pieces, one folder per project |
 | `components/` | Reusable parameterized components (`FilmLook`, `ScopeMask`, `TitleCard`, `StageLights`, `CinemaLower`) |
 | `assets/plates/` | Procedural stills used by `matter` shots |
 | `assets/rigs/` | Heddle character BVH / GLB poses used by rig scenes |
@@ -100,3 +101,9 @@ use FilmLook()
 ## License
 
 Scene source in this repository is original work for the Heddle Hollywood Cinema library. Heddle itself is a Nixosoft project; see [heddle.hiradnikoo.com](https://heddle.hiradnikoo.com).
+
+## Showcase
+
+| Project | Scene | Format | Length | Description |
+| --- | --- | --- | --- | --- |
+| The Pale Archive | [showcase/the-pale-archive/the-pale-archive.heddle](showcase/the-pale-archive/the-pale-archive.heddle) | 1920x804 · 24 fps | 11s | Prestige architectural sci-fi title: a cold-open credit between hairlines, a hard cut into a brutalist records atrium in one-point perspective with a slow push-in, pilasters, drifting dust and corner micro-telemetry, then a hard cut to the lockup and a resolve to pure black. Procedural score with impacts on both cuts. |

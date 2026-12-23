@@ -1,0 +1,422 @@
+// @category showcase
+// @features shapes, polygons, perspective, tracking, halation, procedural-audio, hard-cuts
+// @description Prestige architectural sci-fi title: a brutalist records atrium in one-point perspective, hard editorial cuts, restrained type with animated tracking, tactical micro-telemetry, and a resolve to pure black.
+heddle "0.47"
+
+scene "The Pale Archive — Architectural Thriller Title" {
+  canvas: 1920x804
+  fps: 24
+  duration: 11s
+  lang: en
+  seed: 41
+  background: "#08090a"
+
+  # ---------------------------------------------------------------------------
+  # SOUND: cold room-tone drone, a dry tick pulse, and two low impacts on the cuts
+  # ---------------------------------------------------------------------------
+  layer drone: audio {
+    sequence: stack(
+      note("d1").s("sawtooth").lpf(160).gain(0.68),
+      note("a1").s("sine").gain(0.44),
+      note("f2").s("triangle").lpf(520).gain(0.16)
+    )
+    fadeIn: 1.2s
+    fadeOut: 1.2s
+    fx: [ space(room: "cathedral", mix: 0.45) ]
+  }
+
+  layer ticks: audio {
+    sequence: s("hh").struct("x ~ x ~").gain(0.20).hpf(5000)
+    from: 2.5s
+    for: 4.0s
+  }
+
+  layer impact_a: audio {
+    sequence: note("d1").s("sine").decay(1.6).gain(1.7)
+    from: 2.5s
+    for: 1.95s
+    fx: [ space(room: "hall", mix: 0.3) ]
+  }
+
+  layer impact_b: audio {
+    sequence: note("a0").s("sine").decay(2.4).gain(1.8)
+    from: 6.5s
+    for: 1.95s
+    fx: [ space(room: "hall", mix: 0.35) ]
+  }
+
+  # ---------------------------------------------------------------------------
+  # BEAT 1 (0.000s - 2.500s): cold open on matte black, a single hairline opens
+  # ---------------------------------------------------------------------------
+  layer b1_line_top: shape.rect {
+    at: center
+    w: 1
+    h: keys{ 0.2s: 0; 1.4s: 120 ease inOutCubic }
+    transform: { y: keys{ 0.2s: -40; 1.4s: -100 ease inOutCubic } }
+    fill: "#d9d4c8"
+    opacity: keys{ 0s: 0; 0.2s: 0; 0.5s: 0.55; 2.4583s: 0.55; 2.5s: 0 }
+  }
+
+  layer b1_credit: text {
+    at: center
+    transform: { y: 0 }
+    content: "A MERIDIAN UNIT FILM"
+    font: mono
+    size: 18
+    weight: 500
+    fill: "#cfcabe"
+    tracking: keys{ 0.6s: 4; 2.45s: 11 ease outSine }
+    opacity: keys{ 0s: 0; 0.6s: 0; 1.3s: 0.86 ease inOutSine; 2.3s: 0.86; 2.4583s: 0 }
+  }
+
+  layer b1_meta: text {
+    at: center
+    transform: { y: 318 }
+    content: "ARCHIVE INDEX  00-17    /    WING C    /    SUBLEVEL 04"
+    font: mono
+    size: 13
+    fill: "#6f6d68"
+    tracking: 3
+    opacity: keys{ 0s: 0; 0.9s: 0; 1.5s: 0.8 ease inOutSine; 2.3s: 0.8; 2.4583s: 0 }
+  }
+
+  layer b1_line_bottom: shape.rect {
+    at: center
+    w: 1
+    h: keys{ 0.2s: 0; 1.4s: 120 ease inOutCubic }
+    transform: { y: keys{ 0.2s: 40; 1.4s: 100 ease inOutCubic } }
+    fill: "#d9d4c8"
+    opacity: keys{ 0s: 0; 0.2s: 0; 0.5s: 0.55; 2.4583s: 0.55; 2.5s: 0 }
+  }
+
+  # ---------------------------------------------------------------------------
+  # BEAT 2 (2.500s = frame 60): hard cut into a brutalist atrium, slow push-in
+  # ---------------------------------------------------------------------------
+  layer atrium: group {
+    at: center
+    transform: { scale: keys{ 2.5s: 1.0; 6.5s: 1.07 ease inOutSine } }
+    opacity: keys{ 0s: 0; 2.4583s: 0; 2.5s: 1; 6.4583s: 1; 6.5s: 0 }
+
+    # rear wall, pale concrete, the vanishing block
+    layer back_wall: shape.rect {
+      at: center
+      w: 360
+      h: 190
+      fill: "linear-gradient(180deg, #cfcabe, #a39e92)"
+    }
+
+    # ceiling slab
+    layer ceiling: shape.path {
+      at: [0, 0]
+      w: 1920
+      h: 804
+      closed: true
+      d: [[-200, -200], [2120, -200], [1140, 307], [780, 307]]
+      fill: "linear-gradient(180deg, #1c1d21, #5c5b58)"
+    }
+
+    # floor slab, slightly lighter where the rear light falls
+    layer floor: shape.path {
+      at: [0, 0]
+      w: 1920
+      h: 804
+      closed: true
+      d: [[-200, 1004], [2120, 1004], [1140, 497], [780, 497]]
+      fill: "linear-gradient(0deg, #1a1b1d, #74716a)"
+    }
+
+    # left wall
+    layer wall_l: shape.path {
+      at: [0, 0]
+      w: 1920
+      h: 804
+      closed: true
+      d: [[-200, -200], [780, 307], [780, 497], [-200, 1004]]
+      fill: "linear-gradient(90deg, #141517, #8a867d)"
+    }
+
+    # right wall
+    layer wall_r: shape.path {
+      at: [0, 0]
+      w: 1920
+      h: 804
+      closed: true
+      d: [[2120, -200], [1140, 307], [1140, 497], [2120, 1004]]
+      fill: "linear-gradient(270deg, #141517, #817d75)"
+    }
+
+    # recessed doorway in the rear wall
+    layer doorway: shape.rect {
+      at: center
+      w: 74
+      h: 150
+      transform: { y: 20 }
+      fill: "linear-gradient(180deg, #1e1e20, #070708)"
+    }
+
+    # floor reflection seam toward the doorway
+    layer floor_seam: shape.rect {
+      at: center
+      w: 2
+      h: 300
+      transform: { y: 250 }
+      fill: "#cfc9bb"
+      opacity: 0.10
+      filter: [ blur(3) ]
+    }
+  }
+
+  # architectural ribs: pilasters marching down each wall, with transverse floor and ceiling seams
+  layer ribs: group {
+    at: center
+    transform: { scale: keys{ 2.5s: 1.0; 6.5s: 1.07 ease inOutSine } }
+    opacity: keys{ 0s: 0; 2.4583s: 0; 2.5s: 1; 6.4583s: 1; 6.5s: 0 }
+    layer rib_l0: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[78.0, 30.7], [103.7, 40.8], [103.7, 763.2], [78.0, 773.3]]
+      fill: "#0c0c0e"; opacity: 0.43 }
+    layer rib_r0: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[1842.0, 30.7], [1816.3, 40.8], [1816.3, 763.2], [1842.0, 773.3]]
+      fill: "#0c0c0e"; opacity: 0.43 }
+    layer rib_l1: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[210.6, 82.9], [232.4, 91.5], [232.4, 712.5], [210.6, 721.1]]
+      fill: "#0c0c0e"; opacity: 0.41 }
+    layer rib_r1: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[1709.4, 82.9], [1687.6, 91.5], [1687.6, 712.5], [1709.4, 721.1]]
+      fill: "#0c0c0e"; opacity: 0.41 }
+    layer rib_l2: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[343.2, 135.1], [361.0, 142.1], [361.0, 661.9], [343.2, 668.9]]
+      fill: "#0c0c0e"; opacity: 0.40 }
+    layer rib_r2: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[1576.8, 135.1], [1559.0, 142.1], [1559.0, 661.9], [1576.8, 668.9]]
+      fill: "#0c0c0e"; opacity: 0.40 }
+    layer rib_l3: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[468.0, 184.2], [482.0, 189.7], [482.0, 614.3], [468.0, 619.8]]
+      fill: "#0c0c0e"; opacity: 0.38 }
+    layer rib_r3: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[1452.0, 184.2], [1438.0, 189.7], [1438.0, 614.3], [1452.0, 619.8]]
+      fill: "#0c0c0e"; opacity: 0.38 }
+    layer rib_l4: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[577.2, 227.2], [588.0, 231.4], [588.0, 572.6], [577.2, 576.8]]
+      fill: "#0c0c0e"; opacity: 0.37 }
+    layer rib_r4: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[1342.8, 227.2], [1332.0, 231.4], [1332.0, 572.6], [1342.8, 576.8]]
+      fill: "#0c0c0e"; opacity: 0.37 }
+    layer rib_l5: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[663.0, 260.9], [671.2, 264.2], [671.2, 539.8], [663.0, 543.0]]
+      fill: "#0c0c0e"; opacity: 0.36 }
+    layer rib_r5: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[1257.0, 260.9], [1248.8, 264.2], [1248.8, 539.8], [1257.0, 543.0]]
+      fill: "#0c0c0e"; opacity: 0.36 }
+    layer edge_l0: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[103.7, 40.8], [106.9, 42.1], [106.9, 761.9], [103.7, 763.2]]
+      fill: "#e6e1d6"; opacity: 0.16 }
+    layer edge_r0: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[1816.3, 40.8], [1813.1, 42.1], [1813.1, 761.9], [1816.3, 763.2]]
+      fill: "#e6e1d6"; opacity: 0.16 }
+    layer edge_l1: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[232.4, 91.5], [235.5, 92.7], [235.5, 711.3], [232.4, 712.5]]
+      fill: "#e6e1d6"; opacity: 0.16 }
+    layer edge_r1: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[1687.6, 91.5], [1684.5, 92.7], [1684.5, 711.3], [1687.6, 712.5]]
+      fill: "#e6e1d6"; opacity: 0.16 }
+    layer edge_l2: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[361.0, 142.1], [364.1, 143.3], [364.1, 660.7], [361.0, 661.9]]
+      fill: "#e6e1d6"; opacity: 0.16 }
+    layer edge_r2: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[1559.0, 142.1], [1555.9, 143.3], [1555.9, 660.7], [1559.0, 661.9]]
+      fill: "#e6e1d6"; opacity: 0.16 }
+    layer edge_l3: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[482.0, 189.7], [485.2, 191.0], [485.2, 613.0], [482.0, 614.3]]
+      fill: "#e6e1d6"; opacity: 0.16 }
+    layer edge_r3: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[1438.0, 189.7], [1434.8, 191.0], [1434.8, 613.0], [1438.0, 614.3]]
+      fill: "#e6e1d6"; opacity: 0.16 }
+    layer edge_l4: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[588.0, 231.4], [591.1, 232.6], [591.1, 571.4], [588.0, 572.6]]
+      fill: "#e6e1d6"; opacity: 0.16 }
+    layer edge_r4: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[1332.0, 231.4], [1328.9, 232.6], [1328.9, 571.4], [1332.0, 572.6]]
+      fill: "#e6e1d6"; opacity: 0.16 }
+    layer edge_l5: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[671.2, 264.2], [674.3, 265.4], [674.3, 538.6], [671.2, 539.8]]
+      fill: "#e6e1d6"; opacity: 0.16 }
+    layer edge_r5: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[1248.8, 264.2], [1245.7, 265.4], [1245.7, 538.6], [1248.8, 539.8]]
+      fill: "#e6e1d6"; opacity: 0.16 }
+    layer seam_f0: shape.rect { at: [78.0, 773.3]; w: 1764.0; h: 1.5; fill: "#0b0b0c"; opacity: 0.30 }
+    layer seam_c0: shape.rect { at: [78.0, 30.7]; w: 1764.0; h: 1.5; fill: "#0b0b0c"; opacity: 0.26 }
+    layer seam_f1: shape.rect { at: [210.6, 721.1]; w: 1498.8; h: 1.5; fill: "#0b0b0c"; opacity: 0.30 }
+    layer seam_c1: shape.rect { at: [210.6, 82.9]; w: 1498.8; h: 1.5; fill: "#0b0b0c"; opacity: 0.26 }
+    layer seam_f2: shape.rect { at: [343.2, 668.9]; w: 1233.6; h: 1.5; fill: "#0b0b0c"; opacity: 0.30 }
+    layer seam_c2: shape.rect { at: [343.2, 135.1]; w: 1233.6; h: 1.5; fill: "#0b0b0c"; opacity: 0.26 }
+    layer seam_f3: shape.rect { at: [468.0, 619.8]; w: 984.0; h: 1.5; fill: "#0b0b0c"; opacity: 0.30 }
+    layer seam_c3: shape.rect { at: [468.0, 184.2]; w: 984.0; h: 1.5; fill: "#0b0b0c"; opacity: 0.26 }
+    layer seam_f4: shape.rect { at: [577.2, 576.8]; w: 765.6; h: 1.5; fill: "#0b0b0c"; opacity: 0.30 }
+    layer seam_c4: shape.rect { at: [577.2, 227.2]; w: 765.6; h: 1.5; fill: "#0b0b0c"; opacity: 0.26 }
+    layer seam_f5: shape.rect { at: [663.0, 543.0]; w: 594.0; h: 1.5; fill: "#0b0b0c"; opacity: 0.30 }
+    layer seam_c5: shape.rect { at: [663.0, 260.9]; w: 594.0; h: 1.5; fill: "#0b0b0c"; opacity: 0.26 }
+  }
+
+  # full-frame atmospheric dust, slow drift (parallax depth)
+  layer dust: particles {
+    seed: 23
+    emit: { shape: box, at: [960, 402], w: 1920, h: 804, rate: 26 }
+    init: { angle: 200, angleSpread: 40, speed: 9, speedSpread: 5, life: 7, lifeSpread: 2, size: 1.6, sizeSpread: 1.1, color: "#d8d2c4" }
+    over_life: { opacity: keys{ 0: 0; 0.25: 0.38; 1: 0 } }
+    opacity: keys{ 0s: 0; 2.4583s: 0; 2.5s: 1; 10.2s: 1; 10.6s: 0 }
+  }
+
+  # optical vignette over the atrium
+  layer atrium_vignette: solid {
+    fill: "radial-gradient(ellipse at 50% 50%, rgba(8,9,10,0.0) 0%, rgba(8,9,10,0.30) 58%, rgba(5,5,6,0.88) 100%)"
+    opacity: keys{ 0s: 0; 2.4583s: 0; 2.5s: 1; 6.4583s: 1; 6.5s: 0 }
+  }
+
+  # contrast scrim behind the Beat 2 title
+  layer b2_scrim: solid {
+    fill: "radial-gradient(ellipse at 50% 50%, rgba(6,6,7,0.62) 0%, rgba(6,6,7,0.30) 30%, rgba(6,6,7,0.0) 58%)"
+    opacity: keys{ 0s: 0; 2.5s: 0; 3.0s: 1 ease outSine; 6.4583s: 1; 6.5s: 0 }
+  }
+
+  layer b2_title: text {
+    at: center
+    transform: { y: -112 }
+    content: "THE PALE"
+    font: display
+    size: 112
+    weight: 700
+    fill: "#f1ede4"
+    tracking: keys{ 2.5s: 8; 6.45s: 38 ease outSine }
+    filter: [ dropShadow(0, 10, 30, "rgba(0,0,0,0.9)") ]
+    opacity: keys{ 0s: 0; 2.5s: 0; 3.0s: 0.97 ease outSine; 6.4583s: 0.97; 6.5s: 0 }
+  }
+
+  layer b2_rule: shape.rect {
+    at: center
+    w: keys{ 3.1s: 0; 4.2s: 220 ease inOutCubic }
+    h: 1
+    transform: { y: 150 }
+    fill: "#e4dfd3"
+    opacity: keys{ 0s: 0; 3.1s: 0.7; 6.4583s: 0.7; 6.5s: 0 }
+  }
+
+  # tactical micro-telemetry in the margins
+  layer b2_tl: text {
+    at: [120, 64]
+    content: "SECTOR 04  /  WING C"
+    font: mono
+    size: 13
+    fill: "#c9c4b8"
+    tracking: 3
+    opacity: keys{ 0s: 0; 2.8s: 0; 3.2s: 0.7 ease outSine; 6.4583s: 0.7; 6.5s: 0 }
+  }
+
+  layer b2_tr: text {
+    at: [1560, 64]
+    content: "51.5074 N   00.1278 W"
+    font: mono
+    size: 13
+    fill: "#c9c4b8"
+    tracking: 3
+    opacity: keys{ 0s: 0; 2.9s: 0; 3.3s: 0.7 ease outSine; 6.4583s: 0.7; 6.5s: 0 }
+  }
+
+  layer b2_bl: text {
+    at: [120, 726]
+    content: "SUBLEVEL 04   /   SEALED"
+    font: mono
+    size: 13
+    fill: "#c9c4b8"
+    tracking: 3
+    opacity: keys{ 0s: 0; 3.0s: 0; 3.4s: 0.7 ease outSine; 6.4583s: 0.7; 6.5s: 0 }
+  }
+
+  layer b2_br: text {
+    at: [1560, 726]
+    content: "INDEX 00-17   /   24 FPS"
+    font: mono
+    size: 13
+    fill: "#c9c4b8"
+    tracking: 3
+    opacity: keys{ 0s: 0; 3.1s: 0; 3.5s: 0.7 ease outSine; 6.4583s: 0.7; 6.5s: 0 }
+  }
+
+  # ---------------------------------------------------------------------------
+  # BEAT 3 (6.500s = frame 156): hard cut to the lockup on near-black
+  # ---------------------------------------------------------------------------
+  layer b3_eyebrow: text {
+    at: center
+    transform: { y: -96 }
+    content: "MERIDIAN UNIT PRESENTS"
+    font: mono
+    size: 15
+    fill: "#a9a499"
+    tracking: keys{ 6.7s: 3; 10.2s: 7 ease outSine }
+    opacity: keys{ 0s: 0; 6.7s: 0; 7.2s: 0.82 ease outSine; 10.0s: 0.82; 10.5s: 0 ease inOutSine }
+  }
+
+  layer b3_title: text {
+    at: center
+    transform: { y: -6 }
+    content: "THE PALE ARCHIVE"
+    font: display
+    size: 84
+    weight: 700
+    fill: "#f3efe6"
+    tracking: keys{ 6.5s: 10; 10.4s: 28 ease outSine }
+    filter: [ dropShadow(0, 10, 28, "rgba(0,0,0,0.92)") ]
+    opacity: keys{ 0s: 0; 6.4583s: 0; 6.5s: 0.98; 10.0s: 0.98; 10.55s: 0 ease inOutSine }
+  }
+
+  layer b3_rule: shape.rect {
+    at: center
+    w: keys{ 6.9s: 0; 8.0s: 420 ease inOutCubic }
+    h: 1
+    transform: { y: 62 }
+    fill: "#d8d2c5"
+    opacity: keys{ 0s: 0; 6.9s: 0.55; 10.0s: 0.55; 10.5s: 0 ease inOutSine }
+  }
+
+  layer b3_billing: text {
+    at: center
+    transform: { y: 104 }
+    content: "IN THEATERS   ·   WINTER"
+    font: mono
+    size: 16
+    weight: 500
+    fill: "#bdb7ab"
+    tracking: keys{ 7.1s: 2; 10.3s: 5 ease outSine }
+    opacity: keys{ 0s: 0; 7.1s: 0; 7.6s: 0.88 ease outSine; 10.0s: 0.88; 10.5s: 0 ease inOutSine }
+  }
+
+  # faint residual architecture behind the lockup
+  layer b3_frame_top: shape.rect {
+    at: center
+    w: 1680
+    h: 1
+    transform: { y: -332 }
+    fill: "#e8e3d9"
+    opacity: keys{ 0s: 0; 6.4583s: 0; 6.9s: 0.12 ease outSine; 10.0s: 0.12; 10.4s: 0 ease inOutSine }
+  }
+
+  layer b3_frame_bottom: shape.rect {
+    at: center
+    w: 1680
+    h: 1
+    transform: { y: 332 }
+    fill: "#e8e3d9"
+    opacity: keys{ 0s: 0; 6.4583s: 0; 6.9s: 0.12 ease outSine; 10.0s: 0.12; 10.4s: 0 ease inOutSine }
+  }
+
+  # pure black resolve
+  layer final_black: solid {
+    fill: "#000000"
+    opacity: keys{ 0s: 0; 10.55s: 0; 10.9s: 1 ease inOutSine }
+  }
+
+  # 35mm optical halation across the composition
+  layer film_halation: adjustment {
+    opacity: 0.85
+    filter: [ halation(0.22, 15, 0.78), grain(0.10, 1.3, 0.05) ]
+  }
+}
