@@ -1,0 +1,73 @@
+# NEURAL LINK INTERFACE — first-person POV of a cortical uplink: a hex-cell lattice boots up,
+# a biometric waveform scrolls, synaptic nodes fire across a network map, and the link
+# status locks from SYNC to LINKED. Heartbeat + data chatter score it.
+scene "Cortex Uplink — Neural Link Interface" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 10s
+  lang: en
+  seed: 21
+  background: "radial-gradient(ellipse at 50% 50%, #1a0620, #04010a 75%)"
+
+  layer sound: audio {
+    sequence: stack(
+      s("sine").note("c1").decay(0.25).struct("x ~ ~ x ~ ~ x ~").gain(0.8),
+      s("white").hpf(5000).decay(0.02).struct("x*16").gain(0.05),
+      note("<e2 eb2>").s("sawtooth").lpf(300).gain(0.25)
+    ).bpm(64)
+    fadeIn: 0.4s; fadeOut: 1s
+  }
+
+  # hex lattice waking up from the centre
+  layer hex: canvas { at: [0, 0]; w: 1920; h: 1080; pattern: "hex"; hue: 300; count: 26; speed: 0.2; opacity: 0.22 }
+
+  # central iris / neural core
+  layer coreRing: shape.circle { at: [760, 340]; radius: 200; fill: "transparent"; stroke: "#ff4fd8"; strokeWidth: 2; opacity: 0.8
+    transform: { rotate: 12*t } }
+  layer coreRing2: shape.arc { at: [790, 370]; radius: 170; inner: 0.95; start: 40*t; end: 40*t + 220; fill: "#6ef0ff"; opacity: 0.9 }
+  layer coreRing3: shape.arc { at: [820, 400]; radius: 140; inner: 0.93; start: -70*t; end: -70*t + 140; fill: "#ff4fd8"; opacity: 0.8 }
+  layer pupil: shape.circle { at: [880, 460]; radius: 80; fill: "radial-gradient(circle at 50% 50%, #ffffff, #ff4fd8 35%, rgba(80,0,90,0) 75%)"
+    blend: "add"; transform: { scale: 1 + 0.06*sin(t*6.7) }; filter: [ glow(30, 1.2) ] }
+
+  # synaptic network: nodes + links radiating out
+  layer l1: shape.rect { at: [960, 538]; w: 360; h: 2; fill: "#ff7ae0"; opacity: 0.6; origin: [960, 540]; transform: { rotate: -28 } }
+  layer l2: shape.rect { at: [960, 538]; w: 330; h: 2; fill: "#ff7ae0"; opacity: 0.6; origin: [960, 540]; transform: { rotate: 22 } }
+  layer l3: shape.rect { at: [960, 538]; w: 300; h: 2; fill: "#6ef0ff"; opacity: 0.6; origin: [960, 540]; transform: { rotate: 160 } }
+  layer l4: shape.rect { at: [960, 538]; w: 340; h: 2; fill: "#6ef0ff"; opacity: 0.6; origin: [960, 540]; transform: { rotate: 205 } }
+  layer n1: shape.circle { at: [1270, 363]; radius: 8; fill: "#ffffff"; filter: [ glow(14, 1.4) ]; opacity: 0.4 + 0.6*blink(0.9) }
+  layer n2: shape.circle { at: [1258, 657]; radius: 8; fill: "#ffffff"; filter: [ glow(14, 1.4) ]; opacity: 0.4 + 0.6*blink(1.3) }
+  layer n3: shape.circle { at: [670, 636]; radius: 8; fill: "#ffffff"; filter: [ glow(14, 1.4) ]; opacity: 0.4 + 0.6*blink(0.7) }
+  layer n4: shape.circle { at: [645, 390]; radius: 8; fill: "#ffffff"; filter: [ glow(14, 1.4) ]; opacity: 0.4 + 0.6*blink(1.1) }
+
+  # biometric waveform
+  layer wave: waveform { at: [120, 880]; w: 700; h: 120; color: "#6ef0ff"; strokeWidth: 2
+    filter: [ glow(8, 0.8) ] }
+  layer waveLbl: text { content: "CORTICAL ACTIVITY  //  38.4 HZ"; font: mono; size: 20; fill: "#ff7ae0"; at: [120, 850]; tracking: 3 }
+
+  # left status column
+  layer hdr: text { content: "NEURAL LINK v4.2  //  SUBJECT 0771"; font: mono; size: 24; fill: "#ffd6f6"; at: [120, 80]; tracking: 4
+    types: typewriter(cps: 30) }
+  layer st1: text { content: "SYNAPSE LOAD"; font: mono; size: 22; fill: "#c9a0c4"; at: [120, 160]; from: 1.2s; in: fade over 300ms }
+  layer bar1: shape.rect { at: [120, 194]; w: 420; h: 10; fill: "#ff4fd8"; from: 1.2s; transform: { scaleX: keys{ 0s: 0; 3s: 0.72 ease outCubic } } }
+  layer st2: text { content: "MEMORY BANDWIDTH"; font: mono; size: 22; fill: "#c9a0c4"; at: [120, 230]; from: 1.6s; in: fade over 300ms }
+  layer bar2: shape.rect { at: [120, 264]; w: 420; h: 10; fill: "#6ef0ff"; from: 1.6s; transform: { scaleX: keys{ 0s: 0; 3s: 0.91 ease outCubic } } }
+  layer st3: text { content: "SIGNAL COHERENCE"; font: mono; size: 22; fill: "#c9a0c4"; at: [120, 300]; from: 2s; in: fade over 300ms }
+  layer bar3: shape.rect { at: [120, 334]; w: 420; h: 10; fill: "#ffb84f"; from: 2s; transform: { scaleX: keys{ 0s: 0; 3s: 0.58 ease outCubic } } }
+
+  # right link status
+  layer status: text { content: "LINK STATUS: SYNCHRONIZING"; font: mono; size: 30; fill: "#ffb84f"; at: [1320, 120]; tracking: 3
+    opacity: t < 6 ? 1 : 0 }
+  layer linked: text { content: "LINK STATUS: LINKED 100%"; font: mono; size: 30; fill: "#6effb0"; at: [1320, 120]; tracking: 3
+    opacity: t >= 6 ? 0.7 + 0.3*blink(1) : 0 }
+  layer hexDump: text { content: "0x4F2A  0x91CD  0x00E7\n0x77B1  0x3AC0  0xD419\n0x12FE  0xA805  0x6B33\n0xC0DE  0x5E11  0x9A77"
+    font: mono; size: 22; fill: "#ff7ae0"; at: [1320, 200]; line: 1.7; opacity: 0.75 }
+  layer pct: text { content: "NEURAL HANDSHAKE"; font: mono; size: 22; fill: "#c9a0c4"; at: [1320, 420]; tracking: 4; from: 0.8s; in: fade over 400ms }
+
+  # frame corners
+  layer cTL: shape.path { at: [0,0]; w: 1920; h: 1080; d: [[60, 120], [60, 60], [120, 60]]; stroke: "#ff4fd8"; strokeWidth: 3; fill: "transparent" }
+  layer cTR: shape.path { at: [0,0]; w: 1920; h: 1080; d: [[1800, 60], [1860, 60], [1860, 120]]; stroke: "#ff4fd8"; strokeWidth: 3; fill: "transparent" }
+  layer cBL: shape.path { at: [0,0]; w: 1920; h: 1080; d: [[60, 960], [60, 1020], [120, 1020]]; stroke: "#ff4fd8"; strokeWidth: 3; fill: "transparent" }
+  layer cBR: shape.path { at: [0,0]; w: 1920; h: 1080; d: [[1800, 1020], [1860, 1020], [1860, 960]]; stroke: "#ff4fd8"; strokeWidth: 3; fill: "transparent" }
+
+  layer finish: adjustment { filter: [ bloom(0.5), scanlines(0.22), rgbSplit(1.2), look("cyberpunk", 0.35), grain(0.14, 1.1, 0.04), vignette(0.6) ] }
+}

@@ -1,0 +1,127 @@
+scene "Obsidian Horizon — Main Title" {
+  canvas: 1920x804
+  fps: 24
+  lang: en
+  background: "#04060c"
+  seed: 42
+
+  # Deep cinema space-to-horizon backdrop
+  layer backdrop: solid {
+    fill: "linear-gradient(180deg, #03050a 0%, #091326 52%, #1a1118 82%, #050508 100%)"
+  }
+
+  # Distant horizon glow band
+  layer horizon_glow: shape.rect {
+    at: [960, 445]
+    w: 2200
+    h: 180
+    fill: "linear-gradient(90deg, rgba(10,30,60,0), rgba(56,168,255,0.28), rgba(255,168,88,0.34), rgba(56,168,255,0.22), rgba(10,30,60,0))"
+    blend: screen
+    filter: [ blur(48) ]
+    opacity: keys{ 0s: 0; 1.8s: 0.75; 7.2s: 0.95; 9s: 0 }
+  }
+
+  # Anamorphic horizontal lens flare streak
+  layer anamorphic_streak: shape.rect {
+    at: [960, 402]
+    w: 1920
+    h: 4
+    fill: "linear-gradient(90deg, rgba(120,210,255,0), rgba(140,225,255,0.85), rgba(255,235,200,0.95), rgba(140,225,255,0.85), rgba(120,210,255,0))"
+    blend: add
+    filter: [ glow(24, 1.8, 0.25) ]
+    transform: {
+      scaleX: keys{ 0s: 0.05; 2.2s: 1.05; 7.5s: 1.15; 9s: 0.2 }
+    }
+    opacity: keys{ 0s: 0; 1.4s: 0.9; 6.8s: 0.7; 9s: 0 }
+  }
+
+  # Slow drifting cold atmospheric bokeh
+  layer bokeh_dust: particles {
+    seed: 11
+    blend: screen
+    emit: { shape: box, at: [960, 820], w: 1920, h: 40, rate: 28 }
+    init: {
+      angle: 90, angleSpread: 14,
+      speed: 38, speedSpread: 22,
+      life: 7.5, lifeSpread: 2.0,
+      size: 20, sizeSpread: 14,
+      color: "#5fa8ff", colorEnd: "#22467a"
+    }
+    forces: { turbulence: 90, turbulenceFreq: 0.35, drag: 0.15 }
+    over_life: { opacity: keys{ 0: 0; 0.25: 0.38; 0.8: 0.32; 1: 0 }, size: 0.75 -> 1.35 }
+    sprite: glow
+  }
+
+  # Warm drifting embers crossing the frame
+  layer embers: particles {
+    seed: 29
+    blend: add
+    emit: { shape: box, at: [-40, 420], w: 40, h: 720, rate: 22 }
+    init: {
+      angle: 0, angleSpread: 16,
+      speed: 140, speedSpread: 70,
+      life: 6.5, lifeSpread: 1.5,
+      size: 6, sizeSpread: 4,
+      color: "#ffbe73", colorEnd: "#ff5c33"
+    }
+    forces: { turbulence: 110, turbulenceFreq: 0.45, drag: 0.1 }
+    over_life: { opacity: keys{ 0: 0; 0.18: 0.8; 0.75: 0.55; 1: 0 }, size: 1.0 -> 0.3 }
+    sprite: glow
+  }
+
+  # Studio credit above title
+  layer presenter: text {
+    content: "NIXOSOFT PICTURES PRESENTS"
+    font: body
+    size: 22
+    weight: 600
+    fill: "#9db7dc"
+    at: [960, 290]
+    in: fade over 900ms after 500ms ease outCubic
+    out: fade over 800ms after 7400ms
+    opacity: 0.85
+  }
+
+  # Main Hollywood Scope Title
+  layer main_title: text {
+    content: "OBSIDIAN HORIZON"
+    font: display
+    size: 116
+    weight: 800
+    fill: "#f4f7ff"
+    at: [960, 392]
+    filter: [
+      dropShadow(0, 14, 24, "rgba(0,0,0,0.85)"),
+      glow(28, 1.3, 0.25)
+    ]
+    transform: {
+      scale: keys{ 0s: 0.94; 1.2s: 0.96; 8.5s: 1.04 }
+    }
+    in: rise(28) + fade over 1400ms after 1100ms ease outCubic
+    out: fade over 1000ms after 7600ms
+  }
+
+  # Thin divider line below title
+  layer rule: shape.rect {
+    at: [960, 476]
+    w: 520
+    h: 2
+    fill: "linear-gradient(90deg, rgba(255,190,120,0), rgba(255,205,140,0.9), rgba(255,190,120,0))"
+    transform: {
+      scaleX: keys{ 0s: 0; 1.9s: 0; 3.0s: 1; 7.4s: 1; 8.6s: 0 }
+    }
+  }
+
+  # Tagline
+  layer tagline: text {
+    content: "BEYOND THE LAST SIGNAL"
+    font: body
+    size: 28
+    weight: 500
+    fill: "#f3c792"
+    at: [960, 524]
+    filter: [ dropShadow(0, 4, 12, "rgba(0,0,0,0.9)") ]
+    in: rise(16) + fade over 1100ms after 2300ms ease outCubic
+    out: fade over 900ms after 7500ms
+  }
+}

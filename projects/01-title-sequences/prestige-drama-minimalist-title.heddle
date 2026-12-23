@@ -1,0 +1,60 @@
+# PRESTIGE DRAMA — minimalist festival title. A warm paper-white frame, a single hairline that
+# draws itself, a widely tracked serif-weight title that breathes in with a slow letter-spacing
+# settle, and one understated credit line. Almost nothing moves — and that is the point.
+scene "The Quiet Hour — Prestige Drama Title" {
+  canvas: 1920x804
+  fps: 24
+  duration: 10s
+  lang: en
+  background: "#efe9df"
+
+  # sparse piano: single notes with long decay and a room
+  layer piano: audio {
+    sequence: stack(
+      note("<c3 ~ ~ ~  g3 ~ ~ ~  e3 ~ ~ ~  b2 ~ ~ ~>").s("piano").release(3).room(0.6).gain(0.6),
+      chord("<Cmaj7 ~ Am7 ~>").voicing().s("piano").release(4).room(0.7).gain(0.25)
+    ).slow(2).bpm(60)
+    fadeIn: 1s; fadeOut: 2.5s
+  }
+
+  # soft window light falling from upper left
+  layer window: solid { at: [0, 0]; w: 1920; h: 804
+    fill: "linear-gradient(115deg, rgba(255,255,255,0.9), rgba(255,255,255,0) 55%)" }
+  layer windowShade: solid { at: [0, 0]; w: 1920; h: 804
+    fill: "linear-gradient(115deg, rgba(120,100,80,0), rgba(90,70,55,0.18))" }
+
+  layer present: text {
+    content: "A NORTHLIGHT FILMS PRODUCTION"; font: body; size: 20; tracking: 12; fill: "#6b6258"
+    at: center; transform: { y: -150 }
+    from: 0.6s; until: 3.4s
+    in: fade over 1400ms; out: fade over 800ms
+  }
+
+  # hairline that draws from the centre outward
+  layer hairline: shape.rect { at: [660, 330]; w: 600; h: 1; fill: "#2a2622"
+    transform: { scaleX: keys{ 0s: 0; 1.2s: 0; 3.2s: 1 ease inOutExpo } } }
+
+  layer title: text {
+    content: "THE QUIET HOUR"; font: display; size: 104; weight: 300; fill: "#1e1b18"
+    at: center; transform: { y: -10 }
+    tracking: keys{ 3s: 60; 7s: 18 ease outCubic }
+    from: 3.0s
+    in: fade over 2600ms ease inOutSine
+  }
+
+  layer hairline2: shape.rect { at: [810, 470]; w: 300; h: 1; fill: "#2a2622"
+    transform: { scaleX: keys{ 0s: 0; 5.2s: 0; 6.6s: 1 ease inOutExpo } } }
+
+  layer credit: text {
+    content: "a film by   INGRID SØRENSEN"; font: body; size: 22; tracking: 8; fill: "#5a524a"
+    at: center; transform: { y: 120 }
+    from: 6.4s; in: fade over 1800ms
+  }
+  layer festival: text {
+    content: "OFFICIAL SELECTION  ·  CANNES FILM FESTIVAL"; font: body; size: 16; tracking: 10; fill: "#8a8076"
+    at: center; transform: { y: 290 }
+    from: 7.6s; in: fade over 1600ms
+  }
+
+  layer finish: adjustment { filter: [ grain(0.22, 1.2, 0.04), vignette(0.25) ] }
+}

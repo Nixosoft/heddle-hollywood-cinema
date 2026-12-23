@@ -1,0 +1,39 @@
+# ELEGANT GOLD LOWER THIRD — prestige period-drama lower third for dialogue. A thin gold
+# hairline draws itself out, the name rises from behind a mask line in a serif display face,
+# a small diamond ornament and the role fade in beneath, then everything retracts gracefully.
+scene "Lower Third — Elegant Gold" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 7s
+  lang: en
+  background: "linear-gradient(160deg, #3a3128, #1c1814 60%, #0e0c0a)"
+
+  layer sound: audio {
+    sequence: stack(note("a4").s("triangle").decay(2.5).room(0.8).gain(0.25), note("e5").s("sine").decay(3).room(0.9).gain(0.15)).slow(4)
+    fadeIn: 0.3s; fadeOut: 1.5s
+  }
+
+  # soft plate behind the text so it reads over footage
+  layer plate: shape.rect { at: [110, 790]; w: 820; h: 190
+    fill: "linear-gradient(90deg, rgba(0,0,0,0.55), rgba(0,0,0,0))"
+    opacity: keys{ 0s: 0; 0.8s: 1 ease outCubic; 5.8s: 1; 6.8s: 0 } }
+
+  # gold hairline drawing out
+  layer line: shape.rect { at: [140, 800]; w: 560; h: 2; fill: "linear-gradient(90deg, #f1d48a, #b8903f)"
+    transform: { scaleX: keys{ 0s: 0; 1.1s: 1 ease outExpo; 5.6s: 1; 6.6s: 0 ease inCubic } } }
+  layer diamond: shape.rect { at: [128, 794]; w: 14; h: 14; fill: "#e8c67a"
+    transform: { rotate: 45; scale: keys{ 0s: 0; 0.5s: 1 ease outBack; 5.8s: 1; 6.6s: 0 } } }
+
+  # name rising from behind the hairline (masked reveal per line)
+  layer name: text { content: "Eleanor Whitmore"; font: display; size: 76; fill: "#f6efe2"; at: [140, 822]
+    filter: [ shadow(0, 4, 18, "rgba(0,0,0,0.85)") ]
+    from: 0.3s
+    types: mask(dir: up, dur: 1100ms, ease: outExpo, based: lines)
+    opacity: t < 5.7 ? 1 : max(0, 1 - (t - 5.7)/0.7) }
+
+  layer role: text { content: "DUCHESS OF ASHCOMBE"; font: body; size: 24; tracking: 9; fill: "#d9b76a"; at: [142, 940]
+    opacity: keys{ 1.1s: 0; 2s: 1 ease outCubic; 5.6s: 1; 6.3s: 0 }
+    transform: { x: keys{ 1.1s: -14; 2s: 0 ease outCubic } } }
+
+  layer finish: adjustment { filter: [ look("film", 0.35), grain(0.22, 1.2, 0.06), vignette(0.45) ] }
+}

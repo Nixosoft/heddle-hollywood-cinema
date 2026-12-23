@@ -1,0 +1,68 @@
+# CRITIC PULL-QUOTE MONTAGE CARD — three quotes from (fictional) critics cut in sequence, each with
+# a five-star row that pops in star by star, attribution rules, and a soft film-burn between quotes.
+scene "Critic Pull-Quote Montage Card" {
+  canvas: 1920x804
+  fps: 24
+  duration: 12s
+  lang: en
+  background: "linear-gradient(180deg, #0b0a0d, #16121a)"
+
+  layer bed: audio {
+    sequence: stack(
+      chord("<Fmaj7 Dm7 Bbmaj7 C>").voicing().s("piano").release(2).room(0.6).gain(0.45),
+      note("<f1 ~ c2 ~ d2 ~ c2 ~>").s("triangle").lpf(400).gain(0.5)
+    ).bpm(80)
+    fadeIn: 1s; fadeOut: 1.5s
+  }
+
+  layer bokeh: particles { seed: 9; blend: screen
+    emit: { shape: box, at: [960, 402], w: 1920, h: 804, rate: 8 }
+    init: { angle: 90, angleSpread: 180, speed: 10, speedSpread: 6, life: 6, lifeSpread: 2, size: 90, sizeSpread: 60, color: "#d8a45a" }
+    over_life: { opacity: keys{ 0: 0; 0.3: 0.18; 1: 0 } }
+    sprite: glow }
+
+  layer header: text { content: "C R I T I C S   A R E   C A L L I N G   I T"; font: body; size: 26; tracking: 10; fill: "#c9a15a"
+    at: center; transform: { y: -280 }
+    in: fade over 800ms }
+
+  seq {
+    clip 3.6s {
+      layer q1: text { content: "“A MASTERPIECE OF PURE\nCINEMATIC NERVE.”"; font: display; size: 96; weight: 700; fill: "#f4eee4"
+        at: center; align: center; transform: { y: -30 }
+        in: rise(40) + fade over 700ms ease outCubic; out: fade over 300ms }
+      layer s1: shape.star { at: [770, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 500ms }
+      layer s2: shape.star { at: [865, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 600ms }
+      layer s3: shape.star { at: [960, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 700ms }
+      layer s4: shape.star { at: [1055, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 800ms }
+      layer s5: shape.star { at: [1150, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 900ms }
+      layer a1: text { content: "— THE MIDNIGHT REEL"; font: body; size: 26; tracking: 8; fill: "#a89c8c"
+        at: center; transform: { y: 230 }; in: fade over 500ms after 1000ms; out: fade over 300ms }
+    }
+    clip 3.6s {
+      layer q2: text { content: "“ASTONISHING.\nA NEW CLASSIC.”"; font: display; size: 104; weight: 700; fill: "#f4eee4"
+        at: center; align: center; transform: { y: -30 }
+        in: grow(1.08) + fade over 600ms ease outCubic; out: fade over 300ms }
+      layer s1: shape.star { at: [770, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 400ms }
+      layer s2: shape.star { at: [865, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 500ms }
+      layer s3: shape.star { at: [960, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 600ms }
+      layer s4: shape.star { at: [1055, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 700ms }
+      layer s5: shape.star { at: [1150, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 800ms }
+      layer a2: text { content: "— SCREEN & SOUND"; font: body; size: 26; tracking: 8; fill: "#a89c8c"
+        at: center; transform: { y: 230 }; in: fade over 500ms after 900ms; out: fade over 300ms }
+    }
+    clip 4.2s {
+      layer q3: text { content: "“THE PERFORMANCE\nOF THE DECADE.”"; font: display; size: 104; weight: 700; fill: "#f4eee4"
+        at: center; align: center; transform: { y: -30 }
+        in: slide(80) + fade over 600ms ease outCubic }
+      layer s1: shape.star { at: [770, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 400ms }
+      layer s2: shape.star { at: [865, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 500ms }
+      layer s3: shape.star { at: [960, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 600ms }
+      layer s4: shape.star { at: [1055, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 700ms }
+      layer s5: shape.star { at: [1150, 560]; radius: 18; inner: 0.45; fill: "#e8b85a"; in: pop(0.4) + fade over 300ms after 800ms }
+      layer a3: text { content: "— THE DAILY FRAME"; font: body; size: 26; tracking: 8; fill: "#a89c8c"
+        at: center; transform: { y: 230 }; in: fade over 500ms after 900ms }
+    }
+  }
+
+  layer finish: adjustment { filter: [ look("film", 0.5), grain(0.3, 1.4, 0.08), vignette(0.55), halation(0.6, 20, 0.35, "#ff8040") ] }
+}

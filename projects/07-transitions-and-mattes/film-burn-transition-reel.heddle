@@ -1,0 +1,102 @@
+# FILM BURN TRANSITION REEL — 2.39:1 scope reel of three procedural "shots" joined by
+# organic film-burn and light-leak transitions, the way a lab splice burns through the frame.
+# Shot A: desert dusk skyline. Shot B: cold night city. Shot C: golden-hour coastline.
+scene "Transitions — Film Burn Reel" {
+  canvas: 1920x804
+  fps: 24
+  lang: en
+  seed: 14
+  background: "#000000"
+
+  layer sound: audio {
+    sequence: stack(
+      note("<d2 d2 bb1 c2>").s("sawtooth").lpf(300).gain(0.3),
+      s("white").hpf(1500).gain(0.03)
+    ).slow(2).bpm(60)
+    fadeIn: 0.5s; fadeOut: 1s
+  }
+
+  seq {
+    transition burn {
+      over: 0.9; before: 2.6; after: 0.4
+      par {
+      # SHOT A — desert dusk
+      layer aSky: solid { fill: "linear-gradient(180deg, #2a1a3a, #b8553a 55%, #f2a65a 78%, #3a2018 80%)" }
+      layer aSun: shape.circle { at: center; radius: 90; fill: "#ffd9a0"; transform: { x: -300; y: 120 }; filter: [ glow(40, 0.8) ] }
+      layer aDune1: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+        d: [[0, 600], [400, 520], [900, 610], [1400, 540], [1920, 600], [1920, 804], [0, 804]]; fill: "#2a1610" }
+      layer aDune2: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+        d: [[0, 700], [600, 640], [1200, 720], [1920, 660], [1920, 804], [0, 804]]; fill: "#120a08" }
+      layer aLabel: text { content: "SHOT A  ·  DESERT DUSK"; font: mono; size: 22; tracking: 5; fill: "#f6e6d0"; at: [80, 60]; opacity: 0.7 }
+      }
+    }
+    transition leak {
+      over: 0.9; before: 2.6; after: 0.4
+      par {
+      # SHOT B — cold night city
+      layer bSky: solid { fill: "linear-gradient(180deg, #0a1430, #1c3258 60%, #2c4a78)" }
+      layer bStars: canvas { at: [0, 0]; w: 1920; h: 500; pattern: "starfield"; hue: 220; count: 300; speed: 0.05; opacity: 0.7 }
+      layer bMoon: shape.circle { at: center; radius: 60; fill: "#e6ecff"; transform: { x: 520; y: -220 }; filter: [ glow(30, 0.5) ] }
+      layer bBlocks: canvas { at: [0, 380]; w: 1920; h: 424; pattern: "cells"; hue: 215; count: 30; speed: 0; opacity: 0.6 }
+      layer bT0: shape.rect { at: [0, 429]; w: 82; h: 281; fill: "#060b16" }
+      layer bW0: shape.rect { at: [14, 451]; w: 8; h: 12; fill: "#ffd98a"; opacity: 0.67 }
+      layer bX0: shape.rect { at: [34, 489]; w: 8; h: 12; fill: "#cfe6ff"; opacity: 0.7 }
+      layer bT90: shape.rect { at: [90, 432]; w: 132; h: 278; fill: "#060b16" }
+      layer bW90: shape.rect { at: [104, 454]; w: 8; h: 12; fill: "#ffd98a"; opacity: 0.51 }
+      layer bX90: shape.rect { at: [124, 492]; w: 8; h: 12; fill: "#cfe6ff"; opacity: 0.82 }
+      layer bT230: shape.rect { at: [230, 439]; w: 85; h: 271; fill: "#060b16" }
+      layer bW230: shape.rect { at: [244, 461]; w: 8; h: 12; fill: "#ffd98a"; opacity: 0.95 }
+      layer bX230: shape.rect { at: [264, 499]; w: 8; h: 12; fill: "#cfe6ff"; opacity: 0.64 }
+      layer bT323: shape.rect { at: [323, 459]; w: 122; h: 251; fill: "#060b16" }
+      layer bW323: shape.rect { at: [337, 481]; w: 8; h: 12; fill: "#ffd98a"; opacity: 0.89 }
+      layer bX323: shape.rect { at: [357, 519]; w: 8; h: 12; fill: "#cfe6ff"; opacity: 0.52 }
+      layer bT453: shape.rect { at: [453, 447]; w: 71; h: 263; fill: "#060b16" }
+      layer bW453: shape.rect { at: [467, 469]; w: 8; h: 12; fill: "#ffd98a"; opacity: 0.51 }
+      layer bX453: shape.rect { at: [487, 507]; w: 8; h: 12; fill: "#cfe6ff"; opacity: 0.79 }
+      layer bT532: shape.rect { at: [532, 386]; w: 72; h: 324; fill: "#060b16" }
+      layer bT612: shape.rect { at: [612, 503]; w: 57; h: 207; fill: "#060b16" }
+      layer bT677: shape.rect { at: [677, 459]; w: 86; h: 251; fill: "#060b16" }
+      layer bW677: shape.rect { at: [691, 481]; w: 8; h: 12; fill: "#ffd98a"; opacity: 0.91 }
+      layer bX677: shape.rect { at: [711, 519]; w: 8; h: 12; fill: "#cfe6ff"; opacity: 0.59 }
+      layer bT771: shape.rect { at: [771, 479]; w: 106; h: 231; fill: "#060b16" }
+      layer bT885: shape.rect { at: [885, 467]; w: 125; h: 243; fill: "#060b16" }
+      layer bT1018: shape.rect { at: [1018, 487]; w: 69; h: 223; fill: "#060b16" }
+      layer bW1018: shape.rect { at: [1032, 509]; w: 8; h: 12; fill: "#ffd98a"; opacity: 0.56 }
+      layer bX1018: shape.rect { at: [1052, 547]; w: 8; h: 12; fill: "#cfe6ff"; opacity: 0.51 }
+      layer bT1095: shape.rect { at: [1095, 469]; w: 138; h: 241; fill: "#060b16" }
+      layer bT1241: shape.rect { at: [1241, 473]; w: 90; h: 237; fill: "#060b16" }
+      layer bW1241: shape.rect { at: [1255, 495]; w: 8; h: 12; fill: "#ffd98a"; opacity: 0.67 }
+      layer bX1241: shape.rect { at: [1275, 533]; w: 8; h: 12; fill: "#cfe6ff"; opacity: 0.58 }
+      layer bT1339: shape.rect { at: [1339, 476]; w: 126; h: 234; fill: "#060b16" }
+      layer bW1339: shape.rect { at: [1353, 498]; w: 8; h: 12; fill: "#ffd98a"; opacity: 0.91 }
+      layer bX1339: shape.rect { at: [1373, 536]; w: 8; h: 12; fill: "#cfe6ff"; opacity: 0.74 }
+      layer bT1473: shape.rect { at: [1473, 509]; w: 55; h: 201; fill: "#060b16" }
+      layer bT1536: shape.rect { at: [1536, 402]; w: 137; h: 308; fill: "#060b16" }
+      layer bW1536: shape.rect { at: [1550, 424]; w: 8; h: 12; fill: "#ffd98a"; opacity: 0.89 }
+      layer bX1536: shape.rect { at: [1570, 462]; w: 8; h: 12; fill: "#cfe6ff"; opacity: 0.88 }
+      layer bT1681: shape.rect { at: [1681, 435]; w: 125; h: 275; fill: "#060b16" }
+      layer bW1681: shape.rect { at: [1695, 457]; w: 8; h: 12; fill: "#ffd98a"; opacity: 0.79 }
+      layer bX1681: shape.rect { at: [1715, 495]; w: 8; h: 12; fill: "#cfe6ff"; opacity: 0.72 }
+      layer bT1814: shape.rect { at: [1814, 512]; w: 125; h: 198; fill: "#060b16" }
+      layer bW1814: shape.rect { at: [1828, 534]; w: 8; h: 12; fill: "#ffd98a"; opacity: 0.53 }
+      layer bX1814: shape.rect { at: [1848, 572]; w: 8; h: 12; fill: "#cfe6ff"; opacity: 0.83 }
+      layer bGround: shape.rect { at: [0, 700]; w: 1920; h: 104; fill: "#0a1020" }
+      layer bLabel: text { content: "SHOT B  ·  NIGHT CITY"; font: mono; size: 22; tracking: 5; fill: "#cfdcf5"; at: [80, 60]; opacity: 0.7 }
+      }
+    }
+    par {
+    hold 3.2s
+    # SHOT C — golden-hour coastline
+    layer cSky: solid { fill: "linear-gradient(180deg, #f6c98a, #f29a5c 45%, #2f6f8f 47%, #1b4660)" }
+    layer cSun: shape.circle { at: center; radius: 70; fill: "#fff1cf"; transform: { x: 380; y: -90 }; filter: [ glow(40, 0.7) ] }
+    layer cSea: shape.rect { at: [0, 560]; w: 1920; h: 244; fill: "linear-gradient(180deg, #2a6680, #0e2c3c)" }
+    layer cGlint: shape.rect { at: center; w: 260; h: 200; fill: "linear-gradient(180deg, rgba(255,230,180,0.55), rgba(255,230,180,0))"; blend: "add"
+      transform: { x: 380; y: 250 } }
+    layer cHead: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
+      d: [[0, 520], [300, 470], [520, 560], [600, 804], [0, 804]]; fill: "#140d0a" }
+    layer cLabel: text { content: "SHOT C  ·  GOLDEN COAST"; font: mono; size: 22; tracking: 5; fill: "#fff1dc"; at: [80, 60]; opacity: 0.7 }
+    }
+  }
+
+  layer finish: adjustment { filter: [ look("film", 0.35), grain(0.3, 1.3, 0.08), vignette(0.45), halation(0.25) ] }
+}

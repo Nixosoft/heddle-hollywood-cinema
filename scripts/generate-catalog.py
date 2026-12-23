@@ -18,11 +18,48 @@ CANVAS_RE = re.compile(r"canvas:\s*(\d+)\s*x\s*(\d+)")
 FPS_RE = re.compile(r"fps:\s*([0-9.]+)")
 DURATION_RE = re.compile(r"duration:\s*([0-9.]+(?:ms|s)?)")
 SCENE_RE = re.compile(r'scene\s+"([^"]+)"')
+LEAD_COMMENT_RE = re.compile(r"^(?:#|//)\s*(.+)$", re.M)
+
+FEATURE_HINTS = (
+    ("audio", "procedural audio"),
+    ("sequence:", "procedural audio"),
+    ("audio.", "beat-sync"),
+    ("text3d", "3D"),
+    ("mesh {", "3D"),
+    ("voxel", "voxels"),
+    ("matter", "matter"),
+    ("raytrace", "raytrace"),
+    ("glass", "glass"),
+    ("puzzle", "puzzle"),
+    ("skeleton", "rigs"),
+    ("model {", "rigs"),
+    ("matte:", "track mattes"),
+    ("tr{", "tr{} localization"),
+    ("particles", "particles"),
+    ("glitch", "glitch"),
+)
 
 
 def meta(text: str, key: str, default: str = "") -> str:
     m = HEADER_RE[key].search(text)
     return m.group(1).strip() if m else default
+
+
+def leading_comment(text: str) -> str:
+    for m in LEAD_COMMENT_RE.finditer(text):
+        line = m.group(1).strip()
+        if line.startswith("@") or line.startswith("GENERATED"):
+            continue
+        return line
+    return ""
+
+
+def infer_features(text: str) -> str:
+    found = []
+    for needle, label in FEATURE_HINTS:
+        if needle in text and label not in found:
+            found.append(label)
+    return ", ".join(found)
 
 
 def duration_of(text: str) -> str:
@@ -39,13 +76,14 @@ def scan(folder: Path) -> list[dict]:
         canvas = CANVAS_RE.search(text)
         fps = FPS_RE.search(text)
         scene = SCENE_RE.search(text)
+        scene_name = scene.group(1) if scene else path.stem
         rows.append(
             {
                 "path": path.relative_to(ROOT).as_posix(),
-                "scene": scene.group(1) if scene else path.stem,
+                "scene": scene_name,
                 "category": meta(text, "category", path.parent.name),
-                "features": meta(text, "features", ""),
-                "description": meta(text, "description", ""),
+                "features": meta(text, "features", infer_features(text)),
+                "description": meta(text, "description", leading_comment(text) or scene_name),
                 "canvas": f"{canvas.group(1)}x{canvas.group(2)}" if canvas else "?",
                 "fps": fps.group(1) if fps else "?",
                 "duration": duration_of(text),

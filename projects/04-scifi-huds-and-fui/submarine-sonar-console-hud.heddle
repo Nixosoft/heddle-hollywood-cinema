@@ -1,0 +1,82 @@
+# SUBMARINE SONAR CONSOLE — deep-ocean combat sonar: periodic active pings expand as rings
+# from own-ship, passive contacts glow where returns come back, a bearing waterfall scrolls,
+# and depth/heading dials tick. Hydrophone ambience and sonar pings in the audio.
+scene "Silent Depth — Submarine Sonar Console" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 12s
+  lang: en
+  seed: 8
+  background: "radial-gradient(ellipse at 38% 50%, #04201a, #010605 80%)"
+
+  layer sound: audio {
+    sequence: stack(
+      note("a5").s("sine").decay(1.6).struct("x ~ ~ ~ ~ ~").room(0.9).gain(0.5),
+      s("brown").lpf(180).gain(0.35),
+      note("e1").s("sine").gain(0.3)
+    ).bpm(60)
+    fadeIn: 0.5s; fadeOut: 1.5s
+  }
+
+  # sonar scope centred at (690, 540)
+  layer scopeBg: shape.circle { at: [270, 120]; radius: 420; fill: "radial-gradient(circle at 50% 50%, #06352a, #02120e)" }
+  layer grid: canvas { at: [270, 120]; w: 840; h: 840; pattern: "grid"; hue: 160; count: 14; speed: 0; opacity: 0.12 }
+  layer rim: shape.circle { at: [270, 120]; radius: 420; fill: "transparent"; stroke: "#3dffa8"; strokeWidth: 3; opacity: 0.85 }
+  layer r1: shape.circle { at: [375, 225]; radius: 315; fill: "transparent"; stroke: "#3dffa8"; strokeWidth: 1; opacity: 0.35 }
+  layer r2: shape.circle { at: [480, 330]; radius: 210; fill: "transparent"; stroke: "#3dffa8"; strokeWidth: 1; opacity: 0.35 }
+  layer r3: shape.circle { at: [585, 435]; radius: 105; fill: "transparent"; stroke: "#3dffa8"; strokeWidth: 1; opacity: 0.35 }
+  layer crossH: shape.rect { at: [270, 539]; w: 840; h: 1; fill: "#3dffa8"; opacity: 0.3 }
+  layer crossV: shape.rect { at: [689, 120]; w: 1; h: 840; fill: "#3dffa8"; opacity: 0.3 }
+
+  # bearing ticks (thin ring with gaps via dashed-looking segments are avoided; use degree labels instead)
+  layer deg0:   text { content: "000"; font: mono; size: 20; fill: "#8dffcd"; at: [672, 86] }
+  layer deg90:  text { content: "090"; font: mono; size: 20; fill: "#8dffcd"; at: [1120, 528] }
+  layer deg180: text { content: "180"; font: mono; size: 20; fill: "#8dffcd"; at: [672, 950] }
+  layer deg270: text { content: "270"; font: mono; size: 20; fill: "#8dffcd"; at: [214, 528] }
+
+  # active ping rings every 3 s
+  layer ping1: shape.circle { at: [690 - 420*fract(t/3), 540 - 420*fract(t/3)]; radius: 420*fract(t/3) + 0.01
+    fill: "transparent"; stroke: "#b8ffe0"; strokeWidth: 4; opacity: 0.9*(1 - fract(t/3)); filter: [ glow(14, 1) ] }
+  layer ping2: shape.circle { at: [690 - 420*fract(t/3 - 0.08), 540 - 420*fract(t/3 - 0.08)]; radius: 420*fract(t/3 - 0.08) + 0.01
+    fill: "transparent"; stroke: "#b8ffe0"; strokeWidth: 2; opacity: 0.45*(1 - fract(t/3 - 0.08)) }
+
+  # passive sweep
+  layer sweep: shape.arc { at: [274, 124]; radius: 416; inner: 0; start: 30*t - 50; end: 30*t; fill: "#3dffa8"; opacity: 0.18 }
+
+  # own ship
+  layer own: shape.poly { at: [676, 526]; radius: 14; fill: "#ffffff"; filter: [ glow(10, 1) ] }
+
+  # contacts: glow as the ping radius passes them
+  layer k1: shape.circle { at: [909, 319]; radius: 9; fill: "#ffd24f"
+    opacity: 0.3 + 0.7*pow(0.5 + 0.5*cos(360*fract(t/3) - 60), 8); filter: [ glow(14, 1.2) ] }
+  layer k1t: text { content: "SIERRA-1  BRG 041"; font: mono; size: 18; fill: "#ffd24f"; at: [930, 310]; opacity: 0.85 }
+  layer k2: shape.circle { at: [461, 681]; radius: 9; fill: "#ff5a4f"
+    opacity: 0.3 + 0.7*pow(0.5 + 0.5*cos(360*fract(t/3) - 230), 8); filter: [ glow(14, 1.2) ] }
+  layer k2t: text { content: "SIERRA-2  BRG 232"; font: mono; size: 18; fill: "#ff7a6f"; at: [330, 700]; opacity: 0.85 }
+  layer k3: shape.circle { at: [841, 741]; radius: 7; fill: "#8dffcd"
+    opacity: 0.3 + 0.7*pow(0.5 + 0.5*cos(360*fract(t/3) - 150), 8); filter: [ glow(10, 1) ] }
+
+  # right panel
+  layer panel: shape.rect { at: [1220, 90]; w: 600; h: 900; fill: "rgba(4,30,24,0.55)"; stroke: "#3dffa8"; strokeWidth: 1.5; radius: 6 }
+  layer ph: text { content: "SSN-77 LEVIATHAN  //  SONAR"; font: mono; size: 26; fill: "#d6ffee"; at: [1250, 115]; tracking: 3 }
+  layer pl: shape.rect { at: [1250, 160]; w: 540; h: 2; fill: "#3dffa8"; opacity: 0.6 }
+
+  layer depthLbl: text { content: "DEPTH"; font: mono; size: 22; fill: "#8dffcd"; at: [1250, 190] }
+  layer depthVal: text { content: "412 M"; font: mono; size: 56; fill: "#ffffff"; at: [1250, 220] }
+  layer hdgLbl: text { content: "HEADING"; font: mono; size: 22; fill: "#8dffcd"; at: [1560, 190] }
+  layer hdgVal: text { content: "317°"; font: mono; size: 56; fill: "#ffffff"; at: [1560, 220] }
+  layer spdLbl: text { content: "SPEED  8.5 KN      LAYER  THERMOCLINE"; font: mono; size: 20; fill: "#8dffcd"; at: [1250, 300] }
+
+  layer wfLbl: text { content: "BEARING-TIME WATERFALL (PASSIVE)"; font: mono; size: 20; fill: "#8dffcd"; at: [1250, 360]; tracking: 2 }
+  layer waterfall: spectrogram { at: [1250, 395]; w: 540; h: 300; opacity: 0.9 }
+  layer wfBox: shape.rect { at: [1250, 395]; w: 540; h: 300; fill: "transparent"; stroke: "#3dffa8"; strokeWidth: 1; opacity: 0.6 }
+
+  layer trk: text { content: "TRACKS"; font: mono; size: 22; fill: "#ffd24f"; at: [1250, 730]; tracking: 3 }
+  layer trk1: text { content: "SIERRA-1   SURFACE   041°   14.2 KM   CLOSING"; font: mono; size: 20; fill: "#d6ffee"; at: [1250, 770] }
+  layer trk2: text { content: "SIERRA-2   SUBMERGED 232°   06.8 KM   HOLD"; font: mono; size: 20; fill: "#ff9a90"; at: [1250, 805]; opacity: 0.75 + 0.25*blink(1) }
+  layer trk3: text { content: "BIOLOGICS  —         150°   —         —"; font: mono; size: 20; fill: "#8dffcd"; at: [1250, 840] }
+  layer mode: text { content: "ACTIVE PING  //  INTERVAL 3.0 S"; font: mono; size: 22; fill: "#b8ffe0"; at: [1250, 920]; tracking: 2
+    opacity: 0.5 + 0.5*pow(1 - fract(t/3), 3) }
+
+  layer finish: adjustment { filter: [ bloom(0.4), scanlines(0.25), look("scifi", 0.25), grain(0.15, 1.1, 0.05), vignette(0.6) ] }
+}

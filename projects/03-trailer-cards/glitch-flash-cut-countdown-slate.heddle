@@ -1,0 +1,54 @@
+# GLITCH / FLASH-CUT COUNTDOWN SLATE — a surveillance-style countdown from 5, each number torn by
+# digital slices and RGB splits, flash frames between cuts, scanlines and static. Ends on a hard
+# cut to the title card "SIGNAL LOST".
+scene "Signal Lost — Glitch Countdown Slate" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 7s
+  lang: en
+  seed: 3
+  background: "#050608"
+
+  layer sound: audio {
+    sequence: stack(
+      s("bd*2").gain(0.9).lpf(200),
+      s("hh*16").gain("[0.15 0.3]*8"),
+      note("<c1 c1 c1 c1 c1 c1 db1 db1>").s("sawtooth").lpf(500).gain(0.5)
+    ).bpm(120)
+    fadeOut: 0.5s
+  }
+
+  layer grid: canvas { at: [0, 0]; w: 1920; h: 1080; pattern: "checker"; hue: 160; size: 120; speed: 0; opacity: 0.04 }
+
+  layer hudTL: text { content: "REC ●  CAM 04  //  SECTOR 7"; font: mono; size: 26; fill: "#6fffc2"; at: [80, 60]; opacity: 0.8 }
+  layer hudTR: text { content: "TC 00:0" + floor(t) + ":" + floor(fract(t)*24); font: mono; size: 26; fill: "#6fffc2"; at: [1560, 60]; opacity: 0.8 }
+  layer hudBL: text { content: "SIGNAL INTEGRITY  " + round(100 - 12*t) + "%"; font: mono; size: 26; fill: "#6fffc2"; at: [80, 990]; opacity: 0.8 }
+
+  layer ring: shape.circle { at: center; radius: 330; fill: "transparent"; stroke: "#6fffc2"; strokeWidth: 3; opacity: 0.5 }
+  layer sweep: shape.arc { at: center; radius: 360; start: 360*fract(t); end: 360*fract(t) + 50; stroke: "#6fffc2"; strokeWidth: 6; opacity: 0.8 }
+
+  layer flash: solid { fill: "#dffff2"; blend: "add"
+    opacity: (fract(t) < 0.06 && t > 1 && t < 6) ? 0.55 : 0 }
+
+  seq {
+    clip 1s { layer n: text { content: "5"; font: display; size: 520; weight: 800; fill: "#f2fff9"; at: center
+      filter: [ slices(0.7, 24), rgbSplit(14), tear(0.4, 30) ] } }
+    clip 1s { layer n: text { content: "4"; font: display; size: 520; weight: 800; fill: "#f2fff9"; at: center
+      filter: [ slices(0.6, 30), rgbSplit(18), tear(0.5, 30) ] } }
+    clip 1s { layer n: text { content: "3"; font: display; size: 520; weight: 800; fill: "#f2fff9"; at: center
+      filter: [ slices(0.8, 20), rgbSplit(22), glitch(0.4) ] } }
+    clip 1s { layer n: text { content: "2"; font: display; size: 520; weight: 800; fill: "#f2fff9"; at: center
+      filter: [ slices(0.9, 16), rgbSplit(28), tear(0.7, 40) ] } }
+    clip 1s { layer n: text { content: "1"; font: display; size: 520; weight: 800; fill: "#f2fff9"; at: center
+      filter: [ slices(1.0, 12), rgbSplit(34), glitch(0.7) ] } }
+    clip 2s {
+      layer lost: text { content: "SIGNAL LOST"; font: display; size: 190; weight: 800; tracking: 20; fill: "#ffffff"; at: center
+        in: grow(1.3) + fade over 120ms
+        filter: [ rgbSplit(10 + 20*flicker(12, 1)), slices(0.5*flicker(8, 4), 30) ] }
+      layer sub: text { content: "TRANSMISSION ENDS  ·  IN THEATERS FRIDAY"; font: mono; size: 30; tracking: 6; fill: "#6fffc2"
+        at: center; transform: { y: 150 }; in: fade over 200ms after 300ms }
+    }
+  }
+
+  layer finish: adjustment { filter: [ scanlines(0.35), static(0.12), crt(0.3), vignette(0.6) ] }
+}

@@ -1,0 +1,66 @@
+# STUDIO IDENT — 3D monolith. A black obsidian slab rises out of darkness, a hard rim light
+# sweeps across its edges as the camera orbits, and it splits open to reveal the studio wordmark
+# with a single brass rule. Low brass swell and a sub hit on the reveal.
+scene "Obsidian Pictures — Monolith Ident" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 8s
+  lang: en
+  background: "radial-gradient(ellipse at 50% 55%, #1c2029, #05060a 75%)"
+
+  layer sound: audio {
+    sequence: stack(
+      note("<c1 ~ ~ ~ ~ ~ ~ ~ g1 ~ ~ ~ c1 ~ ~ ~>/2").s("sawtooth").lpf(sine.range(120, 900).slow(8)).gain(0.6),
+      chord("<Cm Fm>/2").voicing().s("supersaw").attack(2).release(2).room(0.8).lpf(1200).gain(0.35),
+      s("~ ~ ~ ~ ~ ~ ~ ~ bd ~ ~ ~ ~ ~ ~ ~").gain(1.2).lpf(90)
+    ).bpm(60)
+    fx: [reverb(size: 0.8, mix: 0.3)]
+    fadeIn: 0.5s; fadeOut: 1.5s
+  }
+
+  layer floor: mesh { shape: "plane"; at: center; w: 6000; h: 6000; fill: "#0b0c10"; shine: 0.6; shininess: 60
+    transform: { y: 330; rotateX: -90 } }
+
+  layer key:  light { type: directional; at: [-0.9, -0.7, 0.6]; intensity: 1.4; color: "#f3e2c4" }
+  layer rimL: light { type: directional; at: [0.9, -0.1, -0.6]; intensity: keys{ 0s: 0.2; 3s: 1.3; 8s: 0.9 }; color: "#7fb4ff" }
+  layer amb:  light { type: ambient; intensity: 0.3 }
+
+  # monolith halves that drift apart on the reveal
+  layer slabL: shape.rect { lit: true; at: center; w: 170; h: 620; fill: "#3c4252"; shine: 0.9; shininess: 90; stroke: "#8f9bb5"; strokeWidth: 1.5
+    transform: {
+      x: keys{ 0s: -85; 4.2s: -85; 5.6s: -300 ease inOutExpo }
+      y: keys{ 0s: 700; 2.6s: 20 ease outExpo }
+      rotateY: keys{ 0s: -40; 4s: -18 ease inOutSine; 8s: 8 }
+    } }
+  layer slabR: shape.rect { lit: true; at: center; w: 170; h: 620; fill: "#3c4252"; shine: 0.9; shininess: 90; stroke: "#8f9bb5"; strokeWidth: 1.5
+    transform: {
+      x: keys{ 0s: 85; 4.2s: 85; 5.6s: 300 ease inOutExpo }
+      y: keys{ 0s: 700; 2.6s: 20 ease outExpo }
+      rotateY: keys{ 0s: -40; 4s: -18 ease inOutSine; 8s: 8 }
+    } }
+
+  # backlight bloom revealed between the slabs
+  layer core: shape.rect { at: center; w: 520; h: 700; fill: "radial-gradient(ellipse at 50% 50%, rgba(255,220,170,0.9), rgba(255,170,90,0) 70%)"
+    blend: "add"; filter: [ blur(40) ]
+    opacity: keys{ 0s: 0; 4.2s: 0; 5.4s: 0.9; 8s: 0.6 } }
+
+  layer word: text { content: "OBSIDIAN"; font: display; size: 150; weight: 800; tracking: 30; fill: "#f4ecdc"
+    at: center; transform: { y: -20 }
+    from: 4.8s
+    types: mask(dir: up, dur: 1100ms, ease: outExpo, based: chars, each: 50ms)
+    filter: [ glow(14, 0.3) ] }
+  layer rule: shape.rect { at: [760, 600]; w: 400; h: 2; fill: "#c9a15a"
+    from: 5.8s; transform: { scaleX: keys{ 0s: 0; 1.2s: 1 ease outExpo } } }
+  layer sub: text { content: "P I C T U R E S"; font: body; size: 34; tracking: 22; fill: "#c9a15a"
+    at: center; transform: { y: 120 }
+    from: 6.0s; in: fade over 900ms }
+
+  layer dust: particles { seed: 6; blend: screen
+    emit: { shape: box, at: [960, 1100], w: 1920, h: 20, rate: 18 }
+    init: { angle: 90, angleSpread: 25, speed: 30, speedSpread: 15, life: 7, lifeSpread: 2, size: 5, sizeSpread: 3, color: "#d8c8a8" }
+    forces: { turbulence: 80, turbulenceFreq: 0.3 }
+    over_life: { opacity: keys{ 0: 0; 0.25: 0.5; 1: 0 } }
+    sprite: glow }
+
+  layer finish: adjustment { filter: [ look("cinematic", 0.5), streak(0.35, 500, 0.85, "#ffd9a0"), grain(0.25, 1.3, 0.06), vignette(0.6) ] }
+}

@@ -1,0 +1,60 @@
+# HOLOGRAPHIC MISSION TERMINAL — a translucent cyan hologram projected above a console: a rotating
+# wireframe globe, mission briefing typed out line by line, a flickering projection beam, scanline
+# interference and occasional holographic jitter.
+scene "Helios Directive — Holographic Mission Terminal" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 10s
+  lang: en
+  seed: 5
+  background: "radial-gradient(ellipse at 50% 80%, #0a1d2b, #010407 75%)"
+
+  layer sound: audio {
+    sequence: stack(
+      s("white").hpf(4000).gain(0.03),
+      note("<a2 ~ e3 ~ c3 ~ g3 ~>").s("square").lpf(1200).delay(0.25).gain(0.12),
+      note("a1").s("sine").gain(0.35)
+    ).bpm(100)
+    fadeIn: 0.5s; fadeOut: 1s
+  }
+
+  # projector base
+  layer base: shape.rect { at: [560, 960]; w: 800; h: 26; radius: 13; fill: "linear-gradient(180deg, #1c3a4a, #08141c)" }
+  layer baseGlow: shape.rect { at: [660, 950]; w: 600; h: 8; radius: 4; fill: "#6fe6ff"; filter: [ glow(30, 1.6) ]; blend: "add" }
+  layer cone: shape.path { at: [0, 0]; w: 1920; h: 1080; closed: true
+    d: [[760, 950], [1160, 950], [1700, 120], [220, 120]]; fill: "linear-gradient(0deg, rgba(110,230,255,0.20), rgba(110,230,255,0))"
+    blend: "add"; opacity: 0.7 + 0.3 * flicker(10, 2) }
+
+  layer holo: group {
+    opacity: 0.88 + 0.12 * flicker(14, 5)
+    transform: { x: 3 * (flicker(7, 3) - 0.5) }
+    in: fade over 600ms
+
+    # wireframe globe
+    layer globe: shape.circle { at: [270, 290]; radius: 230; fill: "rgba(20,90,120,0.18)"; stroke: "#6fe6ff"; strokeWidth: 2 }
+    layer lat1: shape.circle { at: [285, 225]; radius: 215; fill: "transparent"; stroke: "#6fe6ff"; strokeWidth: 1; opacity: 0.5; transform: { scaleY: 0.18 } }
+    layer lat2: shape.circle { at: [270, 290]; radius: 230; fill: "transparent"; stroke: "#6fe6ff"; strokeWidth: 1; opacity: 0.6; transform: { scaleY: 0.18 } }
+    layer lat3: shape.circle { at: [285, 385]; radius: 215; fill: "transparent"; stroke: "#6fe6ff"; strokeWidth: 1; opacity: 0.5; transform: { scaleY: 0.18 } }
+    layer lon1: shape.circle { at: [270, 290]; radius: 230; fill: "transparent"; stroke: "#6fe6ff"; strokeWidth: 1; opacity: 0.6; transform: { scaleX: abs(cos(t*0.6)) } }
+    layer lon2: shape.circle { at: [270, 290]; radius: 230; fill: "transparent"; stroke: "#6fe6ff"; strokeWidth: 1; opacity: 0.6; transform: { scaleX: abs(cos(t*0.6 + 1.05)) } }
+    layer lon3: shape.circle { at: [270, 290]; radius: 230; fill: "transparent"; stroke: "#6fe6ff"; strokeWidth: 1; opacity: 0.6; transform: { scaleX: abs(cos(t*0.6 + 2.09)) } }
+    layer orbit: shape.circle { at: [210, 230]; radius: 290; fill: "transparent"; stroke: "#ffb347"; strokeWidth: 1.5; opacity: 0.7; transform: { scaleY: 0.35; rotate: -18 } }
+    layer sat: shape.circle { at: [488, 508]; radius: 6; fill: "#ffb347"; filter: [ glow(12, 1.2) ]
+      transform: { x: 290*cos(t*0.9)*cos(-0.314) - 101*sin(t*0.9)*sin(-0.314); y: 290*cos(t*0.9)*sin(-0.314) + 101*sin(t*0.9)*cos(-0.314) } }
+    layer site: shape.circle { at: [552, 462]; radius: 8; fill: "#ff5a5a"; opacity: 0.5 + 0.5*blink(1.5) }
+
+    # briefing panel
+    layer panelBox: shape.rect { at: [880, 230]; w: 820; h: 600; fill: "rgba(10,50,70,0.22)"; stroke: "#6fe6ff"; strokeWidth: 2 }
+    layer panelHead: shape.rect { at: [880, 230]; w: 820; h: 56; fill: "rgba(110,230,255,0.18)" }
+    layer head: text { content: "HELIOS DIRECTIVE  //  MISSION BRIEF 07"; font: mono; size: 26; fill: "#d6f8ff"; at: [905, 244] }
+    layer brief: text {
+      content: "> CLEARANCE: LEVEL 5 CONFIRMED\n> TARGET: KEPLER RELAY, SECTOR 9\n> OBJECTIVE: RECOVER BLACK BOX\n> WINDOW: 04H 12M 33S\n> CREW: 6  //  STATUS: READY\n> WARNING: HOSTILE PATROLS DETECTED"
+      font: mono; size: 30; fill: "#9feeff"; at: [910, 320]; line: 1.6
+      types: typewriter(cps: 38, blink: 1.2)
+    }
+    layer footer: text { content: "AUTHORIZATION REQUIRED ▮"; font: mono; size: 24; fill: "#ffb347"; at: [910, 770]
+      from: 7.5s; in: fade over 300ms; opacity: 0.6 + 0.4*blink(1.2) }
+  }
+
+  layer finish: adjustment { filter: [ bloom(0.45), scanlines(0.28), rgbSplit(1.5), grain(0.12, 1.1, 0.04), vignette(0.55) ] }
+}

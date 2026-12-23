@@ -4,6 +4,8 @@ A public library of Hollywood-style motion graphics written in [Heddle](https://
 
 Every picture is a `.heddle` text file. Validate it, then render it with the `heddle` CLI.
 
+The library currently holds **136 projects**: the 28 scenes already on `main`, plus the 108 Batch 1 scenes from this branch. The full index lives in [`CATALOG.md`](CATALOG.md).
+
 ## Requirements
 
 - [`heddle`](https://heddle.hiradnikoo.com/install/) 0.47 or newer
@@ -25,9 +27,11 @@ heddle doctor
 
 ```bash
 # one scene
-heddle validate projects/01-title-sequences/action-iron-horizon.heddle
-heddle render   projects/01-title-sequences/action-iron-horizon.heddle -o frame.png --time 1.5
-heddle export   projects/01-title-sequences/action-iron-horizon.heddle -o iron-horizon.mp4
+heddle validate projects/01-title-sequences/obsidian-horizon-main-title.heddle
+heddle info     projects/01-title-sequences/obsidian-horizon-main-title.heddle
+heddle render   projects/01-title-sequences/obsidian-horizon-main-title.heddle --time 4.0 -o frame.png
+heddle export   projects/01-title-sequences/obsidian-horizon-main-title.heddle -o title.mp4
+heddle audio-report projects/01-title-sequences/obsidian-horizon-main-title.heddle
 
 # every .heddle file in the repo
 ./scripts/validate-all.sh
@@ -36,7 +40,9 @@ heddle export   projects/01-title-sequences/action-iron-horizon.heddle -o iron-h
 python3 scripts/generate-catalog.py
 ```
 
-`heddle live scene.heddle` opens a preview window that reloads on save.
+`heddle live scene.heddle` opens a preview window that reloads on save. Heddle Studio can also open any `.heddle` file for live preview and editing.
+
+All 136 projects pass `heddle validate` with 0 errors and 0 warnings on Heddle 0.47.0.
 
 ## Directory guide
 
@@ -55,21 +61,23 @@ python3 scripts/generate-catalog.py
 | `assets/plates/` | Procedural stills used by `matter` shots |
 | `assets/rigs/` | Heddle character BVH / GLB poses used by rig scenes |
 | `scripts/validate-all.sh` | Runs `heddle validate` on every `.heddle` file and reports pass/fail counts |
-| `scripts/generate-catalog.py` | Rebuilds `CATALOG.md` from scene headers |
+| `scripts/generate-catalog.py` | Rebuilds `CATALOG.md` from scene headers and leading comments |
 | `CATALOG.md` | Index of every project: category, canvas, fps, duration, features, description |
 | `heddle.project` | Optional project manifest for batch preview renders |
 
 ## How batches are organized
 
-Batch 1 lives in the nine `projects/` folders above. Later batches keep the same folders and add files; they do not reshuffle earlier work. File names are kebab-case and unique across the library.
+Scenes live in the nine `projects/` folders above. Later batches keep the same folders and add files; they do not reshuffle earlier work. File names are kebab-case and unique across the library.
 
-Each scene starts with catalog comments:
+The 28 scenes that landed on `main` sit beside the 108 Batch 1 scenes. Catalog comments are optional. Batch 1 scenes start with:
 
 ```heddle
 // @category 01-title-sequences
 // @features 3D, text3d, expressions, film-look
 // @description Forged title assembling out of iron shards over a slow push-in.
 ```
+
+Scenes without those tags still appear in `CATALOG.md`; the generator falls back to the folder name, the `scene` title, and the leading `#` comment.
 
 Shared finishing is imported, not copied:
 
@@ -84,9 +92,10 @@ use FilmLook()
 ## Scene conventions
 
 - Theatrical timing: **24 fps** unless a HUD or news sting needs 30.
-- Common canvases: scope `1920x804` or `2560x1072`, HD `1920x1080`, occasional 4K `3840x2160`.
+- Common canvases: scope `1920x804` or `2560x1072`, HD `1920x1080`, 4:3 `1440x1080`, occasional 4K `3840x2160`.
 - Original titles and studio names. Rating-band cards are homage slates, not real MPAA artwork.
 - Prefer Heddle features over fake stand-ins: `parent`, expressions of `t`, `keys{}`, `text3d`, `mesh`, `matter`, `voxel`, `raytrace`, `sequence:`, `tr{}`, track mattes, and components.
+- All titles, studios, critics, and people named in these scenes are fictional.
 
 ## License
 

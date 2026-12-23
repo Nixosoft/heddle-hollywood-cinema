@@ -1,0 +1,96 @@
+# NEO-NOIR DETECTIVE THRILLER — main title. Rain streaks fall through a sodium-and-teal night,
+# venetian-blind shadows crawl across the frame, and the title flickers on like a broken neon sign
+# over a wet street. Smoky jazz score: brushed drums, upright bass, muted trumpet line.
+scene "Rain on 4th Street — Neo-Noir Title" {
+  canvas: 1920x804
+  fps: 24
+  duration: 11s
+  lang: en
+  seed: 4
+  background: "linear-gradient(180deg, #03060a, #071219 60%, #020304)"
+
+  layer jazz: audio {
+    sequence: stack(
+      s("~ rd ~ rd").gain(0.35).room(0.4),
+      s("bd ~ ~ [~ bd]").gain(0.5),
+      note("<e1 ~ b1 ~  c2 ~ g1 ~>").s("triangle").lpf(500).gain(0.8),
+      chord("<Em9 Am9 Dm9 B7b9>").voicing().s("epiano").room(0.7).gain(0.45),
+      n("<4 ~ ~ 2 ~ 3 ~ ~ 1 ~ 0 ~ ~ ~ ~ ~>").scale("E4:minor").s("triangle").lpf(1400).delay(0.35).room(0.6).gain(0.35)
+    ).bpm(76)
+    fadeIn: 1.5s; fadeOut: 2s
+  }
+
+  # distant city glow on the wet horizon
+  layer cityglow: solid { at: [0, 0]; w: 1920; h: 804
+    fill: "radial-gradient(ellipse at 70% 70%, rgba(255,150,60,0.22), rgba(0,0,0,0) 55%)" ; blend: "screen" }
+
+  # rain: thin fast streaks falling, slightly slanted by wind
+  layer rain: particles {
+    seed: 5; motionBlur: true; shutter: 1.2; mbSamples: 12
+    emit: { shape: box, at: [960, -40], w: 2100, h: 20, rate: 420 }
+    init: { angle: 262, angleSpread: 3, speed: 1500, speedSpread: 400, life: 0.8, lifeSpread: 0.2,
+            size: 3.2, sizeSpread: 1.4, color: "#c6e0ee" }
+    over_life: { opacity: keys{ 0: 0; 0.1: 0.85; 1: 0.4 } }
+    sprite: glow
+  }
+  # splash mist near the ground
+  layer mist: particles {
+    seed: 8; blend: screen
+    emit: { shape: box, at: [960, 760], w: 1920, h: 20, rate: 40 }
+    init: { angle: 90, angleSpread: 60, speed: 40, speedSpread: 20, life: 2.2, lifeSpread: 0.6,
+            size: 40, sizeSpread: 24, color: "#3d6b80" }
+    forces: { turbulence: 60, turbulenceFreq: 0.3 }
+    over_life: { opacity: keys{ 0: 0; 0.3: 0.25; 1: 0 } }
+    sprite: glow
+  }
+
+  # venetian blind shadows — a group of horizontal bars sliding slowly down, projected at an angle
+  layer blinds: shape.rect {
+    at: [0, 0]; w: 2200; h: 26; fill: "#000000"; opacity: 0.55
+    transform: { rotate: -6; y: 40*t }
+    repeater: { copies: 22, x: 0, y: 44 }
+    filter: [ blur(6) ]
+  }
+
+  # neon sign glow behind the title, flickering
+  layer neonGlow: shape.rect { at: center; w: 1300; h: 260; radius: 130
+    fill: "radial-gradient(ellipse at 50% 50%, rgba(255,60,90,0.35), rgba(0,0,0,0))"
+    blend: "add"; filter: [ blur(30) ]
+    opacity: keys{ 0s: 0; 2.2s: 0; 2.3s: 0.8; 2.4s: 0.1; 2.55s: 0.9; 2.7s: 0.3; 2.85s: 1; 9s: 0.9; 10.5s: 0 }
+  }
+
+  layer eyebrow: text {
+    content: "A HARLAN VOSS PICTURE"; font: body; size: 24; tracking: 16; fill: "#7fa6b8"
+    at: center; transform: { y: -170 }
+    from: 0.8s; until: 3.2s
+    in: fade over 800ms; out: fade over 500ms
+  }
+
+  # the title: neon tube letters, flicker-on, slight chromatic fringe
+  layer title: text {
+    content: "RAIN ON 4TH STREET"; font: display; size: 128; weight: 800; tracking: 10
+    fill: "#ffd9df"; at: center; transform: { y: -10 }
+    from: 2.2s
+    types: stagger(each: 45ms, dur: 500ms, fx: fade, based: chars)
+    opacity: 0.75 + 0.25 * flicker(9, 3)
+    filter: [ neonBloom(1.2, "#ff2e55"), fringe(2) ]
+  }
+
+  layer sub: text {
+    content: "EVERYONE LIES.  SOME GET PAID FOR IT."; font: mono; size: 26; tracking: 8
+    fill: "#e0b070"; at: center; transform: { y: 110 }
+    from: 4.6s
+    types: typewriter(cps: 22, blink: 1.0)
+  }
+
+  layer credit: text {
+    content: "STARRING   ELENA MARSH   ·   TOMAS REYES   ·   IDRIS OKAFOR"; font: body; size: 22; tracking: 8
+    fill: "#9fb4c0"; at: center; transform: { y: 280 }
+    from: 7.4s; in: fade over 1200ms
+  }
+
+  # noir finish
+  layer finish: adjustment {
+    filter: [ look("noir", 0.15), splitTone("#0e3a4a", "#d98a4a", 0.35), grain(0.45, 1.5, 0.05), vignette(0.55), halation(0.6, 24, 0.5, "#ff3a4a") ]
+  }
+}

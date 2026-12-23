@@ -1,0 +1,59 @@
+# NEON DRIVE BEAT-SYNC VISUALIZER — music-video / trailer sting at 120 BPM. Everything pulses to the
+# procedural synthwave score: a perspective grid floor rolls toward camera, a retro striped sun
+# swells on the kick, the horizon ring breathes with the bass, spectrum bars ride the audio,
+# and the title punches in on the downbeat. Uses audio.kick / audio.band / audio.rms.
+scene "Sound & Beat Sync — Neon Drive Visualizer" {
+  canvas: 1920x804
+  fps: 24
+  duration: 12s
+  lang: en
+  seed: 120
+  background: "linear-gradient(180deg, #14052a, #3a0d52 42%, #ff5f8a 52%, #1a0628 53%, #07020f)"
+
+  layer beat: audio {
+    sequence: stack(
+      s("bd").struct("x ~ ~ ~ x ~ ~ ~").gain(1),
+      s("sd").struct("~ ~ ~ ~ x ~ ~ ~").room(0.3).gain(0.6),
+      s("hh").struct("x*8").gain(0.2),
+      note("<f1 f1 db1 eb1>").s("sawtooth").lpf(500).struct("x*8").gain(0.45),
+      chord("<Fm Fm Db Eb>").voicing().s("supersaw").lpf(1800).attack(0.1).release(0.6).gain(0.18)
+    ).bpm(120)
+    fadeIn: 0.1s; fadeOut: 1.2s
+  }
+
+  # rolling perspective floor
+  layer floor: canvas { at: [0, 430]; w: 1920; h: 374; pattern: "grid"; hue: 310; count: 22; speed: 0.6; opacity: 0.45 }
+
+  # striped sun behind the horizon, swelling on the kick
+  layer sun: shape.circle { at: center; radius: 170; fill: "linear-gradient(180deg, #ffe36b, #ff4f9a)"
+    transform: { y: -20; scale: 1 + 0.08*audio.kick }
+    filter: [ glow(30, 0.6) ] }
+  layer sunCut1: shape.rect { at: center; w: 380; h: 6; fill: "#2a0a3e"; transform: { y: 30 } }
+  layer sunCut2: shape.rect { at: center; w: 380; h: 10; fill: "#2a0a3e"; transform: { y: 62 } }
+  layer sunCut3: shape.rect { at: center; w: 380; h: 14; fill: "#2a0a3e"; transform: { y: 100 } }
+
+  # horizon line
+  layer horizon: shape.rect { at: [0, 420]; w: 1920; h: 4; fill: "#ff9ad6"; blend: "add"
+    opacity: 0.6 + 0.4*audio.kick; filter: [ glow(12, 0.8) ] }
+
+  # ring behind the sun, breathing with the low end
+  layer ring: shape.circle { at: center; radius: 240; fill: "transparent"; stroke: "#5cf2ff"; strokeWidth: 3; opacity: 0.7
+    transform: { y: -20; scale: 1 + 0.15*audio.band(1) } }
+
+  # spectrum bars flanking the title
+  layer spec: spectrum { at: [560, 680]; w: 800; h: 90; bars: 40; color: "#5cf2ff"; opacity: 0.85 }
+
+  # title punches on the beat
+  layer title: text { content: "NEON DRIVE"; font: display; size: 120; weight: 800; tracking: 18; fill: "#fff4fb"; at: center
+    transform: { y: 215; scale: 1 + 0.04*audio.kick }
+    filter: [ dropShadow(0, 12, 26, "rgba(0,0,0,0.95)"), glow(8, 0.25, 0.65) ]
+    in: grow + fade over 600ms ease outExpo after 900ms }
+  layer sub: text { content: "ORIGINAL MOTION PICTURE SCORE  ·  120 BPM"; font: mono; size: 24; tracking: 8; fill: "#ffb3e0"; at: center
+    transform: { y: 290 }
+    opacity: keys{ 1.8s: 0; 2.6s: 1 } }
+
+  # kick flash
+  layer flash: solid { fill: "#ff7ac8"; blend: "add"; opacity: 0.08*audio.kick }
+
+  layer finish: adjustment { filter: [ look("cyberpunk", 0.3), scanlines(0.15), grain(0.18, 1.2, 0.05), vignette(0.55) ] }
+}

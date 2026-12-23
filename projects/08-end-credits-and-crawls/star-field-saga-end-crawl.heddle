@@ -1,0 +1,42 @@
+# STAR-FIELD END CRAWL — classic epic-saga crawl: a deep starfield, an opening "episode"
+# card, then the crawl text tilted back in perspective and receding toward the vanishing
+# point. Orchestral-style pad and brass swell in the procedural score.
+scene "End Crawl — Star Field Saga" {
+  canvas: 1920x804
+  fps: 24
+  duration: 24s
+  lang: en
+  seed: 77
+  background: "#000000"
+
+  layer score: audio {
+    sequence: stack(
+      chord("<Dm Dm Bb C>").voicing().s("supersaw").attack(1.2).release(2).room(0.8).lpf(2200).gain(0.35),
+      note("<d2 d2 bb1 c2>").s("sawtooth").lpf(240).gain(0.4),
+      n("<0 2 4 7 4 2>").scale("D5:minor").s("triangle").delay(0.4).room(0.6).gain(0.12)
+    ).slow(2).bpm(72)
+    fadeIn: 1s; fadeOut: 2.5s
+  }
+
+  layer starsFar: canvas { at: [0, 0]; w: 1920; h: 804; pattern: "starfield"; hue: 220; count: 700; speed: 0.02; opacity: 0.85 }
+  layer starsNear: canvas { at: [0, 0]; w: 1920; h: 804; pattern: "starfield"; hue: 40; count: 160; speed: 0.06; opacity: 0.6 }
+
+  # opening card
+  layer crawlIntro: text { content: "A long time ago in a galaxy far, far away…."; font: display; size: 52; fill: "#4aa3ff"; at: center
+    filter: [ glow(8, 0.25, 0.65) ]
+    opacity: keys{ 0.5s: 0; 1.6s: 1; 4.2s: 1; 5.2s: 0 } }
+  layer episode: text { content: "EPISODE VII"; font: display; size: 44; weight: 700; tracking: 12; fill: "#ffd84a"; at: center; transform: { y: -60 }
+    opacity: keys{ 5.4s: 0; 6.2s: 1; 8.6s: 1; 9.4s: 0 } }
+  layer epTitle: text { content: "THE LAST CARTOGRAPHER"; font: display; size: 84; weight: 800; tracking: 10; fill: "#ffd84a"; at: center; transform: { y: 30 }
+    opacity: keys{ 5.8s: 0; 6.6s: 1; 8.6s: 1; 9.4s: 0 } }
+
+  # the crawl, tilted back
+  layer crawl: text {
+    content: "The star charts have\ngone dark.\n\nAcross the Outer Rim,\nthe Cartographers' Guild\nhas vanished, leaving\nonly fragments of a map\nto the lost world of\nAURELIA.\n\nA lone navigator and a\nstolen survey ship set\nout beyond the Veil,\nwhere old beacons still\nwhisper coordinates\nin a forgotten tongue.\n\nBut the Empire of Cinders\nhas heard the whispers\ntoo…."
+    font: display; size: 54; weight: 700; align: center; line: 1.35; fill: "#ffd84a"; at: center
+    transform: { rotateX: 58; y: keys{ 9.6s: 900; 24s: -1500 ease linear } }
+    opacity: keys{ 9.6s: 0; 10.2s: 1; 22.5s: 1; 24s: 0 }
+  }
+
+  layer finish: adjustment { filter: [ grain(0.18, 1.2, 0.05), vignette(0.5) ] }
+}

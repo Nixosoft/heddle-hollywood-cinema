@@ -1,0 +1,77 @@
+# ROLLING END CREDITS — classic two-column billing roll for a prestige drama. Cast names
+# scroll upward in paired columns (role left, actor right), followed by department
+# headings and crew, over a soft out-of-focus bokeh backdrop. Slow piano score.
+scene "End Credits — Rolling Billing Roll" {
+  canvas: 1920x804
+  fps: 24
+  duration: 30s
+  lang: en
+  seed: 12
+  background: "radial-gradient(ellipse at 50% 50%, #141820, #050608 80%)"
+
+  layer score: audio {
+    sequence: stack(
+      n("<0 4 7 11 7 4>").scale("A4:minor").s("triangle").decay(1.8).room(0.8).gain(0.25),
+      chord("<Am F C G>").voicing().s("sine").attack(1).release(2).room(0.9).gain(0.3)
+    ).slow(2).bpm(66)
+    fadeIn: 2s; fadeOut: 3s
+  }
+
+  # out-of-focus bokeh
+  layer bokeh: particles {
+    seed: 6; blend: screen
+    emit: { shape: box, at: [960, 402], w: 1920, h: 804, rate: 6 }
+    init: { angle: 90, angleSpread: 360, speed: 8, speedSpread: 6, life: 12, lifeSpread: 3, size: 60, sizeSpread: 50, color: "#d8b27a" }
+    forces: { turbulence: 20 }
+    over_life: { opacity: keys{ 0: 0; 0.3: 0.18; 0.7: 0.18; 1: 0 } }
+    sprite: glow
+  }
+
+  # title card first
+  layer filmTitle: text { content: "THE GLASS ORCHARD"; font: display; size: 84; weight: 700; tracking: 14; fill: "#f2ede4"; at: center
+    filter: [ shadow(0, 4, 18, "rgba(0,0,0,0.9)") ]
+    opacity: keys{ 0.4s: 0; 1.6s: 1; 3.6s: 1; 4.6s: 0 } }
+
+  # rolling credits
+  # driver: a transparent rect whose motion every credit line inherits via parent
+  layer roll: shape.rect { at: center; w: 1; h: 1; fill: "transparent"
+    transform: { y: keys{ 4s: 820; 30s: -1700 ease linear } } }
+
+    layer r1L: text { content: "MARGOT ELLISON"; font: display; size: 34; fill: "#f2ede4"; at: center; transform: { x: -250; y: 0 }; parent: roll }
+    layer r1R: text { content: "ELENA VASQUEZ"; font: body; size: 30; tracking: 4; fill: "#d8c9ad"; at: center; transform: { x: 250; y: 4 }; parent: roll }
+    layer r2L: text { content: "THOMAS REEVE"; font: display; size: 34; fill: "#f2ede4"; at: center; transform: { x: -250; y: 80 }; parent: roll }
+    layer r2R: text { content: "JULIAN MERCER"; font: body; size: 30; tracking: 4; fill: "#d8c9ad"; at: center; transform: { x: 250; y: 84 }; parent: roll }
+    layer r3L: text { content: "DR. INES OKAFOR"; font: display; size: 34; fill: "#f2ede4"; at: center; transform: { x: -250; y: 160 }; parent: roll }
+    layer r3R: text { content: "AMARA CHEN"; font: body; size: 30; tracking: 4; fill: "#d8c9ad"; at: center; transform: { x: 250; y: 164 }; parent: roll }
+    layer r4L: text { content: "SAMUEL ELLISON"; font: display; size: 34; fill: "#f2ede4"; at: center; transform: { x: -250; y: 240 }; parent: roll }
+    layer r4R: text { content: "PETER LINDQVIST"; font: body; size: 30; tracking: 4; fill: "#d8c9ad"; at: center; transform: { x: 250; y: 244 }; parent: roll }
+    layer r5L: text { content: "THE GARDENER"; font: display; size: 34; fill: "#f2ede4"; at: center; transform: { x: -250; y: 320 }; parent: roll }
+    layer r5R: text { content: "ROSALIND ACHEBE"; font: body; size: 30; tracking: 4; fill: "#d8c9ad"; at: center; transform: { x: 250; y: 324 }; parent: roll }
+
+    layer h1: text { content: "CASTING"; font: body; size: 24; tracking: 10; fill: "#b89a62"; at: center; transform: { y: 440 }; parent: roll }
+    layer c1: text { content: "HELENA PARK, CSA"; font: display; size: 34; fill: "#f2ede4"; at: center; transform: { y: 484 }; parent: roll }
+
+    layer h2: text { content: "COSTUME DESIGNER"; font: body; size: 24; tracking: 10; fill: "#b89a62"; at: center; transform: { y: 610 }; parent: roll }
+    layer c2: text { content: "MIRA SOLANO"; font: display; size: 34; fill: "#f2ede4"; at: center; transform: { y: 654 }; parent: roll }
+
+    layer h3: text { content: "PRODUCTION DESIGNER"; font: body; size: 24; tracking: 10; fill: "#b89a62"; at: center; transform: { y: 780 }; parent: roll }
+    layer c3: text { content: "OTTO BRANDT"; font: display; size: 34; fill: "#f2ede4"; at: center; transform: { y: 824 }; parent: roll }
+
+    layer h4: text { content: "EDITOR"; font: body; size: 24; tracking: 10; fill: "#b89a62"; at: center; transform: { y: 950 }; parent: roll }
+    layer c4: text { content: "CLARA WHITFIELD, ACE"; font: display; size: 34; fill: "#f2ede4"; at: center; transform: { y: 994 }; parent: roll }
+
+    layer h5: text { content: "DIRECTOR OF PHOTOGRAPHY"; font: body; size: 24; tracking: 10; fill: "#b89a62"; at: center; transform: { y: 1120 }; parent: roll }
+    layer c5: text { content: "MATEO RUIZ, ASC"; font: display; size: 34; fill: "#f2ede4"; at: center; transform: { y: 1164 }; parent: roll }
+
+    layer h6: text { content: "MUSIC BY"; font: body; size: 24; tracking: 10; fill: "#b89a62"; at: center; transform: { y: 1290 }; parent: roll }
+    layer c6: text { content: "SOREN HALVORSEN"; font: display; size: 34; fill: "#f2ede4"; at: center; transform: { y: 1334 }; parent: roll }
+
+    layer h7: text { content: "WRITTEN AND DIRECTED BY"; font: body; size: 24; tracking: 10; fill: "#b89a62"; at: center; transform: { y: 1540 }; parent: roll }
+    layer c7: text { content: "ISABELLE MOREAU"; font: display; size: 48; weight: 700; tracking: 6; fill: "#f2ede4"; at: center; transform: { y: 1584 }; parent: roll }
+
+  # soft fades at top and bottom of the roll
+  layer fadeTop: shape.rect { at: [0, 0]; w: 1920; h: 150; fill: "linear-gradient(180deg, #060709, rgba(6,7,9,0))" }
+  layer fadeBot: shape.rect { at: [0, 654]; w: 1920; h: 150; fill: "linear-gradient(0deg, #060709, rgba(6,7,9,0))" }
+
+  layer finish: adjustment { filter: [ look("film", 0.3), grain(0.22, 1.2, 0.06), vignette(0.5) ] }
+}
