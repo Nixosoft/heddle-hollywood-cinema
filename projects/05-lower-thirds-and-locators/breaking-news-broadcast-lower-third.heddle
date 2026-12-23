@@ -1,0 +1,50 @@
+# BREAKING NEWS LOWER THIRD — broadcast-style two-tier lower third with a LIVE bug.
+# A red accent slab and the headline bar wipe in left-to-right behind a moving track matte,
+# the sub-line follows, a ticker crawls along the bottom, and a pulsing LIVE dot sits top right.
+scene "Lower Third — Breaking News Broadcast" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 9s
+  lang: en
+  background: "linear-gradient(180deg, #2b3a4a, #141c26 55%, #0a0e14)"
+
+  layer sound: audio {
+    sequence: stack(
+      s("white").hpf(2000).decay(0.03).struct("x ~ x ~").gain(0.06),
+      note("<a2 a2 f2 g2>").s("sawtooth").lpf(400).gain(0.3)
+    ).bpm(120)
+    fadeIn: 0.2s; fadeOut: 0.8s
+  }
+
+  # moving wipe matte (source, not drawn): sweeps right to reveal, sweeps back left to hide
+  layer headWipe: shape.rect { at: [110, 790]; w: 1230; h: 170; fill: "#ffffff"
+    transform: { x: keys{ 0.2s: -1240; 1.3s: 0 ease outExpo; 7.4s: 0; 8.2s: -1240 ease inCubic } } }
+
+  layer slab: shape.rect { at: [120, 800]; w: 26; h: 150; fill: "#d21f2b"; matte: headWipe }
+  layer headBar: shape.rect { at: [146, 800]; w: 1180; h: 86; fill: "linear-gradient(90deg, #f4f6fa, #d9dee8)"; matte: headWipe }
+  layer head: text { content: "BREAKING: ORBITAL STATION LOSES CONTACT"; font: display; size: 48; weight: 800; fill: "#12161d"; at: [176, 816]
+    matte: headWipe }
+  layer subBar: shape.rect { at: [146, 886]; w: 1180; h: 64; fill: "rgba(12,18,28,0.92)"; matte: headWipe }
+  layer sub: text { content: "Mission control confirms telemetry blackout over the Pacific  ·  Crew of six on board"; font: body; size: 30; fill: "#e6ebf3"; at: [176, 900]
+    matte: headWipe }
+
+  # ticker
+  layer tickBg: shape.rect { at: [0, 1000]; w: 1920; h: 56; fill: "#0b1018"
+    opacity: keys{ 1.4s: 0; 1.9s: 1 } }
+  layer tickTag: shape.rect { at: [0, 1000]; w: 230; h: 56; fill: "#d21f2b"; opacity: keys{ 1.4s: 0; 1.9s: 1 } }
+  layer tickLbl: text { content: "LATEST"; font: display; size: 28; weight: 800; tracking: 4; fill: "#ffffff"; at: [62, 1011]
+    opacity: keys{ 1.4s: 0; 1.9s: 1 } }
+  layer ticker: text { content: "STOCKS SLIDE AS MARKETS REACT  ///  EVACUATION DRILLS ORDERED AT COASTAL BASES  ///  PRESIDENT TO ADDRESS THE NATION AT 8 PM  ///  WEATHER: CLEAR SKIES OVER THE CAPE"
+    font: body; size: 28; fill: "#dfe5ee"; at: [260, 1012]
+    marquee: { speed: 160 }
+    opacity: keys{ 1.6s: 0; 2.1s: 1 } }
+
+  # LIVE bug
+  layer liveBg: shape.rect { at: [1640, 70]; w: 180; h: 60; radius: 6; fill: "rgba(10,14,22,0.85)"; stroke: "#d21f2b"; strokeWidth: 2
+    in: fade + slide(30) over 500ms after 400ms }
+  layer liveDot: shape.circle { at: [1662, 90]; radius: 10; fill: "#ff2a36"; opacity: 0.35 + 0.65*blink(1) }
+  layer liveTxt: text { content: "LIVE"; font: display; size: 32; weight: 800; tracking: 4; fill: "#ffffff"; at: [1696, 82]
+    in: fade over 400ms after 600ms }
+
+  layer finish: adjustment { filter: [ look("documentary", 0.2), grain(0.12, 1.1, 0.04), vignette(0.35) ] }
+}
