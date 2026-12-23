@@ -1,0 +1,65 @@
+# SCORING STAGE SESSION — a film-score recording session graphic: the orchestra's waveform runs
+# across the stage, circular meters follow the strings and brass, a conductor's baton arc keeps
+# 3/4 time, take and timecode readouts update, and cue title cards fade between "CUE 3M4" and
+# "CUE 4M1". All visuals are driven by the procedural orchestral-style score via audio.rms,
+# audio.band and audio.beat.
+scene "Sound & Beat Sync — Scoring Stage Session" {
+  canvas: 1920x804
+  fps: 24
+  duration: 14s
+  lang: en
+  seed: 5
+  background: "radial-gradient(ellipse at 50% 40%, #1b1410, #070504 80%)"
+
+  layer score: audio {
+    sequence: stack(
+      chord("<Dm Bb Gm A>").voicing().s("supersaw").attack(0.6).release(1.2).room(0.7).lpf(2400).gain(0.3),
+      note("<d2 bb1 g1 a1>").s("sawtooth").lpf(220).gain(0.45),
+      s("bd").struct("x ~ ~").gain(0.6),
+      n("<0 2 4 5 7 5>").scale("D5:minor").s("triangle").decay(0.8).room(0.6).gain(0.14)
+    ).slow(1).bpm(90)
+    fadeIn: 0.8s; fadeOut: 1.5s
+  }
+
+  # warm stage light
+  layer spot: shape.circle { at: center; radius: 520; fill: "radial-gradient(circle at 50% 50%, rgba(255,190,120,0.22), rgba(255,190,120,0) 70%)"
+    blend: "add"; transform: { y: -120; scale: 1 + 0.1*audio.rms } }
+
+  # header
+  layer hdr: text { content: "SCORING STAGE A  ·  SESSION 04"; font: mono; size: 22; tracking: 6; fill: "#c9a77a"; at: [90, 70] }
+  layer tc: text { content: "REC  ●"; font: mono; size: 24; tracking: 4; fill: "#ff5a4a"; at: [1640, 70]; opacity: 0.45 + 0.55*blink(1) }
+
+  # waveform across the middle
+  layer wave: waveform { at: [160, 470]; w: 1600; h: 200; color: "#f2c98a"; strokeWidth: 2.5; filter: [ glow(8, 0.5) ] }
+  layer base: shape.rect { at: [160, 568]; w: 1600; h: 1; fill: "#c9a77a"; opacity: 0.35 }
+
+  # circular level meters
+  layer m1: shape.circle { at: [250, 150]; radius: 90; fill: "transparent"; stroke: "#3a2c20"; strokeWidth: 8 }
+  layer m1v: shape.arc { at: [250, 150]; radius: 90; inner: 0.9; start: -90; end: -90 + 360*min(1, audio.band(2)*1.4); fill: "#f2c98a" }
+  layer m1t: text { content: "STRINGS"; font: mono; size: 18; tracking: 3; fill: "#c9a77a"; at: [282, 300] }
+  layer m2: shape.circle { at: [1490, 150]; radius: 90; fill: "transparent"; stroke: "#3a2c20"; strokeWidth: 8 }
+  layer m2v: shape.arc { at: [1490, 150]; radius: 90; inner: 0.9; start: -90; end: -90 + 360*min(1, audio.band(6)*1.6); fill: "#ff8a5a" }
+  layer m2t: text { content: "BRASS"; font: mono; size: 18; tracking: 3; fill: "#c9a77a"; at: [1542, 300] }
+
+  # conductor's baton: swings in 3/4, pivoting at its base
+  layer pivot: shape.circle { at: center; radius: 7; fill: "#f2c98a"; transform: { y: -20 } }
+  layer baton: shape.rect { at: center; w: 6; h: 170; radius: 3; fill: "linear-gradient(0deg, #6b4a2a, #fff1d6)"
+    origin: bottom; transform: { y: -105; rotate: 38*sin(t*3.1416) } }
+
+  # cue cards
+  layer cue1: text { content: "CUE 3M4  —  “THE ORCHARD AT DUSK”"; font: display; size: 52; weight: 700; tracking: 6; fill: "#f6efe2"; at: center
+    transform: { y: -290 }
+    filter: [ dropShadow(0, 12, 26, "rgba(0,0,0,0.95)") ]
+    opacity: keys{ 0.5s: 0; 1.5s: 1; 6.4s: 1; 7.2s: 0 } }
+  layer cue2: text { content: "CUE 4M1  —  “FINALE”"; font: display; size: 52; weight: 700; tracking: 6; fill: "#f6efe2"; at: center
+    transform: { y: -290 }
+    filter: [ dropShadow(0, 12, 26, "rgba(0,0,0,0.95)") ]
+    opacity: keys{ 7.4s: 0; 8.2s: 1 } }
+
+  # footer readouts
+  layer f1: text { content: "TEMPO  90 BPM   ·   3/4   ·   D MINOR"; font: mono; size: 22; tracking: 3; fill: "#c9a77a"; at: [160, 720] }
+  layer f2: text { content: "TAKE 07   ·   68 PIECE ORCHESTRA"; font: mono; size: 22; tracking: 3; fill: "#c9a77a"; at: [1380, 720] }
+  layer beatDot: shape.circle { at: center; radius: 10; fill: "#ffd27a"; transform: { y: 330; scale: 0.8 + 0.6*audio.beat }; filter: [ glow(10, 0.6) ] }
+
+  layer finish: adjustment { filter: [ look("film", 0.35), grain(0.24, 1.2, 0.06), vignette(0.55), halation(0.2) ] }
+}
