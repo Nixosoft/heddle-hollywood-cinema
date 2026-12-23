@@ -1,0 +1,56 @@
+# TRAILER SLATE — beat-synced "ONLY IN THEATERS". Hard cuts on the kick: date stamp, format badges
+# (shot on film / IMAX), then the slate slams in on the downbeat with a sub drop, letters punching
+# with an ADSR envelope driven by the kick. 120 BPM trailer percussion written as patterns.
+scene "Only In Theaters — Beat-Synced Trailer Slate" {
+  canvas: 1920x804
+  fps: 24
+  duration: 8s
+  lang: en
+  background: "#000000"
+
+  let kickEnv = adsr(audio.kick, attack: 0.004, decay: 0.18, sustain: 0, release: 0.15)
+
+  layer drums: audio {
+    sequence: arrange(
+      [4, stack(s("bd ~ bd ~").gain(1.0), s("~ ~ cp ~").room(0.3), note("d1").s("sawtooth").lpf(300).gain(0.5))],
+      [4, stack(s("bd*4").gain(1.1), s("~ cp ~ cp").room(0.3), s("hh*8").gain(0.25), note("<d1 d1 bb0 c1>").s("sawtooth").lpf(400).gain(0.6))]
+    ).bpm(120)
+    fadeOut: 0.6s
+  }
+
+  layer bgPulse: solid { fill: "radial-gradient(ellipse at 50% 50%, #2a0d0d, #000000 70%)"
+    opacity: 0.6 + 0.4 * kickEnv }
+
+  # ticking frame lines
+  layer frameTop: shape.rect { at: [160, 90]; w: 1600; h: 2; fill: "#b9b1a4"; opacity: 0.5
+    transform: { scaleX: keys{ 0s: 0; 0.8s: 1 ease outExpo } } }
+  layer frameBot: shape.rect { at: [160, 712]; w: 1600; h: 2; fill: "#b9b1a4"; opacity: 0.5
+    transform: { scaleX: keys{ 0s: 0; 0.8s: 1 ease outExpo } } }
+
+  # flash frames on big hits
+  layer flash: solid { fill: "#ffffff"; blend: "add"
+    opacity: keys{ 0s: 0; 2s: 0; 2.02s: 0.7; 2.15s: 0; 4s: 0; 4.02s: 0.9; 4.2s: 0 } }
+
+  layer date: text { content: "DECEMBER 18"; font: display; size: 120; weight: 800; tracking: 24; fill: "#f1ece2"
+    at: center; from: 0.5s
+    in: grow(1.25) + fade over 160ms ease outExpo
+    opacity: t < 1.5 ? 1 : 0 }
+  layer fmt: text { content: "FILMED FOR IMAX   ·   SHOT ON 65MM"; font: mono; size: 54; tracking: 10; fill: "#f1ece2"
+    at: center; from: 2.0s
+    in: fade over 80ms
+    opacity: t < 2.0 ? 1 : 0
+    transform: { scale: 1 + 0.03 * kickEnv } }
+
+  layer slate: text { content: "ONLY IN THEATERS"; font: display; size: 150; weight: 800; tracking: 14; fill: "#ffffff"
+    at: center; transform: { y: -20; scale: 1 + 0.05 * kickEnv }
+    from: 4.0s
+    in: grow(1.6) + fade over 220ms ease outExpo
+    filter: [ streak(0.5, 500, 0.8, "#ff6a4a"), glow(16, 0.4) ] }
+  layer rule: shape.rect { at: [560, 480]; w: 800; h: 3; fill: "#e2452f"
+    from: 4.3s; transform: { scaleX: keys{ 0s: 0; 0.6s: 1 ease outExpo } } }
+  layer tix: text { content: "GET TICKETS NOW"; font: body; size: 34; tracking: 16; fill: "#e2452f"
+    at: center; transform: { y: 120 }
+    from: 4.8s; in: fade over 300ms }
+
+  layer finish: adjustment { filter: [ grain(0.35, 1.4, 0.06), vignette(0.6), look("blockbuster", 0.4) ] }
+}
