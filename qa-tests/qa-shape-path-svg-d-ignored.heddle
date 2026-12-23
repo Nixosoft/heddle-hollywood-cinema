@@ -1,0 +1,18 @@
+# QA repro: shape.path draws a point list in d, but an SVG path string in d is silently ignored (validate: 0 warnings).
+# Heddle 0.47.0. Render: heddle render qa-tests/qa-shape-path-svg-d-ignored.heddle --time 1 -o path.png
+scene "QA - shape.path SVG d string" {
+  canvas: 1280x720
+  fps: 24
+  duration: 2s
+  background: "#101418"
+
+  # top: d as a point list -> drawn
+  layer pts: shape.path { at: [0, 0]; w: 1280; h: 720; d: [[140, 280], [340, 120], [540, 280], [740, 160]]; stroke: "#ffffff"; strokeWidth: 12; fill: "transparent" }
+  layer tri: shape.path { at: [0, 0]; w: 1280; h: 720; closed: true; d: [[860, 300], [1040, 120], [1200, 300]]; fill: "#ff8800"; stroke: "#ffffff"; strokeWidth: 5 }
+  layer lt: text { content: "d: [[x, y], ...] point list (drawn)"; size: 26; fill: "#9fb0c0"; at: [140, 330] }
+
+  # bottom: the same geometry as SVG path data -> expected drawn, actual: nothing
+  layer svgline: shape.path { at: [0, 0]; w: 1280; h: 720; d: "M 140 620 L 340 460 L 540 620 L 740 500"; stroke: "#66ddff"; strokeWidth: 12; fill: "transparent" }
+  layer svgcurve: shape.path { at: [0, 0]; w: 1280; h: 720; d: "M 860 640 C 900 460, 1120 460, 1200 640 Z"; fill: "#ff66aa"; stroke: "#ffffff"; strokeWidth: 5 }
+  layer lb: text { content: "d: \"M ... L ...\" SVG path string (not drawn)"; size: 26; fill: "#9fb0c0"; at: [140, 660] }
+}
