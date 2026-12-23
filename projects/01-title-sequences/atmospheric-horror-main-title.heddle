@@ -1,0 +1,75 @@
+# ATMOSPHERIC HORROR — main title. Sickly candlelit fog rolls across the frame, a cold light
+# flickers like a failing bulb, the title emerges from darkness with a slow blur-to-sharp pull and
+# a faint tremor, then is swallowed by a dip to black. Low drones, detuned strings, distant toll.
+scene "Hollow Pines — Horror Main Title" {
+  canvas: 1920x804
+  fps: 24
+  duration: 12s
+  lang: en
+  seed: 13
+  background: "#020302"
+
+  layer drone: audio {
+    sequence: stack(
+      note("d1").s("sawtooth").lpf(160).gain(0.6),
+      note("eb1").s("sawtooth").lpf(180).gain(0.4),
+      note("<d3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ~ eb3 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~>")   .s("sine").release(4).room(0.9).gain(0.3),
+      s("~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ bd ~ ~ ~").gain(0.9).lpf(120)
+    ).slow(2).bpm(50)
+    fx: [reverb(size: 0.9, mix: 0.35)]
+    fadeIn: 2s; fadeOut: 2s
+  }
+
+  # rolling fog
+  layer fogA: solid { at: [0, 0]; w: 1920; h: 804; fill: "#8a9a8a"; opacity: 0.22; blend: "screen"
+    filter: [ fractalNoise(420, 4, 0.6, 0.5), blur(18) ]
+    transform: { x: -20*t } }
+  layer fogB: solid { at: [0, 0]; w: 1920; h: 804; fill: "#5a6a70"; opacity: 0.18; blend: "screen"
+    filter: [ fractalNoise(220, 5, 1.2, 0.5), blur(10) ]
+    transform: { x: 14*t } }
+
+  # failing cold light from above, flickering
+  layer bulb: solid { at: [0, 0]; w: 1920; h: 804
+    fill: "radial-gradient(ellipse at 50% 0%, rgba(170,200,190,0.35), rgba(0,0,0,0) 65%)"
+    blend: "screen"
+    opacity: 0.6 + 0.4 * flicker(6, 7) }
+
+  # ash drifting upward
+  layer ash: particles {
+    seed: 21; blend: screen
+    emit: { shape: box, at: [960, 840], w: 1920, h: 20, rate: 30 }
+    init: { angle: 90, angleSpread: 30, speed: 35, speedSpread: 20, life: 8, lifeSpread: 2,
+            size: 4, sizeSpread: 3, color: "#b8b0a0" }
+    forces: { turbulence: 120, turbulenceFreq: 0.4 }
+    over_life: { opacity: keys{ 0: 0; 0.2: 0.6; 1: 0 } }
+    sprite: glow
+  }
+
+  layer whisper: text {
+    content: "some houses remember"; font: body; size: 30; tracking: 10; fill: "#7d8a80"
+    at: center
+    from: 0.8s; until: 3.6s
+    in: fade over 1600ms; out: fade over 1000ms
+    opacity: 0.8
+  }
+
+  layer title: text {
+    content: "HOLLOW PINES"; font: display; size: 150; weight: 800; tracking: 30
+    fill: "#c9d1c4"; at: center; transform: { y: -10; x: 2*wiggle(3, 5) }
+    from: 4.0s
+    in: fade over 3000ms ease inSine
+    filter: [ blur(keys{ 0s: 26; 4s: 0 ease outCubic }), glow(20, 0.3) ]
+    opacity: 0.85 + 0.15 * flicker(4, 2)
+  }
+
+  layer tag: text {
+    content: "DO NOT ANSWER THE KNOCK"; font: body; size: 24; tracking: 14; fill: "#8e2a24"
+    at: center; transform: { y: 130 }
+    from: 7.6s; in: fade over 2000ms
+  }
+
+  # swallow to black
+  layer blackout: solid { fill: "#000000"; opacity: keys{ 0s: 0; 10.4s: 0; 12s: 1 ease inQuad } }
+
+  layer finish: adjustment { filter: [ look("horror", 0.7), grain(0.5, 1.6, 0.06), vignette(0.8) ] }
+}
