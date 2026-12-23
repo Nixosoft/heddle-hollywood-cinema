@@ -1,0 +1,75 @@
+# ORBITAL TELEMETRY RADAR — mission control display: a rotating radar sweep with fading phosphor
+# trail, contacts blipping as the beam passes, orbital tracks drawn as ellipses around a planet,
+# and live telemetry columns (velocity, apoapsis, signal). Cyan/green phosphor on deep navy.
+scene "Aegis Station — Orbital Telemetry Radar" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 12s
+  lang: en
+  seed: 8
+  background: "radial-gradient(circle at 36% 50%, #061a2a, #01060c 80%)"
+
+  layer sound: audio {
+    sequence: stack(
+      s("~ ~ rim ~").gain(0.25).room(0.5),
+      note("<e2 ~ ~ b1>").s("sine").gain(0.4),
+      s("hh*4").gain(0.08)
+    ).bpm(60)
+    fadeIn: 1s; fadeOut: 1.5s
+  }
+
+  # radar scope
+  layer scopeBg: shape.circle { at: [260, 110]; radius: 430; fill: "radial-gradient(circle at 50% 50%, #04283a, #021019)" }
+  layer ring1: shape.circle { at: [260, 110]; radius: 430; fill: "transparent"; stroke: "#2fd6c8"; strokeWidth: 3; opacity: 0.7 }
+  layer ring2: shape.circle { at: [370, 220]; radius: 320; fill: "transparent"; stroke: "#2fd6c8"; strokeWidth: 1; opacity: 0.35 }
+  layer ring3: shape.circle { at: [480, 330]; radius: 210; fill: "transparent"; stroke: "#2fd6c8"; strokeWidth: 1; opacity: 0.35 }
+  layer ring4: shape.circle { at: [590, 440]; radius: 100; fill: "transparent"; stroke: "#2fd6c8"; strokeWidth: 1; opacity: 0.35 }
+  layer crossH: shape.rect { at: [260, 539]; w: 860; h: 1; fill: "#2fd6c8"; opacity: 0.35 }
+  layer crossV: shape.rect { at: [689, 110]; w: 1; h: 860; fill: "#2fd6c8"; opacity: 0.35 }
+  layer ticks: shape.arc { at: [264, 114]; radius: 426; inner: 0.94; start: 0; end: 360; fill: "#2fd6c8"; opacity: 0.45 }
+
+  # sweep beam with phosphor trail (trailing sectors fading)
+  layer trail3: shape.arc { at: [262, 112]; radius: 428; inner: 0; start: 90*t - 60; end: 90*t - 40; fill: "#2fd6c8"; opacity: 0.05 }
+  layer trail2: shape.arc { at: [262, 112]; radius: 428; inner: 0; start: 90*t - 40; end: 90*t - 20; fill: "#2fd6c8"; opacity: 0.12 }
+  layer trail1: shape.arc { at: [262, 112]; radius: 428; inner: 0; start: 90*t - 20; end: 90*t; fill: "#2fd6c8"; opacity: 0.25 }
+  layer beam: shape.arc { at: [262, 112]; radius: 428; inner: 0; start: 90*t - 1.2; end: 90*t + 1.2; fill: "#c8fff9"
+    filter: [ glow(12, 1.2) ] }
+
+  # orbital tracks
+  layer orbitA: shape.circle { at: [390, 240]; radius: 300; fill: "transparent"; stroke: "#ffc857"; strokeWidth: 1.5; opacity: 0.5
+    transform: { scaleY: 0.55; rotate: -20 } }
+  layer orbitB: shape.circle { at: [310, 160]; radius: 380; fill: "transparent"; stroke: "#ff7a59"; strokeWidth: 1.5; opacity: 0.4
+    transform: { scaleY: 0.7; rotate: 25 } }
+  layer planet: shape.circle { at: [636, 486]; radius: 54; fill: "radial-gradient(circle at 35% 35%, #4aa3d8, #0b2c4a)" }
+
+  # satellites moving on the tracks (parametric ellipse positions)
+  layer satA: shape.rect { at: [683, 533]; w: 14; h: 14; fill: "#ffc857"; filter: [ glow(10, 1) ]
+    transform: { x: 300*cos(t*0.5)*cos(-0.349) - 165*sin(t*0.5)*sin(-0.349); y: 300*cos(t*0.5)*sin(-0.349) + 165*sin(t*0.5)*cos(-0.349) } }
+  layer satB: shape.poly { at: [673, 523]; radius: 9; fill: "#ff7a59"; filter: [ glow(10, 1) ]
+    transform: { x: 380*cos(t*0.33 + 2)*cos(0.436) - 266*sin(t*0.33 + 2)*sin(0.436); y: 380*cos(t*0.33 + 2)*sin(0.436) + 266*sin(t*0.33 + 2)*cos(0.436) } }
+
+  # contacts that blip when the beam passes
+  layer c1: shape.circle { at: [873, 323]; radius: 7; fill: "#9dfff4"; opacity: 0.25 + 0.75 * pow(0.5 + 0.5*cos((90*t - 315) * tau/360), 6) }
+  layer c2: shape.circle { at: [463, 753]; radius: 7; fill: "#9dfff4"; opacity: 0.25 + 0.75 * pow(0.5 + 0.5*cos((90*t - 135) * tau/360), 6) }
+  layer c3: shape.circle { at: [553, 293]; radius: 7; fill: "#ff5a5a"; opacity: 0.25 + 0.75 * pow(0.5 + 0.5*cos((90*t - 290) * tau/360), 6) }
+
+  # telemetry panel
+  layer panel: shape.rect { at: [1230, 120]; w: 620; h: 840; fill: "rgba(4,24,36,0.7)"; stroke: "#2fd6c8"; strokeWidth: 2 }
+  layer pTitle: text { content: "AEGIS STATION // ORBITAL TELEMETRY"; font: mono; size: 26; fill: "#9dfff4"; at: [1260, 145] }
+  layer pRule: shape.rect { at: [1260, 190]; w: 560; h: 1; fill: "#2fd6c8"; opacity: 0.6 }
+  layer r1: text { content: "VELOCITY      " + (round((7.66 + 0.01*sin(t))*1000)/1000) + " KM/S"; font: mono; size: 28; fill: "#c9fff8"; at: [1260, 220] }
+  layer r2: text { content: "ALTITUDE      " + round(408.2 + 0.4*sin(t*0.7)) + ".4 KM"; font: mono; size: 28; fill: "#c9fff8"; at: [1260, 270] }
+  layer r3: text { content: "APOAPSIS      421 KM"; font: mono; size: 28; fill: "#c9fff8"; at: [1260, 320] }
+  layer r4: text { content: "PERIAPSIS     404 KM"; font: mono; size: 28; fill: "#c9fff8"; at: [1260, 370] }
+  layer r5: text { content: "INCLINATION   51.64°"; font: mono; size: 28; fill: "#c9fff8"; at: [1260, 420] }
+  layer r6: text { content: "PERIOD        92.7 MIN"; font: mono; size: 28; fill: "#c9fff8"; at: [1260, 470] }
+  layer r7: text { content: "CONTACTS      " + (3 + (t > 6 ? 1 : 0)); font: mono; size: 28; fill: "#ffc857"; at: [1260, 520] }
+  layer r8: text { content: t > 6 ? "ALERT         UNIDENTIFIED OBJECT" : "STATUS        NOMINAL"; font: mono; size: 28
+    fill: t > 6 ? "#ff5a5a" : "#7dffb0"; at: [1260, 570]; opacity: t > 6 ? 0.6 + 0.4*blink(2) : 1 }
+
+  layer sigLbl: text { content: "DOWNLINK SIGNAL"; font: mono; size: 20; fill: "#2fd6c8"; at: [1260, 650] }
+  layer sigBars: spectrum { at: [1260, 680]; w: 560; h: 160; bars: 40; color: "#2fd6c8" }
+  layer met: text { content: "MET 00:" + (floor(t/60) < 10 ? "0" : "") + floor(t/60) + ":" + (floor(t) % 60 < 10 ? "0" : "") + (floor(t) % 60); font: mono; size: 26; fill: "#9dfff4"; at: [1260, 890] }
+
+  layer finish: adjustment { filter: [ bloom(0.35), scanlines(0.18), vignette(0.5), grain(0.1, 1.1, 0.04) ] }
+}
