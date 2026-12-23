@@ -1,0 +1,46 @@
+// @category 01-title-sequences
+// @features glitch, rgbSplit, expressions, multilingual
+// @description Cyberpunk title: neon kanji and NIGHT MARKET PROTOCOL tear on a scanline grid.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Night Market Protocol" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#07060c"
+  langs: [en, ja]
+
+  layer grid: solid { fill: "linear-gradient(180deg, #12081c, #07060c)"; filter: [ scanlines(0.35) ] }
+  layer kanji: text {
+    content: tr{ en: "夜市"; ja: "夜市" }
+    font: display
+    size: 180
+    fill: "#ff4fd8"
+    at: center
+    transform: { y: -70 }
+    filter: [ glow(18, 1.4, 0.2), rgbSplit(8 + 10 * abs(sin(t * 9))) ]
+    opacity: 0.85
+  }
+  layer title: text {
+    content: "NIGHT MARKET PROTOCOL"
+    font: display
+    size: 64
+    fill: "#7cf7ff"
+    at: center
+    tracking: 8
+    transform: { y: 90 }
+    filter: [ glitch(0.25 + 0.4 * step(0.92, abs(sin(t * 5)))) ]
+    in: fade over 400ms after 0.8s
+  }
+  layer sub: text {
+    content: "unauthorized district  ·  rain index 88"
+    font: mono
+    size: 20
+    fill: "#c9a0ff"
+    at: center
+    transform: { y: 160 }
+    in: fade over 300ms after 1.6s
+  }
+  use FilmLook(grainAmt: 0.18, vig: 0.42)
+}

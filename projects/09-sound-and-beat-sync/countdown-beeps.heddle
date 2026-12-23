@@ -1,0 +1,18 @@
+// @category 09-sound-and-beat-sync
+// @features procedural-audio, seq
+// @description Countdown beeps locked to on-screen numbers.
+heddle "0.47"
+scene "Countdown Beeps" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "#08090c"
+  layer beep: audio { sequence: { bpm: 60, lanes: { click: "x.x.x.x.X" } }; gain: 0.7 }
+  seq {
+    clip 1s { layer n: text { content: "5"; font: display; size: 220; fill: white; at: center } }
+    clip 1s { layer n: text { content: "4"; font: display; size: 220; fill: white; at: center } }
+    clip 1s { layer n: text { content: "3"; font: display; size: 220; fill: white; at: center } }
+    clip 1s { layer n: text { content: "2"; font: display; size: 220; fill: white; at: center } }
+    clip 1s { layer n: text { content: "1"; font: display; size: 220; fill: "#f0c36a"; at: center } }
+  }
+}

@@ -1,0 +1,16 @@
+// @category 07-transitions-and-mattes
+// @features whip, seq
+// @description Whip-pan transition between two location cards.
+heddle "0.47"
+scene "Whip Pan" {
+  canvas: 1920x804
+  fps: 24
+  duration: 3.6s
+  background: "#000"
+  seq {
+    transition whip { over: 0.35; dir: left
+      clip 1.6s { layer a: solid { fill: "#182030" } layer ta: text { content: "PLATFORM A"; font: display; size: 64; fill: white; at: center } }
+      clip 1.6s { layer b: solid { fill: "#301818" } layer tb: text { content: "PLATFORM B"; font: display; size: 64; fill: white; at: center } }
+    }
+  }
+}

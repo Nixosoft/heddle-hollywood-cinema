@@ -1,0 +1,16 @@
+// @category 05-lower-thirds-and-locators
+// @features locator, type, film-look
+// @description War correspondent locator with dusty grade.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "War Correspondent" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "#1a1610"
+  layer plate: solid { fill: "linear-gradient(180deg, #3a3024, #1a1610)"; filter: [ look("faded", 0.5) ] }
+  layer loc: text { content: "EASTERN CORRIDOR  —  17:06 LOCAL"; font: mono; size: 28; fill: "#f0d8a0"; at: [110, 820]; in: fade over 300ms }
+  layer name: text { content: "JONAH REED, CORRESPONDENT"; font: display; size: 40; fill: "#f4efe4"; at: [110, 870]; in: fade over 300ms after 0.2s }
+  use FilmLook(grainAmt: 0.3, vig: 0.4)
+}

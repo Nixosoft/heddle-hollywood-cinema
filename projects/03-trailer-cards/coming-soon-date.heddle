@@ -1,0 +1,16 @@
+// @category 03-trailer-cards
+// @features type, shapes
+// @description COMING SOON date card with month lockup.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Coming Soon Date" {
+  canvas: 1920x804
+  fps: 24
+  duration: 4s
+  background: "#0b0c10"
+  layer eye: text { content: "COMING SOON"; font: mono; size: 24; fill: "#f0c36a"; at: center; tracking: 12; transform: { y: -90 }; in: fade over 300ms }
+  layer month: text { content: "MARCH"; font: display; size: 120; fill: "#f4efe4"; at: center; tracking: 16; in: rise(24) + fade over 500ms after 0.2s }
+  layer day: text { content: "21"; font: display; size: 64; fill: "#f0c36a"; at: center; transform: { y: 100 }; in: fade over 300ms after 0.8s }
+  use FilmLook(grainAmt: 0.16, vig: 0.4)
+}

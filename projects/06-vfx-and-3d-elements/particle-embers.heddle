@@ -1,0 +1,25 @@
+// @category 06-vfx-and-3d-elements
+// @features particles, blend
+// @description Rising ember field over a dark stage.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Particle Embers" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#080604"
+  seed: 12
+  layer glow: solid { fill: "radial-gradient(circle at 50% 80%, #4a2010, #080604)" }
+  layer embers: particles {
+    seed: 4
+    blend: add
+    emit: { shape: box, at: [960, 820], w: 1600, h: 20, rate: 50 }
+    init: { angle: 90, angleSpread: 24, speed: 70, speedSpread: 30, life: 4.5, size: 6, sizeSpread: 4, color: "#ffb060", colorEnd: "#ff4a20" }
+    forces: { turbulence: 90, turbulenceFreq: 0.5, drag: 0.12 }
+    over_life: { opacity: keys{ 0: 0; 0.1: 1; 1: 0 } }
+    sprite: glow
+  }
+  layer title: text { content: "EMBER FIELD"; font: display; size: 56; fill: "#f3e0c0"; at: center; tracking: 10 }
+  use FilmLook(grainAmt: 0.18, vig: 0.46)
+}

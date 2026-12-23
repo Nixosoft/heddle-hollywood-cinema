@@ -1,0 +1,16 @@
+// @category 05-lower-thirds-and-locators
+// @features lower-third, title-card
+// @description Prestige interview lower third with quiet gold rule.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Prestige Interview" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "#100e0c"
+  layer rule: shape.rect { at: [140, 880]; w: 80; h: 2; fill: "#cbb48a" }
+  layer name: text { content: "Amelia Hart"; font: display; size: 48; fill: "#f3ead4"; at: [140, 900]; in: fade over 400ms }
+  layer role: text { content: "novelist"; font: body; size: 26; fill: "#cbb48a"; at: [140, 960]; in: fade over 400ms after 0.2s }
+  use FilmLook(grainAmt: 0.16, vig: 0.32)
+}

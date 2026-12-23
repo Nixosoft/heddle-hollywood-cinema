@@ -1,0 +1,30 @@
+// @category components
+// @features camera, lights, 3D
+// @description Motivated three-point lighting plus a slow push-in camera for 3D stages.
+heddle "0.47"
+
+component StageLights(keyColor: color = "#ffd7a8", rimColor: color = "#7aa2ff") {
+  layer amb: light { type: ambient; intensity: 0.22 }
+  layer key: light { type: directional; at: [-1.2, -0.6, 1.1]; intensity: 1.15; color: keyColor }
+  layer fill: light { type: directional; at: [1.0, 0.2, 0.6]; intensity: 0.42; color: "#c9d7ff" }
+  layer rim: light { type: directional; at: [0.4, 0.8, -0.8]; intensity: 0.55; color: rimColor }
+}
+
+scene "Component preview · StageLights" {
+  canvas: 1280x720
+  fps: 24
+  duration: 3s
+  background: "radial-gradient(circle at 50% 40%, #141a2a, #06070c)"
+  use StageLights()
+  layer ball: mesh {
+    shape: "sphere"
+    detail: 48
+    at: center
+    w: 280
+    h: 280
+    fill: "#c9a227"
+    metal: 0.85
+    roughness: 0.22
+    transform: { rotateY: 25 * t }
+  }
+}

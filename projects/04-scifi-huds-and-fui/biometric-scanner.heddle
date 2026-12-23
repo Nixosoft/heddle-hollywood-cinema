@@ -1,0 +1,18 @@
+// @category 04-scifi-huds-and-fui
+// @features HUD, matter, expressions
+// @description Biometric scanner sweeps a portrait plate and prints vitals.
+heddle "0.47"
+
+scene "Biometric Scanner" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 6s
+  background: "#071014"
+  layer plate: matter { src: "@/assets/plates/portrait.png"; look: "points"; relief: 0.3; opacity: 0.9 }
+  layer scan: shape.rect { at: [0, 0]; w: 1920; h: 6; fill: "#5dffd2"; opacity: 0.7; transform: { y: 1080 * fract(t / 2.4) }; blend: add }
+  layer name: text { content: "SUBJECT  A-19"; font: mono; size: 26; fill: "#9dffe8"; at: [120, 80] }
+  layer hr: text { content: "HR   78"; font: mono; size: 32; fill: "#e8fff8"; at: [1400, 240] }
+  layer ox: text { content: "SPO2 98"; font: mono; size: 32; fill: "#e8fff8"; at: [1400, 300] }
+  layer st: text { content: "MATCH  0.992"; font: mono; size: 32; fill: "#f0c36a"; at: [1400, 360] }
+  layer box: shape.rect { at: [760, 220]; w: 400; h: 560; fill: "transparent"; stroke: "#5dffd2"; strokeWidth: 2 }
+}

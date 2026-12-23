@@ -1,0 +1,32 @@
+// @category 01-title-sequences
+// @features title-card, tracking, film-look
+// @description Prestige drama hold: quiet serif-like display type for AFTER THE QUIET.
+heddle "0.47"
+using "@/components/title-card.heddle"
+using "@/components/film-look.heddle"
+
+scene "After the Quiet" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#0e0d0c"
+
+  layer wash: solid { fill: "linear-gradient(180deg, #1a1814, #0e0d0c)" }
+  layer window: shape.rect {
+    at: [1280, 180]; w: 420; h: 460
+    fill: "linear-gradient(180deg, #d8c7a4, #8a7358)"
+    opacity: 0.18
+    filter: [ blur(2) ]
+  }
+  use TitleCard(eyebrow: "A NORTHLINE FILM", title: "AFTER THE QUIET", accent: "#cbb48a")
+  layer credit: text {
+    content: "written and directed for the late light"
+    font: body
+    size: 24
+    fill: "#9a9084"
+    at: center
+    transform: { y: 150 }
+    in: fade over 800ms after 2.4s
+  }
+  use FilmLook(grainAmt: 0.18, vig: 0.38, hala: 0.22)
+}

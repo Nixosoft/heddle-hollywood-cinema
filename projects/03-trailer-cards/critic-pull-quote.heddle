@@ -1,0 +1,24 @@
+// @category 03-trailer-cards
+// @features type, film-look
+// @description Critic pull-quote card with attribution and star row.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Critic Quote" {
+  canvas: 1920x804
+  fps: 24
+  duration: 5s
+  background: "#0c0b0a"
+  layer quote: text {
+    content: "A NIGHT DRIVE WITH THE LIGHTS OFF\nAND THE HEARTBEAT TURNED UP."
+    font: display
+    size: 52
+    fill: "#f3ead4"
+    at: center
+    align: center
+    in: fade over 600ms after 0.3s
+  }
+  layer stars: text { content: "★★★★"; font: display; size: 36; fill: "#f0c36a"; at: center; transform: { y: 130 }; in: fade over 300ms after 1.2s }
+  layer who: text { content: "MARA ELLISON  ·  THE EVENING REEL"; font: mono; size: 20; fill: "#b8a888"; at: center; tracking: 4; transform: { y: 180 }; in: fade over 300ms after 1.5s }
+  use FilmLook(grainAmt: 0.18, vig: 0.4)
+}

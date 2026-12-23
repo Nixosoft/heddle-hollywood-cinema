@@ -1,0 +1,13 @@
+// @category 09-sound-and-beat-sync
+// @features procedural-audio, beat-sync
+// @description Sub-drop: a low sine falls while the frame punches in.
+heddle "0.47"
+scene "Sub Drop" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "#050506"
+  layer sub: audio { sequence: note("c1").s("sine"); gain: 0.8; pitch: 0 -> -7 over 1.2s after 1.5s; fx: [ lowpass(freq: 120) ] }
+  layer ring: shape.circle { at: center; radius: 80 + 220 * audio.bass; fill: "transparent"; stroke: "#f0c36a"; strokeWidth: 4 }
+  layer title: text { content: "SUB"; font: display; size: 96; fill: "#f4efe4"; at: center; transform: { scale: 1 + 0.12 * audio.bass } }
+}

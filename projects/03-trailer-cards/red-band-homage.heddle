@@ -1,0 +1,15 @@
+// @category 03-trailer-cards
+// @features shapes, type, glitch
+// @description Red-band homage slate for a restricted trailer, original artwork.
+heddle "0.47"
+
+scene "Red Band Homage" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 4s
+  background: "#8a1018"
+  layer band: shape.rect { at: [0, 860]; w: 1920; h: 220; fill: "#5c0a10" }
+  layer title: text { content: "RED BAND"; font: display; size: 110; fill: "#ffe8e4"; at: center; tracking: 12; filter: [ rgbSplit(4) ] }
+  layer sub: text { content: "RESTRICTED TRAILER HOMAGE"; font: mono; size: 26; fill: "#ffc8c0"; at: center; tracking: 4; transform: { y: 80 } }
+  layer foot: text { content: "ORIGINAL SLATE  ·  NOT A RATING CERTIFICATE"; font: mono; size: 18; fill: "#f0b0a8"; at: center; transform: { y: 430 } }
+}

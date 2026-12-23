@@ -1,0 +1,15 @@
+// @category 05-lower-thirds-and-locators
+// @features locator, type
+// @description Classified file card with handling caveat.
+heddle "0.47"
+
+scene "Classified File Card" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "#10140f"
+  layer paper: shape.rect { at: [200, 200]; w: 1520; h: 680; fill: "#e4decc" }
+  layer stamp: text { content: "SECRET // NOFORN"; font: mono; size: 28; fill: "#8a2020"; at: [260, 240]; transform: { rotate: -6 } }
+  layer file: text { content: "FILE  Q-COURIER-17"; font: display; size: 56; fill: "#1a1e18"; at: [260, 400] }
+  layer hand: text { content: "HANDLE VIA NIGHT DESK ONLY"; font: mono; size: 22; fill: "#3a4034"; at: [260, 490] }
+}

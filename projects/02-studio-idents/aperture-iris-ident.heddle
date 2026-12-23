@@ -1,0 +1,24 @@
+// @category 02-studio-idents
+// @features shapes, expressions, track-matte
+// @description Camera iris opens onto the APERTURE SOCIETY card.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Aperture Society" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "#050506"
+  layer plate: solid { fill: "radial-gradient(circle at 50% 45%, #2a241c, #080706)" }
+  layer iris: shape.circle {
+    at: center
+    radius: 20 -> 520 over 1.4s ease outCubic after 0.3s
+    fill: "#ffffff"
+  }
+  layer card: group {
+    matte: iris
+    layer title: text { content: "APERTURE SOCIETY"; font: display; size: 64; fill: "#f3ead4"; at: center; tracking: 10 }
+    layer sub: text { content: "EST. FOR THE LONG TAKE"; font: mono; size: 20; fill: "#c4a46a"; at: center; transform: { y: 60 }; tracking: 6 }
+  }
+  use FilmLook(grainAmt: 0.2, vig: 0.48)
+}

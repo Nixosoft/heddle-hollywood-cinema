@@ -1,0 +1,19 @@
+// @category 08-end-credits-and-crawls
+// @features crawl, 3D, type
+// @description Space-opera opening-style crawl, original text, receding in perspective.
+heddle "0.47"
+scene "Space Opera Crawl" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 12s
+  background: "#02030a"
+  layer crawl: text {
+    content: "THE LAST ARMADA\n\nThe corridor is broken.\nA single ship holds the gate.\n\nIf the relay falls,\nthe outer worlds go dark."
+    font: display
+    size: 48
+    fill: "#f0c36a"
+    at: [960, 1100]
+    align: center
+    transform: { rotateX: 58, y: -70 * t }
+  }
+}

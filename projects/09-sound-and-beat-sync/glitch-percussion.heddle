@@ -1,0 +1,19 @@
+// @category 09-sound-and-beat-sync
+// @features procedural-audio, glitch, beat-sync
+// @description Glitch percussion: hats tear the picture on every tick.
+heddle "0.47"
+scene "Glitch Percussion" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 6s
+  background: "#07060c"
+  layer perc: audio { sequence: { bpm: 128, lanes: { hat: "xxxxxxxxxxxxxxxx", snare: "....X.......X...", kick: "X...X...X...X..." } }; gain: 0.7 }
+  layer title: text {
+    content: "GLITCH CUT"
+    font: display
+    size: 96
+    fill: "#7cf7ff"
+    at: center
+    filter: [ tear(0.7 * audio.hats, 24), rgbSplit(16 * audio.snare), slices(0.4 * audio.kick, 12) ]
+  }
+}

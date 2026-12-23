@@ -1,0 +1,21 @@
+// @category 03-trailer-cards
+// @features seq, flash, type
+// @description Smash-cut trailer title: black, flash, then the picture title.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Smash Cut Title" {
+  canvas: 1920x804
+  fps: 24
+  duration: 3.5s
+  background: "#000"
+  seq {
+    clip 0.6s { layer hold: solid { fill: "#000" } }
+    clip 0.12s { layer flash: solid { fill: "#ffffff" } }
+    clip 2.78s {
+      layer title: text { content: "VELVET ALIBI"; font: display; size: 110; fill: "#f4efe4"; at: center; tracking: 12; in: fade over 180ms }
+      layer sub: text { content: "IN THEATERS FRIDAY"; font: mono; size: 22; fill: "#f0c36a"; at: center; tracking: 8; transform: { y: 90 } }
+    }
+  }
+  use FilmLook(grainAmt: 0.2, vig: 0.42)
+}

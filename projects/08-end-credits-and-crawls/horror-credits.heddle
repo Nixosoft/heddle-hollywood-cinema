@@ -1,0 +1,12 @@
+// @category 08-end-credits-and-crawls
+// @features type, flicker
+// @description Horror credits that flicker and drop letters.
+heddle "0.47"
+scene "Horror Credits" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#050406"
+  layer a: text { content: "THE HOLLOW HOUR"; font: display; size: 56; fill: "#e8d8d0"; at: center; opacity: 0.7 + 0.3 * flicker(6, 0.4) }
+  layer b: text { content: "no animals were harmed  ·  the house was not so lucky"; font: body; size: 24; fill: "#8a6a6a"; at: center; transform: { y: 70 }; in: fade over 600ms after 1.5s }
+}

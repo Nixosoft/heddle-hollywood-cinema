@@ -1,0 +1,24 @@
+// @category 06-vfx-and-3d-elements
+// @features lights, cues, 3D
+// @description Dramatic lighting rig: key, rim, and a cue that kills the fill.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Dramatic Lighting Rig" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 6s
+  background: "#08090c"
+  lights {
+    light key { type: "directional"; at: [-1.2, -0.5, 1]; color: "#ffd7a8"; intensity: 1.2 }
+    light fill { type: "directional"; at: [1.1, 0.2, 0.6]; color: "#9bb6ff"; intensity: 0.45 }
+    light rim { type: "directional"; at: [0.2, 0.9, -0.8]; color: "#ffcc66"; intensity: 0.7 }
+    cues {
+      cue both: key + fill + rim { for: 2.5s }
+      cue drama: key + rim * 1.2 { for: 3.5s; join: { over: 0.8s } }
+    }
+  }
+  layer bust: mesh { shape: "sphere"; detail: 48; at: center; w: 340; h: 340; fill: "#c8b8a0"; roughness: 0.45; transform: { rotateY: 18 * t } }
+  layer label: text { content: "KEY  /  RIM  /  FILL DROP"; font: mono; size: 22; fill: "#d4b483"; at: [80, 60] }
+  use FilmLook(grainAmt: 0.14, vig: 0.42)
+}

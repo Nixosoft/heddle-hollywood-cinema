@@ -1,0 +1,19 @@
+// @category 09-sound-and-beat-sync
+// @features procedural-audio, particles
+// @description Whoosh into impact: noise sweep then a spark burst.
+heddle "0.47"
+scene "Whoosh Impact" {
+  canvas: 1920x804
+  fps: 24
+  duration: 4s
+  background: "#070605"
+  layer whoosh: audio { sequence: s("noise").gain(0.4); fx: [ highpass(freq: 400), lowpass(freq: 2000 + 4000 * t) ] }
+  layer impact: audio { sequence: s("bd").gain(1); from: 1.6s }
+  layer sparks: particles {
+    blend: add
+    emit: { shape: point, at: center, burst: 160, burstAt: 1.6 }
+    init: { angle: 0, angleSpread: 360, speed: 480, life: 1.1, size: 6, color: "#ffd27f", colorEnd: "#ff5a3c" }
+    sprite: glow
+  }
+  layer title: text { content: "IMPACT"; font: display; size: 84; fill: "#f4efe4"; at: center; in: fade over 200ms after 1.6s }
+}

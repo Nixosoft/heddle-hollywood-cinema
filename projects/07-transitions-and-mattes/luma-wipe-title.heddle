@@ -1,0 +1,13 @@
+// @category 07-transitions-and-mattes
+// @features linearWipe, matte
+// @description Luma-style linear wipe uncovering a title.
+heddle "0.47"
+scene "Luma Wipe Title" {
+  canvas: 1920x804
+  fps: 24
+  duration: 4s
+  background: "#0a0b10"
+  layer plate: solid { fill: "#161820" }
+  layer wipe: shape.rect { at: [0, 0]; w: 0 -> 1920 over 1.2s ease inOutCubic after 0.3s; h: 804; fill: white }
+  layer title: text { content: "CHAPTER II"; font: display; size: 84; fill: "#f3ead4"; at: center; tracking: 12; matte: wipe }
+}

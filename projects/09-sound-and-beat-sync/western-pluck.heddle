@@ -1,0 +1,17 @@
+// @category 09-sound-and-beat-sync
+// @features procedural-audio, sequence
+// @description Western pluck motif over a dusk card.
+heddle "0.47"
+using "@/components/film-look.heddle"
+scene "Western Pluck" {
+  canvas: 1920x804
+  fps: 24
+  duration: 8s
+  background: "#1a100a"
+  layer tune: audio {
+    sequence: n("0 2 4 2 0  -3  0").scale("D3:minPent").s("pluck").room(0.3).gain(0.55)
+    fx: [ space(room: "hall", mix: 0.25) ]
+  }
+  layer title: text { content: "RED MESA"; font: display; size: 84; fill: "#f3e0c0"; at: center; tracking: 12 }
+  use FilmLook(grainAmt: 0.28, vig: 0.46)
+}

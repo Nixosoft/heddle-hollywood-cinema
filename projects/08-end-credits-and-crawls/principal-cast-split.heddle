@@ -1,0 +1,26 @@
+// @category 08-end-credits-and-crawls
+// @features split-card, type
+// @description Principal cast split cards, left name / right role.
+heddle "0.47"
+using "@/components/film-look.heddle"
+scene "Principal Cast Split" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#08090c"
+  seq {
+    clip 2s {
+      layer l: text { content: "AMELIA HART"; font: display; size: 48; fill: "#f4efe4"; at: [520, 380]; align: right }
+      layer r: text { content: "THE COURIER"; font: display; size: 48; fill: "#f0c36a"; at: [1400, 380]; align: left }
+    }
+    clip 2s {
+      layer l: text { content: "ELENA VOSS"; font: display; size: 48; fill: "#f4efe4"; at: [520, 380]; align: right }
+      layer r: text { content: "THE AUDITOR"; font: display; size: 48; fill: "#f0c36a"; at: [1400, 380]; align: left }
+    }
+    clip 2s {
+      layer l: text { content: "JONAH REED"; font: display; size: 48; fill: "#f4efe4"; at: [520, 380]; align: right }
+      layer r: text { content: "THE HANDLER"; font: display; size: 48; fill: "#f0c36a"; at: [1400, 380]; align: left }
+    }
+  }
+  use FilmLook(grainAmt: 0.14, vig: 0.36)
+}

@@ -1,0 +1,32 @@
+// @category 02-studio-idents
+// @features particles, track-matte, text
+// @description Sparks assemble into the VALE & CO. wordmark.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Vale Assemble" {
+  canvas: 1920x804
+  fps: 24
+  duration: 5s
+  background: "#07080c"
+  seed: 2
+  layer dust: particles {
+    seed: 6
+    blend: add
+    emit: { shape: box, at: [960, 400], w: 1200, h: 300, rate: 120 }
+    init: { angle: 0, angleSpread: 360, speed: 40, speedSpread: 80, life: 1.8, size: 4, sizeSpread: 3, color: "#f0c36a" }
+    forces: { drag: 0.4 }
+    sprite: glow
+    opacity: 1 -> 0 over 800ms after 1.6s
+  }
+  layer title: text {
+    content: "VALE & CO."
+    font: display
+    size: 120
+    fill: "#f4efe4"
+    at: center
+    tracking: 10
+    in: fade over 700ms after 1.5s
+  }
+  use FilmLook(grainAmt: 0.16, vig: 0.44)
+}

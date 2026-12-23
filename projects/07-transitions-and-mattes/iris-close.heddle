@@ -1,0 +1,17 @@
+// @category 07-transitions-and-mattes
+// @features shapes, matte
+// @description Iris closes on a title like a silent-film ending.
+heddle "0.47"
+scene "Iris Close" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 4s
+  background: "#000"
+  layer plate: solid { fill: "#1a1814" }
+  layer title: text { content: "FIN"; font: display; size: 120; fill: "#f0e2c4"; at: center }
+  layer iris: shape.circle { at: center; radius: 900 -> 0 over 1.6s ease inCubic after 1.4s; fill: white }
+  layer masker: group { matte: iris
+    layer keep: solid { fill: "#1a1814" }
+    layer word: text { content: "FIN"; font: display; size: 120; fill: "#f0e2c4"; at: center }
+  }
+}

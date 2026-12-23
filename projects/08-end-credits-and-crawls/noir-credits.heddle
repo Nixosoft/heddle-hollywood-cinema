@@ -1,0 +1,17 @@
+// @category 08-end-credits-and-crawls
+// @features type, film-look
+// @description Neo-noir credit cards with rain-dark grade.
+heddle "0.47"
+using "@/components/film-look.heddle"
+scene "Noir Credits" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#07080d"
+  seq {
+    clip 2s { layer a: text { content: "written by  JONAH REED"; font: display; size: 40; fill: "#f2e6ea"; at: center } }
+    clip 2s { layer b: text { content: "photographed by  MARA ELLISON"; font: display; size: 40; fill: "#f2e6ea"; at: center } }
+    clip 2s { layer c: text { content: "VELVET ALIBI"; font: display; size: 56; fill: "#ff8aaa"; at: center; tracking: 8 } }
+  }
+  use FilmLook(grainAmt: 0.28, vig: 0.5)
+}

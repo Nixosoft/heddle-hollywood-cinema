@@ -1,0 +1,27 @@
+// @category components
+// @features film-look, grain, vignette, halation, adjustment
+// @description Shared cinematic finishing stack: emulsion grain, vignette, and halation.
+heddle "0.47"
+
+component FilmLook(grainAmt: number = 0.22, vig: number = 0.42, hala: number = 0.28) {
+  layer finish: adjustment {
+    filter: [ grain(grainAmt, 1.45, 0.14), vignette(vig), halation(hala, 11), look("cinematic", 0.35) ]
+  }
+}
+
+scene "Component preview · FilmLook" {
+  canvas: 1280x720
+  fps: 24
+  duration: 2s
+  background: "#0b0c10"
+  layer plate: solid { fill: "linear-gradient(120deg, #1a120c, #3a2a1c 55%, #0c1018)" }
+  layer title: text {
+    content: "FILM LOOK"
+    font: display
+    size: 92
+    fill: "#f0e2c4"
+    at: center
+    tracking: 10
+  }
+  use FilmLook()
+}

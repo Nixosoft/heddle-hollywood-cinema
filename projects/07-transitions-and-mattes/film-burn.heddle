@@ -1,0 +1,13 @@
+// @category 07-transitions-and-mattes
+// @features matter, fire, transition
+// @description Film-burn: fire matter eats the outgoing card.
+heddle "0.47"
+scene "Film Burn" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "#000"
+  layer card: solid { fill: "#2a2018" }
+  layer title: text { content: "REEL END"; font: display; size: 72; fill: "#f0e2c4"; at: center }
+  layer burn: matter { src: "@/assets/plates/ember.png"; look: "fire"; heat: 0.9; blow: keys{ 0: 0; 1: 0.2; 3.5: 1 }; opacity: 0.85 }
+}

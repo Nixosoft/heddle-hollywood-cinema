@@ -1,0 +1,36 @@
+// @category components
+// @features anamorphic, letterbox, scope
+// @description 2.39:1 anamorphic letterbox bars for scope framing on taller canvases.
+heddle "0.47"
+
+component ScopeMask(bar: number = 138, fill: color = "#000000") {
+  layer barTop: shape.rect {
+    at: [0, 0]
+    w: 1920
+    h: bar
+    fill: fill
+  }
+  layer barBot: shape.rect {
+    at: [0, 1080 - bar]
+    w: 1920
+    h: bar
+    fill: fill
+  }
+}
+
+scene "Component preview · ScopeMask" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 2s
+  background: "#141820"
+  layer plate: solid { fill: "radial-gradient(circle at 50% 45%, #2a3348, #0a0c12)" }
+  layer title: text {
+    content: "SCOPE  2.39"
+    font: display
+    size: 84
+    fill: "#efe6d2"
+    at: center
+    tracking: 14
+  }
+  use ScopeMask()
+}

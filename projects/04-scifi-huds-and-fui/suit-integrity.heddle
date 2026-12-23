@@ -1,0 +1,19 @@
+// @category 04-scifi-huds-and-fui
+// @features HUD, expressions, type
+// @description EVA suit integrity display: O2, pressure, and a pulsing warning.
+heddle "0.47"
+
+scene "Suit Integrity" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 6s
+  background: "#0a0c10"
+  layer helm: shape.circle { at: [520, 540]; radius: 260; fill: "transparent"; stroke: "#8fd0ff"; strokeWidth: 3 }
+  layer visor: shape.arc { at: [520, 540]; radius: 200; inner: 40; start: 200; end: 340; fill: "#123044"; opacity: 0.5 }
+  layer o2: text { content: "O2    71%"; font: mono; size: 36; fill: "#e8f4ff"; at: [980, 280] }
+  layer pr: text { content: "PSI   4.2"; font: mono; size: 36; fill: "#e8f4ff"; at: [980, 350] }
+  layer co: text { content: "CO2   0.4"; font: mono; size: 36; fill: "#e8f4ff"; at: [980, 420] }
+  layer warn: text { content: "SEAL DELTA  LEFT GLOVE"; font: mono; size: 28; fill: "#ffcc66"; at: [980, 540]; opacity: 0.4 + 0.6 * blink(2.4) }
+  layer bar: shape.rect { at: [980, 640]; w: 520; h: 18; fill: "#1a2430" }
+  layer fill: shape.rect { at: [980, 640]; w: 370; h: 18; fill: "#7dffc4" }
+}

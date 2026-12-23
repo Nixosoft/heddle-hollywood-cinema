@@ -1,0 +1,28 @@
+// @category 06-vfx-and-3d-elements
+// @features voxels, 3D
+// @description Voxel citadel on a rock island, slowly turning.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Voxel Citadel" {
+  canvas: 1280x720
+  fps: 24
+  duration: 6s
+  perspective: 900
+  background: "linear-gradient(180deg, #1a2744, #0b1020)"
+  layer key: light { type: directional; at: [-0.5, -0.8, 0.4]; intensity: 1.1; color: "#ffe6c2" }
+  layer amb: light { type: ambient; intensity: 0.38 }
+  layer isle: voxel {
+    at: center; w: 560; h: 560
+    palette: ["#7d7f86", "#d6cfbf", "#b5463a", "#ffcf5a"]
+    matl: [{ index: 4, type: "emit", emit: 1 }]
+    ops: [
+      { op: "sphere", at: [16, 16, 0], r: [14, 14, 8], color: 1 },
+      { op: "box", from: [10, 10, 6], to: [22, 22, 12], color: 2, hollow: 1 },
+      { op: "cylinder", at: [16, 16, 12], r: 3, h: 8, color: 2 },
+      { op: "sphere", at: [16, 16, 21], r: 2, color: 4 }
+    ]
+    transform: { rotateY: 28 * t, rotateX: 16 }
+  }
+  use FilmLook(grainAmt: 0.12, vig: 0.36)
+}

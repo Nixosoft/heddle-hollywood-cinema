@@ -1,0 +1,21 @@
+// @category 06-vfx-and-3d-elements
+// @features puzzle, 3D, glass
+// @description Glass puzzle cube solving a short move list.
+heddle "0.47"
+
+scene "Geometric Puzzle" {
+  canvas: 1280x720
+  fps: 24
+  duration: 6s
+  background: "#05060a"
+  layer cube: puzzle {
+    size: 3
+    scramble: 5
+    moves: "R U R' U' F"
+    done: t / 0.55s
+    tiles: "ember"
+    edgeGlow: "moon"
+    turn: 28 + 10 * t
+    tilt: -22
+  }
+}

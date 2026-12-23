@@ -1,0 +1,19 @@
+// @category 08-end-credits-and-crawls
+// @features crawl, type
+// @description Classic vertical crawl of original crew credits.
+heddle "0.47"
+scene "Classic Vertical Crawl" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 12s
+  background: "#050506"
+  layer crawl: text {
+    content: "IRON HORIZON\n\nDirected by\nLENA MARLOW\n\nWritten by\nJONAH REED\n\nProduced by\nHARBOR UNIT\n\nDirector of Photography\nMARA ELLISON\n\nEdited by\nKIRA SOLANO\n\nMusic by\nNORTHLINE SCORE\n\nCast\nAMELIA HART\nELENA VOSS\nJONAH REED"
+    font: display
+    size: 42
+    fill: "#f0c36a"
+    at: [960, 1200]
+    align: center
+    transform: { y: -90 * t }
+  }
+}

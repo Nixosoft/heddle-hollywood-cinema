@@ -1,0 +1,46 @@
+// @category 02-studio-idents
+// @features raytrace, glass, caustics, 3D
+// @description Path-traced glass orb throws a caustic while HELIOS GLASS resolves.
+heddle "0.47"
+
+scene "Helios Glass Ident" {
+  canvas: 1280x720
+  fps: 24
+  duration: 4s
+  perspective: 680
+  background: "#06080d"
+  raytrace: true
+  spp: 20
+  bounces: 6
+  denoise: 2
+  caustics: 90000
+
+  layer window: mesh {
+    shape: "plane"
+    at: [520 + 80 * sin(t * 0.8), -40]; w: 180; h: 180; fill: "#ffd9a6"
+    emit: 70
+    transform: { z: -330 }
+  }
+  layer wall: mesh {
+    shape: "plane"
+    at: center; w: 4200; h: 4200; fill: "#aab0bc"
+    transform: { z: 330 }
+  }
+  layer orb: mesh {
+    shape: "sphere"; detail: 48
+    at: center; w: 220; h: 220; fill: "#ffffff"
+    glass: true; ior: 1.5
+    transform: { z: 40, rotateY: 20 * t }
+  }
+  layer word: text {
+    content: "HELIOS GLASS"
+    font: display
+    size: 36
+    fill: "#f4efe4"
+    at: center
+    tracking: 10
+    transform: { y: 250 }
+    space: screen
+    in: fade over 500ms after 1.2s
+  }
+}

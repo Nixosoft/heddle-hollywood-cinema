@@ -1,0 +1,20 @@
+// @category 08-end-credits-and-crawls
+// @features text-animators, type
+// @description Typewriter credits that appear character by character.
+heddle "0.47"
+scene "Typewriter Credits" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#11100e"
+  layer line: text {
+    content: "the quiet courier  ·  a harbor unit picture"
+    font: mono
+    size: 32
+    fill: "#efe4cc"
+    at: center
+    animate: [
+      { props: { opacity: 0 }, select: range(start: 0 -> 1 over 3.2s, end: 1, shape: square, based: characters) }
+    ]
+  }
+}

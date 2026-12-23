@@ -1,0 +1,45 @@
+// @category 01-title-sequences
+// @features track-matte, expressions, shapes
+// @description Thriller title locked by a tightening crosshair: ZERO DAY LEDGER.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Zero Day Ledger" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 6s
+  background: "#08090c"
+
+  layer grid: canvas { pattern: "grid"; opacity: 0.12 }
+
+  layer ring: shape.circle {
+    at: center; radius: 260 -> 150 over 1.6s ease inOutCubic after 0.4s
+    fill: "transparent"; stroke: "#d8dde8"; strokeWidth: 2
+  }
+  layer h: shape.rect { at: center; w: 520; h: 2; fill: "#d8dde8"; opacity: 0.7 }
+  layer v: shape.rect { at: center; w: 2; h: 520; fill: "#d8dde8"; opacity: 0.7 }
+  layer tickN: shape.rect { at: center; w: 2; h: 28; fill: "#f0c36a"; transform: { y: -150 } }
+  layer tickS: shape.rect { at: center; w: 2; h: 28; fill: "#f0c36a"; transform: { y: 150 } }
+
+  layer title: text {
+    content: "ZERO DAY LEDGER"
+    font: display
+    size: 78
+    fill: "#f4f1ea"
+    at: center
+    tracking: 12
+    in: fade over 400ms after 1.8s
+  }
+  layer stamp: text {
+    content: "CLASSIFIED  ·  EYES ONLY"
+    font: mono
+    size: 20
+    fill: "#f0c36a"
+    at: center
+    tracking: 6
+    transform: { y: 70 }
+    in: fade over 300ms after 2.3s
+  }
+
+  use FilmLook(grainAmt: 0.2, vig: 0.48)
+}

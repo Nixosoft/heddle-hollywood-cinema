@@ -1,0 +1,19 @@
+// @category 08-end-credits-and-crawls
+// @features crawl, type
+// @description Documentary credit roll with archive acknowledgements.
+heddle "0.47"
+scene "Documentary Credits" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 10s
+  background: "#12100c"
+  layer crawl: text {
+    content: "THE LONG COUNT\n\nArchival footage courtesy of\nCITY DESK LIBRARY\n\nInterviews\nMARA ELLISON\nELENA VOSS\n\nWith thanks to the night clerks"
+    font: body
+    size: 36
+    fill: "#efe4cc"
+    at: [960, 1100]
+    align: center
+    transform: { y: -70 * t }
+  }
+}

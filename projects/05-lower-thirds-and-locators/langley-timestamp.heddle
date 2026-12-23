@@ -1,0 +1,25 @@
+// @category 05-lower-thirds-and-locators
+// @features lower-third, locator, type
+// @description Espionage locator: LANGLEY, VA — 04:12 EST over a night plate.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Langley Timestamp" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "#0a1018"
+  layer plate: solid { fill: "linear-gradient(180deg, #152033, #0a1018)" }
+  layer loc: text {
+    content: "LANGLEY, VA  —  04:12 EST"
+    font: mono
+    size: 32
+    fill: "#f0c36a"
+    at: [120, 860]
+    tracking: 3
+    in: slide(40) + fade over 400ms ease outCubic
+  }
+  layer rule: shape.rect { at: [120, 910]; w: 0 -> 520 over 400ms ease outCubic after 0.15s; h: 2; fill: "#f0c36a" }
+  layer note: text { content: "CIA HEADQUARTERS  ·  NIGHT DESK"; font: body; size: 22; fill: "#c5d0e0"; at: [120, 928]; in: fade over 300ms after 0.4s }
+  use FilmLook(grainAmt: 0.18, vig: 0.36)
+}

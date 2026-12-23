@@ -1,0 +1,26 @@
+# Render outputs and Heddle caches
+.heddle-cache/
+out/
+renders/
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.gif
+*.wav
+*.partial.*
+
+# Local preview frames
+*.preview.png
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+.venv/

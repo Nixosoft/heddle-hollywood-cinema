@@ -1,0 +1,18 @@
+// @category 04-scifi-huds-and-fui
+// @features HUD, expressions, shapes
+// @description Jump drive charge ring fills and the core brightens.
+heddle "0.47"
+
+scene "Jump Drive Charge" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 6s
+  background: "#05060e"
+  layer core: shape.circle { at: center; radius: 70 + 10 * sin(t * 4); fill: "#7ad7ff"; filter: [ bloom(0.6 + 0.4 * min(1, t/5)) ] }
+  layer ring: shape.arc {
+    at: center; radius: 220; inner: 200; start: -90; end: -90 + 360 * min(1, t/5)
+    fill: "#f0c36a"
+  }
+  layer pct: text { content: "CHARGE"; font: mono; size: 22; fill: "#f0c36a"; at: center; transform: { y: 280 } }
+  layer dest: text { content: "GATE VECTOR LOCKED"; font: mono; size: 26; fill: "#dce8ff"; at: center; transform: { y: -320 } }
+}

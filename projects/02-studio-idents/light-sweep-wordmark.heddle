@@ -1,0 +1,48 @@
+// @category 02-studio-idents
+// @features track-matte, blend, expressions
+// @description A hard light sweep reveals the RIDGEWAY wordmark.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Ridgeway Sweep" {
+  canvas: 1920x804
+  fps: 24
+  duration: 4.5s
+  background: "#08090c"
+
+  layer ghost: text {
+    content: "RIDGEWAY"
+    font: display
+    size: 140
+    fill: "#2a2e38"
+    at: center
+    tracking: 16
+  }
+  layer sweep: shape.rect {
+    at: [-200, 0]; w: 220; h: 804
+    fill: "linear-gradient(90deg, transparent, #fff6d8, transparent)"
+    transform: { x: 2200 * min(1, t/1.6) }
+    blend: add
+    opacity: 0.85
+  }
+  layer title: text {
+    content: "RIDGEWAY"
+    font: display
+    size: 140
+    fill: "#f3ead4"
+    at: center
+    tracking: 16
+    matte: sweep
+  }
+  layer sub: text {
+    content: "PICTURES"
+    font: mono
+    size: 24
+    fill: "#c4a46a"
+    at: center
+    tracking: 14
+    transform: { y: 100 }
+    in: fade over 400ms after 1.8s
+  }
+  use FilmLook(grainAmt: 0.18, vig: 0.42)
+}

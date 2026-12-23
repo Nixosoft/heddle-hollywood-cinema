@@ -1,0 +1,32 @@
+// @category 02-studio-idents
+// @features seq, film-look, shapes
+// @description Retro celluloid ident: academy leader counts 5-4-3 then the studio card.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Celluloid Leader" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "#11100e"
+
+  seq {
+    clip 1s {
+      layer n5: text { content: "5"; font: display; size: 280; fill: "#efe4cc"; at: center }
+      layer r5: shape.circle { at: center; radius: 260; fill: "transparent"; stroke: "#efe4cc"; strokeWidth: 8 }
+    }
+    clip 1s {
+      layer n4: text { content: "4"; font: display; size: 280; fill: "#efe4cc"; at: center }
+      layer r4: shape.circle { at: center; radius: 260; fill: "transparent"; stroke: "#efe4cc"; strokeWidth: 8 }
+    }
+    clip 1s {
+      layer n3: text { content: "3"; font: display; size: 280; fill: "#efe4cc"; at: center }
+      layer r3: shape.circle { at: center; radius: 260; fill: "transparent"; stroke: "#efe4cc"; strokeWidth: 8 }
+    }
+    clip 2s {
+      layer card: text { content: "MARLOW UNIT"; font: display; size: 84; fill: "#efe4cc"; at: center; tracking: 12; in: fade over 300ms }
+      layer sub: text { content: "CELLULOID IDENT"; font: mono; size: 22; fill: "#c4a46a"; at: center; transform: { y: 80 }; tracking: 8 }
+    }
+  }
+  use FilmLook(grainAmt: 0.38, vig: 0.45, hala: 0.3)
+}

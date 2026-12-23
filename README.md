@@ -1,78 +1,102 @@
-# heddle-hollywood-cinema
+# Heddle Hollywood Cinema
 
-High-quality Hollywood cinema motion graphics, 3D, VFX, and title sequence projects written in **Heddle** ([heddle.hiradnikoo.com](https://heddle.hiradnikoo.com)).
+A public library of Hollywood-style motion graphics written in [Heddle](https://heddle.hiradnikoo.com): title sequences, studio idents, trailer cards, FUI/HUDs, lower thirds, VFX/3D elements, transitions, end credits, and procedural sound.
 
-Every scene is authored as plain-text `.heddle`, runs at a cinematic **24 fps**, uses 2.39:1 scope (1920x804), 16:9 (1920x1080) or 4:3 (1440x1080) framing, and carries its own procedural score or sound design. All **28 projects** pass `heddle validate` with **0 errors and 0 warnings** on Heddle 0.47.0.
+Every picture is a `.heddle` text file. Validate it, then render it with the `heddle` CLI.
 
-## Catalog
+The library currently holds **136 projects**: the 28 scenes already on `main`, plus the 108 Batch 1 scenes from this branch. The full index lives in [`CATALOG.md`](CATALOG.md).
 
-| # | Category | Project | Scene | Format | Length |
-|---|----------|---------|-------|--------|--------|
-| 1 | Title sequences | [obsidian-horizon-main-title.heddle](projects/01-title-sequences/obsidian-horizon-main-title.heddle) | Obsidian Horizon — Main Title: deep space-to-horizon backdrop, anamorphic streak and title reveal | 1920x804 | 6s |
-| 2 | Title sequences | [space-opera-anamorphic-main-title.heddle](projects/01-title-sequences/space-opera-anamorphic-main-title.heddle) | The Long Silence — warp starfield, ringed gas giant, anamorphic flares | 1920x804 | 12s |
-| 3 | Title sequences | [neo-noir-detective-thriller-title.heddle](projects/01-title-sequences/neo-noir-detective-thriller-title.heddle) | Rain on 4th Street — sodium-and-teal night rain, noir title | 1920x804 | 11s |
-| 4 | Title sequences | [prestige-drama-minimalist-title.heddle](projects/01-title-sequences/prestige-drama-minimalist-title.heddle) | The Quiet Hour — warm paper-white frame, hairline, restrained serif title | 1920x804 | 10s |
-| 5 | Title sequences | [atmospheric-horror-main-title.heddle](projects/01-title-sequences/atmospheric-horror-main-title.heddle) | Hollow Pines — candlelit fog and cold light, horror title | 1920x804 | 12s |
-| 6 | Studio idents | [3d-monolith-studio-ident.heddle](projects/02-studio-idents/3d-monolith-studio-ident.heddle) | Obsidian Pictures — 3D monolith rising from darkness with rim light | 1920x1080 | 8s |
-| 7 | Studio idents | [glass-light-sweep-production-logo.heddle](projects/02-studio-idents/glass-light-sweep-production-logo.heddle) | Lumen Row — coloured light ribbons behind a liquid-glass lens | 1920x1080 | 8s |
-| 8 | Studio idents | [retro-celluloid-vhs-studio-ident.heddle](projects/02-studio-idents/retro-celluloid-vhs-studio-ident.heddle) | Sunset Reel Home Video — film-leader countdown and VHS artefacts | 1440x1080 | 9s |
-| 9 | Trailer cards | [beat-synced-only-in-theaters-slate.heddle](projects/03-trailer-cards/beat-synced-only-in-theaters-slate.heddle) | Only In Theaters — hard cuts on the kick: date stamp, format badges | 1920x804 | 8s |
-| 10 | Trailer cards | [critic-pull-quote-montage-card.heddle](projects/03-trailer-cards/critic-pull-quote-montage-card.heddle) | Critic Pull-Quote Montage — three (fictional) critic quotes cut in sequence | 1920x804 | 12s |
-| 11 | Trailer cards | [glitch-flash-cut-countdown-slate.heddle](projects/03-trailer-cards/glitch-flash-cut-countdown-slate.heddle) | Signal Lost — surveillance-style countdown from 5 with glitch tears | 1920x1080 | 7s |
-| 12 | Sci-fi HUDs & FUI | [fighter-cockpit-targeting-hud.heddle](projects/04-scifi-huds-and-fui/fighter-cockpit-targeting-hud.heddle) | Viper Squadron — canopy HUD with pitch ladder and target lock | 1920x1080 | 10s |
-| 13 | Sci-fi HUDs & FUI | [orbital-telemetry-radar.heddle](projects/04-scifi-huds-and-fui/orbital-telemetry-radar.heddle) | Aegis Station — rotating radar sweep with phosphor trails and telemetry | 1920x1080 | 12s |
-| 14 | Sci-fi HUDs & FUI | [holographic-mission-terminal.heddle](projects/04-scifi-huds-and-fui/holographic-mission-terminal.heddle) | Helios Directive — cyan hologram projected above a console | 1920x1080 | 10s |
-| 15 | Sci-fi HUDs & FUI | [neural-link-interface-hud.heddle](projects/04-scifi-huds-and-fui/neural-link-interface-hud.heddle) | Cortex Uplink — hex lattice, biometric waveform, synaptic network, link lock | 1920x1080 | 10s |
-| 16 | Sci-fi HUDs & FUI | [submarine-sonar-console-hud.heddle](projects/04-scifi-huds-and-fui/submarine-sonar-console-hud.heddle) | Silent Depth — active sonar pings, contacts, bearing-time waterfall | 1920x1080 | 12s |
-| 17 | Lower thirds & locators | [elegant-gold-lower-third.heddle](projects/05-lower-thirds-and-locators/elegant-gold-lower-third.heddle) | Elegant Gold — prestige period-drama lower third with masked serif reveal | 1920x1080 | 7s |
-| 18 | Lower thirds & locators | [reykjavik-location-locator.heddle](projects/05-lower-thirds-and-locators/reykjavik-location-locator.heddle) | Locator — Reykjavík, 24 Hours Earlier: stylised map, dropping pin, leader label | 1920x804 | 8s |
-| 19 | Lower thirds & locators | [breaking-news-broadcast-lower-third.heddle](projects/05-lower-thirds-and-locators/breaking-news-broadcast-lower-third.heddle) | Breaking News — two-tier broadcast lower third, ticker crawl, LIVE bug | 1920x1080 | 9s |
-| 20 | VFX & 3D elements | [energy-portal-ignition.heddle](projects/06-vfx-and-3d-elements/energy-portal-ignition.heddle) | Energy Portal — portal ignites from a spark with counter-rotating rings and shockwave | 1920x804 | 8s |
-| 21 | VFX & 3D elements | [holographic-artifact-relic.heddle](projects/06-vfx-and-3d-elements/holographic-artifact-relic.heddle) | Holographic Artifact — wireframe relic over a projector ring with orbiting glyphs | 1920x804 | 10s |
-| 22 | VFX & 3D elements | [explosion-fireball-element.heddle](projects/06-vfx-and-3d-elements/explosion-fireball-element.heddle) | Explosion Fireball — on black for screen/add compositing: shockwave, fire, smoke, sparks, debris | 1920x804 | 7s |
-| 23 | Transitions & mattes | [film-burn-transition-reel.heddle](projects/07-transitions-and-mattes/film-burn-transition-reel.heddle) | Film Burn Reel — three procedural shots joined by burn and light-leak transitions | 1920x804 | 10.2s |
-| 24 | Transitions & mattes | [whip-pan-and-clock-wipe-transitions.heddle](projects/07-transitions-and-mattes/whip-pan-and-clock-wipe-transitions.heddle) | Whip Pan & Clock Wipe — rainy alley whip-pans to a night highway, then clock-wipes to black | 1920x804 | 7.45s |
-| 25 | End credits & crawls | [star-field-saga-end-crawl.heddle](projects/08-end-credits-and-crawls/star-field-saga-end-crawl.heddle) | Star Field Saga — episode card and perspective crawl over a starfield | 1920x804 | 24s |
-| 26 | End credits & crawls | [rolling-billing-end-credits.heddle](projects/08-end-credits-and-crawls/rolling-billing-end-credits.heddle) | Rolling Billing Roll — two-column cast roll then department credits over bokeh | 1920x804 | 30s |
-| 27 | Sound & beat sync | [neon-drive-beat-sync-visualizer.heddle](projects/09-sound-and-beat-sync/neon-drive-beat-sync-visualizer.heddle) | Neon Drive — 120 BPM synthwave visualizer driven by `audio.kick`, `audio.band` and a spectrum | 1920x804 | 12s |
-| 28 | Sound & beat sync | [scoring-stage-session.heddle](projects/09-sound-and-beat-sync/scoring-stage-session.heddle) | Scoring Stage Session — waveform, string/brass meters, conductor baton, cue cards | 1920x804 | 14s |
+## Requirements
 
-## Use
+- [`heddle`](https://heddle.hiradnikoo.com/install/) 0.47 or newer
+- `ffmpeg` on `PATH` (needed for video export)
 
-Install Heddle from [heddle.hiradnikoo.com](https://heddle.hiradnikoo.com), then:
+The official site download asks for a Nixosoft account. The same Linux and Windows builds are published on GitHub:
 
 ```bash
-# check a scene (expect "ok - 0 warning(s)")
+# Linux x86_64 example
+curl -L -o heddle.tar.gz \
+  https://github.com/Nixosoft/setup-releases/releases/download/heddle-v0.47.0/heddle-0.47.0-linux-x86_64.tar.gz
+tar -xzf heddle.tar.gz
+# put the extracted `heddle` binary and its fonts/ folder on your PATH
+heddle --version
+heddle doctor
+```
+
+## Validate and render
+
+```bash
+# one scene
 heddle validate projects/01-title-sequences/obsidian-horizon-main-title.heddle
-
-# scene info: canvas, fps, duration, layers
-heddle info projects/01-title-sequences/obsidian-horizon-main-title.heddle
-
-# a single frame for review
-heddle render projects/01-title-sequences/obsidian-horizon-main-title.heddle --time 4.0 -o frame.png
-
-# full video with the procedural soundtrack
-heddle export projects/01-title-sequences/obsidian-horizon-main-title.heddle -o title.mp4
-
-# loudness report of the mix
+heddle info     projects/01-title-sequences/obsidian-horizon-main-title.heddle
+heddle render   projects/01-title-sequences/obsidian-horizon-main-title.heddle --time 4.0 -o frame.png
+heddle export   projects/01-title-sequences/obsidian-horizon-main-title.heddle -o title.mp4
 heddle audio-report projects/01-title-sequences/obsidian-horizon-main-title.heddle
+
+# every .heddle file in the repo
+./scripts/validate-all.sh
+
+# rebuild the catalog after adding scenes
+python3 scripts/generate-catalog.py
 ```
 
-Open any `.heddle` file in Heddle Studio to preview and edit it live.
+`heddle live scene.heddle` opens a preview window that reloads on save. Heddle Studio can also open any `.heddle` file for live preview and editing.
 
-## Layout
+All 136 projects pass `heddle validate` with 0 errors and 0 warnings on Heddle 0.47.0.
 
+## Directory guide
+
+| Path | What it holds |
+| --- | --- |
+| `projects/01-title-sequences/` | Genre title sequences: action, sci-fi, neo-noir, horror, thriller, fantasy, prestige drama, western, espionage, documentary, cyberpunk, space opera |
+| `projects/02-studio-idents/` | Studio logos: extrusion, glass, light sweeps, monoliths, celluloid idents |
+| `projects/03-trailer-cards/` | Trailer slates, critic quotes, date cards, rating-band homages, countdowns |
+| `projects/04-scifi-huds-and-fui/` | Cockpit HUDs, telemetry, radar, scanners, reticles, holographic terminals |
+| `projects/05-lower-thirds-and-locators/` | Location stamps, documentary chyrons, news, multilingual `tr{}` cards |
+| `projects/06-vfx-and-3d-elements/` | Camera moves, lighting, `matter`, voxels, path-traced glass, rigs |
+| `projects/07-transitions-and-mattes/` | Glitch cuts, track mattes, anamorphic wipes, shutter flashes, light leaks |
+| `projects/08-end-credits-and-crawls/` | Vertical crawls, split cast cards, stylized closers |
+| `projects/09-sound-and-beat-sync/` | Procedural stingers, risers, sub-drops, beat-reactive pictures |
+| `components/` | Reusable parameterized components (`FilmLook`, `ScopeMask`, `TitleCard`, `StageLights`, `CinemaLower`) |
+| `assets/plates/` | Procedural stills used by `matter` shots |
+| `assets/rigs/` | Heddle character BVH / GLB poses used by rig scenes |
+| `scripts/validate-all.sh` | Runs `heddle validate` on every `.heddle` file and reports pass/fail counts |
+| `scripts/generate-catalog.py` | Rebuilds `CATALOG.md` from scene headers and leading comments |
+| `CATALOG.md` | Index of every project: category, canvas, fps, duration, features, description |
+| `heddle.project` | Optional project manifest for batch preview renders |
+
+## How batches are organized
+
+Scenes live in the nine `projects/` folders above. Later batches keep the same folders and add files; they do not reshuffle earlier work. File names are kebab-case and unique across the library.
+
+The 28 scenes that landed on `main` sit beside the 108 Batch 1 scenes. Catalog comments are optional. Batch 1 scenes start with:
+
+```heddle
+// @category 01-title-sequences
+// @features 3D, text3d, expressions, film-look
+// @description Forged title assembling out of iron shards over a slow push-in.
 ```
-projects/
-  01-title-sequences/
-  02-studio-idents/
-  03-trailer-cards/
-  04-scifi-huds-and-fui/
-  05-lower-thirds-and-locators/
-  06-vfx-and-3d-elements/
-  07-transitions-and-mattes/
-  08-end-credits-and-crawls/
-  09-sound-and-beat-sync/
+
+Scenes without those tags still appear in `CATALOG.md`; the generator falls back to the folder name, the `scene` title, and the leading `#` comment.
+
+Shared finishing is imported, not copied:
+
+```heddle
+using "@/components/film-look.heddle"
+// ...
+use FilmLook()
 ```
 
-All titles, studios, critics and people named in these scenes are fictional.
+`@/` resolves from the repository root because `heddle.project` is present.
+
+## Scene conventions
+
+- Theatrical timing: **24 fps** unless a HUD or news sting needs 30.
+- Common canvases: scope `1920x804` or `2560x1072`, HD `1920x1080`, 4:3 `1440x1080`, occasional 4K `3840x2160`.
+- Original titles and studio names. Rating-band cards are homage slates, not real MPAA artwork.
+- Prefer Heddle features over fake stand-ins: `parent`, expressions of `t`, `keys{}`, `text3d`, `mesh`, `matter`, `voxel`, `raytrace`, `sequence:`, `tr{}`, track mattes, and components.
+- All titles, studios, critics, and people named in these scenes are fictional.
+
+## License
+
+Scene source in this repository is original work for the Heddle Hollywood Cinema library. Heddle itself is a Nixosoft project; see [heddle.hiradnikoo.com](https://heddle.hiradnikoo.com).

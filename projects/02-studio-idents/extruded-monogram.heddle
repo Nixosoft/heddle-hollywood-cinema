@@ -1,0 +1,34 @@
+// @category 02-studio-idents
+// @features 3D, text3d, lights, expressions
+// @description Extruded NX monogram turns into a lit studio lockup.
+heddle "0.47"
+using "@/components/camera-rig.heddle"
+using "@/components/film-look.heddle"
+
+scene "Nixosoft Monogram" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "radial-gradient(circle at 50% 42%, #1a2030, #07080c)"
+  use StageLights(keyColor: "#ffe0b0", rimColor: "#7aa2ff")
+  layer mark: text3d {
+    at: center; w: 700; h: 360
+    content: "NX"
+    font: display
+    depth: 0.42
+    fill: "#d9c49a"
+    shine: 0.75; shininess: 50
+    transform: { rotateY: -50 + 50 * min(1, t/1.6), rotateX: 12, y: -20 }
+  }
+  layer word: text {
+    content: "NIXOSOFT PICTURES"
+    font: display
+    size: 42
+    fill: "#efe6d2"
+    at: center
+    tracking: 12
+    transform: { y: 220 }
+    in: fade over 500ms after 1.8s
+  }
+  use FilmLook(grainAmt: 0.16, vig: 0.4)
+}

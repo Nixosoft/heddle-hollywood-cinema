@@ -1,0 +1,12 @@
+// @category 07-transitions-and-mattes
+// @features matter, ink, matte
+// @description Ink bloom used as a living matte over a title.
+heddle "0.47"
+scene "Ink Matte" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5s
+  background: "#f2ead8"
+  layer ink: matter { src: "@/assets/plates/portrait.png"; look: "ink"; paper: true; ink: 0.8 }
+  layer title: text { content: "THE STAIN"; font: display; size: 72; fill: "#1a120c"; at: center; transform: { y: 360 } }
+}

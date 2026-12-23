@@ -1,0 +1,21 @@
+// @category 04-scifi-huds-and-fui
+// @features HUD, expressions, shapes
+// @description Fighter cockpit HUD: pitch ladder, throttle, and threat cue.
+heddle "0.47"
+
+scene "Fighter Cockpit HUD" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 6s
+  background: "#041018"
+  layer glass: solid { fill: "radial-gradient(circle at 50% 50%, #0a2430, #041018)" }
+  layer horizon: shape.rect { at: center; w: 700; h: 2; fill: "#5dffb0"; transform: { rotate: 6 * sin(t * 0.8), y: 20 * sin(t * 0.6) } }
+  layer ladder: text { content: "+10\n  0\n-10"; font: mono; size: 22; fill: "#5dffb0"; at: [860, 430] }
+  layer reticle: shape.circle { at: center; radius: 46; fill: "transparent"; stroke: "#5dffb0"; strokeWidth: 2 }
+  layer pip: shape.circle { at: center; radius: 4; fill: "#5dffb0" }
+  layer spd: text { content: "SPD  842"; font: mono; size: 24; fill: "#9dffd0"; at: [180, 160] }
+  layer alt: text { content: "ALT  12,440"; font: mono; size: 24; fill: "#9dffd0"; at: [1560, 160] }
+  layer thr: shape.rect { at: [180, 820]; w: 18; h: 160; fill: "#123028"; stroke: "#5dffb0"; strokeWidth: 1 }
+  layer thrFill: shape.rect { at: [180, 900]; w: 18; h: 80 + 40 * abs(sin(t)); fill: "#5dffb0" }
+  layer threat: text { content: "THREAT  BRG 214"; font: mono; size: 22; fill: "#ffcc66"; at: [1480, 860]; opacity: 0.5 + 0.5 * blink(2) }
+}

@@ -1,0 +1,49 @@
+// @category 01-title-sequences
+// @features particles, expressions, 3D
+// @description Space-opera open: starfield rush and a rising wordmark for THE LAST ARMADA.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "The Last Armada" {
+  canvas: 2560x1072
+  fps: 24
+  duration: 7s
+  background: "#02030a"
+  seed: 21
+
+  layer stars: particles {
+    seed: 8
+    blend: add
+    emit: { shape: box, at: [1280, 536], w: 40, h: 40, rate: 80 }
+    init: { angle: 0, angleSpread: 360, speed: 40 + 80 * t, speedSpread: 30, life: 3.2, size: 2.4, sizeSpread: 1.6, color: "#dce8ff" }
+    sprite: glow
+  }
+  layer planet: mesh {
+    shape: "sphere"; detail: 48
+    at: [1280, 620]; w: 520; h: 520
+    fill: "#3a4d78"; roughness: 0.7
+    transform: { rotateY: 8 * t, z: 40 }
+    opacity: 0.9
+  }
+  layer title: text {
+    content: "THE LAST ARMADA"
+    font: display
+    size: 96
+    fill: "#f2f5ff"
+    at: center
+    tracking: 18
+    transform: { y: -280 }
+    in: rise(50) + fade over 1s ease outCubic after 1.5s
+  }
+  layer crawlhint: text {
+    content: "EPISODE  ·  THE BROKEN CORRIDOR"
+    font: mono
+    size: 22
+    fill: "#f0c36a"
+    at: center
+    tracking: 6
+    transform: { y: -210 }
+    in: fade over 500ms after 2.4s
+  }
+  use FilmLook(grainAmt: 0.14, vig: 0.5)
+}

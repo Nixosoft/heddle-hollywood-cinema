@@ -1,0 +1,28 @@
+// @category 02-studio-idents
+// @features voxels, 3D, expressions
+// @description Voxel studio mark builds a stepped NX tower and turns.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Voxel NX" {
+  canvas: 1280x720
+  fps: 24
+  duration: 5s
+  perspective: 900
+  background: "linear-gradient(180deg, #101628, #07080d)"
+  layer key: light { type: directional; at: [-0.6, -0.8, 0.5]; intensity: 1.1; color: "#ffe6c2" }
+  layer amb: light { type: ambient; intensity: 0.35 }
+  layer mark: voxel {
+    at: center; w: 520; h: 520
+    palette: ["#d8c39a", "#8a7040", "#f0c36a"]
+    ops: [
+      { op: "box", from: [4, 4, 0], to: [11, 18, 3], color: 1 },
+      { op: "box", from: [14, 4, 0], to: [21, 18, 3], color: 1 },
+      { op: "box", from: [11, 8, 0], to: [14, 14, 3], color: 2 },
+      { op: "box", from: [8, 18, 3], to: [17, 20, 5 + floor(2 * min(1, t/2))], color: 3 }
+    ]
+    transform: { rotateY: 25 * t, rotateX: 18 }
+  }
+  layer word: text { content: "VOXEL HOUSE"; font: display; size: 36; fill: "#efe6d2"; at: center; transform: { y: 280 }; tracking: 8; in: fade over 400ms after 1.5s }
+  use FilmLook(grainAmt: 0.12, vig: 0.38)
+}

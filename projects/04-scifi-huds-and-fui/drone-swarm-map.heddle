@@ -1,0 +1,21 @@
+// @category 04-scifi-huds-and-fui
+// @features HUD, expressions, for-loop
+// @description Drone swarm map: twelve contacts orbit a command node.
+heddle "0.47"
+
+scene "Drone Swarm Map" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 6s
+  background: "#061018"
+  layer cmd: shape.circle { at: center; radius: 16; fill: "#f0c36a" }
+  for i in range(12) {
+    layer d: shape.circle {
+      at: center
+      radius: 6
+      fill: "#5dffd2"
+      transform: { x: (140 + 18 * i) * cos(t * 0.6 + i * 0.52), y: (140 + 18 * i) * sin(t * 0.6 + i * 0.52) }
+    }
+  }
+  layer label: text { content: "SWARM  12/12  LINKED"; font: mono; size: 24; fill: "#9dffe8"; at: [80, 60] }
+}

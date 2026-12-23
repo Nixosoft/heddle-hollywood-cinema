@@ -1,0 +1,46 @@
+// @category components
+// @features lower-third, components
+// @description Reusable cinematic lower third with accent bar and delayed type.
+heddle "0.47"
+
+component CinemaLower(name: text, role: text, accent: color = "#d4b483") {
+  layer panel: shape.rect {
+    at: [96, 860]
+    w: 820
+    h: 128
+    fill: "rgba(8,10,16,0.82)"
+    in: slide(80) + fade over 420ms ease outCubic
+  }
+  layer bar: shape.rect {
+    at: [96, 860]
+    w: 8
+    h: 128
+    fill: accent
+    in: slide(80) over 420ms ease outCubic
+  }
+  layer who: text {
+    content: name
+    font: display
+    size: 46
+    fill: "#f3eee4"
+    at: [128, 878]
+    in: fade over 320ms after 180ms
+  }
+  layer what: text {
+    content: role
+    font: body
+    size: 26
+    fill: "#b7c0d4"
+    at: [128, 934]
+    in: fade over 320ms after 280ms
+  }
+}
+
+scene "Component preview · CinemaLower" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 3s
+  background: "#0c1018"
+  layer plate: solid { fill: "linear-gradient(180deg, #182033, #0a0d14)" }
+  use CinemaLower(name: "MARA ELLISON", role: "Director of Photography")
+}

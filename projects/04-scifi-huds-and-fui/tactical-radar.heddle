@@ -1,0 +1,19 @@
+// @category 04-scifi-huds-and-fui
+// @features HUD, expressions, shapes
+// @description Tactical radar sweep with three contacts and range rings.
+heddle "0.47"
+
+scene "Tactical Radar" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 6s
+  background: "#03100c"
+  layer r1: shape.circle { at: center; radius: 120; fill: "transparent"; stroke: "#1f8a62"; strokeWidth: 1 }
+  layer r2: shape.circle { at: center; radius: 240; fill: "transparent"; stroke: "#1f8a62"; strokeWidth: 1 }
+  layer r3: shape.circle { at: center; radius: 360; fill: "transparent"; stroke: "#1f8a62"; strokeWidth: 1 }
+  layer sweep: shape.arc { at: center; radius: 360; inner: 0; start: 0; end: 28; fill: "#1dff9a"; opacity: 0.18; transform: { rotate: 90 * t } }
+  layer c1: shape.circle { at: [1080, 430]; radius: 6; fill: "#ffcc66"; opacity: 0.4 + 0.6 * blink(1.5) }
+  layer c2: shape.circle { at: [820, 640]; radius: 6; fill: "#ff5a6a" }
+  layer c3: shape.circle { at: [1180, 700]; radius: 5; fill: "#7dffc4" }
+  layer label: text { content: "TAC RADAR  ·  RNG 40 KM"; font: mono; size: 22; fill: "#7dffc4"; at: [120, 80] }
+}

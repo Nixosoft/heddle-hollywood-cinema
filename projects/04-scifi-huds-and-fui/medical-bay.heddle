@@ -1,0 +1,22 @@
+// @category 04-scifi-huds-and-fui
+// @features HUD, waveform, expressions
+// @description Medical bay monitor: ECG-like waveform and vitals.
+heddle "0.47"
+
+scene "Medical Bay" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 6s
+  background: "#07120e"
+  layer title: text { content: "BAY 3  ·  TRAUMA"; font: mono; size: 24; fill: "#7dffc4"; at: [80, 60] }
+  layer wave: shape.path {
+    d: "M 80 540 L 200 540 L 240 540 L 270 420 L 300 700 L 330 540 L 520 540 L 560 540 L 590 400 L 620 720 L 650 540 L 900 540 L 940 540 L 970 430 L 1000 690 L 1030 540 L 1400 540 L 1440 540 L 1470 410 L 1500 710 L 1530 540 L 1840 540"
+    stroke: "#5dffb0"
+    strokeWidth: 3
+    fill: "transparent"
+    opacity: 0.9
+  }
+  layer hr: text { content: "HR  112"; font: mono; size: 48; fill: "#e8fff4"; at: [80, 160] }
+  layer bp: text { content: "BP  90/58"; font: mono; size: 36; fill: "#f0c36a"; at: [80, 230] }
+  layer note: text { content: "SINUS TACH  ·  WATCH"; font: mono; size: 22; fill: "#f0c36a"; at: [80, 900]; opacity: blink(1.6) }
+}

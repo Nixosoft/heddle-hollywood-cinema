@@ -1,0 +1,22 @@
+// @category 05-lower-thirds-and-locators
+// @features ticker, news, type
+// @description Cinematic news ticker with a quiet lower band.
+heddle "0.47"
+
+scene "Cinematic News Ticker" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 8s
+  background: "#0c1018"
+  layer band: shape.rect { at: [0, 980]; w: 1920; h: 100; fill: "#121a28" }
+  layer live: shape.rect { at: [0, 980]; w: 140; h: 100; fill: "#c81e3a" }
+  layer liveT: text { content: "LIVE"; font: display; size: 28; fill: "#fff"; at: [36, 1010] }
+  layer tick: text {
+    content: "MARKETS STEADY   ·   HARBOR FOG DELAYS FERRIES   ·   LATE EDITION OUT AT MIDNIGHT   ·   "
+    font: mono
+    size: 26
+    fill: "#e8eef8"
+    at: [1920, 1012]
+    transform: { x: -280 * t }
+  }
+}

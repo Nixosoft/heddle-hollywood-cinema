@@ -1,0 +1,54 @@
+// @category 01-title-sequences
+// @features glass, expressions, blend, film-look
+// @description Neo-noir title behind rain-streaked glass: VELVET ALIBI condenses into view.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "Velvet Alibi" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6.5s
+  background: "#07080d"
+
+  layer street: solid { fill: "linear-gradient(180deg, #121826, #1a1020 60%, #09070c)" }
+  layer neonA: shape.rect { at: [220, 180]; w: 18; h: 420; fill: "#ff3b6a"; opacity: 0.55; filter: [ glow(24, 1.4, 0.2) ]; transform: { x: 8 * sin(t * 1.3) } }
+  layer neonB: shape.rect { at: [1680, 140]; w: 14; h: 500; fill: "#3ad0ff"; opacity: 0.45; filter: [ glow(22, 1.2, 0.2) ] }
+  layer wet: solid { fill: "linear-gradient(180deg, transparent, rgba(20,40,70,0.35))"; blend: screen; opacity: 0.7 }
+
+  layer title: text {
+    content: "VELVET ALIBI"
+    font: display
+    size: 118
+    fill: "#f2e6ea"
+    at: center
+    tracking: 14
+    filter: [ blur(10 -> 0 over 1.4s ease outCubic after 0.6s) ]
+    in: fade over 1.2s after 0.5s
+  }
+  layer tag: text {
+    content: "a picture about the last honest lie"
+    font: body
+    size: 28
+    fill: "#c9a0b0"
+    at: center
+    transform: { y: 92 }
+    in: fade over 600ms after 2.0s
+  }
+
+  layer glass: adjustment {
+    mask: [[160,90,0,0,0,0],[1760,90,0,0,0,0],[1760,714,0,0,0,0],[160,714,0,0,0,0]]
+    filter: [ glass(18, 9, "#d7e6ff", 0.12, 8) ]
+    opacity: 0.85
+  }
+
+  layer rain: particles {
+    seed: 9
+    blend: screen
+    emit: { shape: box, at: [960, -20], w: 1920, h: 20, rate: 90 }
+    init: { angle: 100, angleSpread: 8, speed: 780, speedSpread: 120, life: 1.3, size: 2.2, sizeSpread: 1.2, color: "#cfe6ff" }
+    forces: { gravity: 200, drag: 0.05 }
+    sprite: glow
+  }
+
+  use FilmLook(grainAmt: 0.3, vig: 0.55, hala: 0.2)
+}

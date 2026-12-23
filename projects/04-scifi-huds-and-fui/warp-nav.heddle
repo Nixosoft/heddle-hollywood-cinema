@@ -1,0 +1,22 @@
+// @category 04-scifi-huds-and-fui
+// @features HUD, particles, expressions
+// @description Warp navigation plot: corridor lines and a charging jump meter.
+heddle "0.47"
+
+scene "Warp Nav" {
+  canvas: 1920x1080
+  fps: 30
+  duration: 6s
+  background: "#040510"
+  seed: 3
+  layer stars: particles {
+    blend: add
+    emit: { shape: box, at: [960, 540], w: 20, h: 20, rate: 70 }
+    init: { angle: 0, angleSpread: 360, speed: 80 + 200 * min(1, t/4), life: 1.6, size: 2, color: "#cfe0ff" }
+    sprite: glow
+  }
+  layer corridor: shape.rect { at: center; w: 8; h: 900; fill: "#4aa8ff"; opacity: 0.25 }
+  layer meter: shape.rect { at: [200, 900]; w: 0 -> 1520 over 4s ease inCubic; h: 16; fill: "#f0c36a" }
+  layer label: text { content: "JUMP CHARGE"; font: mono; size: 22; fill: "#f0c36a"; at: [200, 860] }
+  layer dest: text { content: "DEST  KEPLER GATE"; font: mono; size: 26; fill: "#dce8ff"; at: [200, 80] }
+}

@@ -1,0 +1,37 @@
+// @category 02-studio-idents
+// @features 3D, mesh, metal, expressions
+// @description Chrome sphere orbits a small moon and locks into the ORBITAL UNIT ident.
+heddle "0.47"
+using "@/components/camera-rig.heddle"
+using "@/components/film-look.heddle"
+
+scene "Orbital Unit" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 5.5s
+  background: "radial-gradient(circle at 50% 45%, #182033, #07080d)"
+  use StageLights()
+  layer sun: mesh {
+    shape: "sphere"; detail: 48
+    at: center; w: 260; h: 260
+    fill: "#dfe6f2"; metal: 0.95; roughness: 0.12
+    transform: { rotateY: 30 * t }
+  }
+  layer moon: mesh {
+    shape: "sphere"; detail: 32
+    at: center; w: 70; h: 70
+    fill: "#c9a227"; metal: 0.7; roughness: 0.25
+    transform: { x: 220 * cos(t * 1.4), y: 80 * sin(t * 1.4) }
+  }
+  layer word: text {
+    content: "ORBITAL UNIT"
+    font: display
+    size: 44
+    fill: "#e8eef8"
+    at: center
+    tracking: 12
+    transform: { y: 280 }
+    in: fade over 400ms after 1.6s
+  }
+  use FilmLook(grainAmt: 0.12, vig: 0.4)
+}

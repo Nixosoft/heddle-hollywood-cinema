@@ -1,0 +1,46 @@
+// @category 01-title-sequences
+// @features particles, text3d, expressions
+// @description Fantasy title: gold leaf drifts upward as THE AMBER CROWN rises from mist.
+heddle "0.47"
+using "@/components/film-look.heddle"
+
+scene "The Amber Crown" {
+  canvas: 1920x804
+  fps: 24
+  duration: 7s
+  background: "#0c0908"
+  seed: 4
+
+  layer mist: solid { fill: "radial-gradient(circle at 50% 70%, #3a2414, #0c0908 70%)" }
+  layer leaf: particles {
+    seed: 5
+    blend: add
+    emit: { shape: box, at: [960, 820], w: 1400, h: 30, rate: 28 }
+    init: { angle: 90, angleSpread: 30, speed: 50, speedSpread: 20, life: 5, size: 8, sizeSpread: 5, color: "#f0c36a", colorEnd: "#8a5a20" }
+    forces: { turbulence: 80, turbulenceFreq: 0.4, drag: 0.15 }
+    over_life: { opacity: keys{ 0: 0; 0.15: 0.9; 1: 0 } }
+    sprite: glow
+  }
+
+  layer crown: text3d {
+    at: center; w: 1500; h: 300
+    content: "THE AMBER CROWN"
+    font: display
+    depth: 0.22
+    fill: "#e6c27a"
+    shine: 0.8; shininess: 56
+    transform: { y: 40 -> 0 over 1.6s ease outCubic, rotateX: 12, rotateY: 8 * sin(t * 0.6) }
+    opacity: 0 -> 1 over 1.1s after 0.6s
+  }
+  layer line: text {
+    content: "every oath has a price in gold"
+    font: body
+    size: 28
+    fill: "#cbb48a"
+    at: center
+    transform: { y: 150 }
+    in: fade over 700ms after 2.2s
+  }
+
+  use FilmLook(grainAmt: 0.2, vig: 0.44, hala: 0.4)
+}
