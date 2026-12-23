@@ -1,0 +1,48 @@
+# QA repro: `mask` is ignored on 3D layers (mesh and text3d), while `matte` works on them.
+# Heddle 0.47.0. Render: heddle render qa-mask-ignored-on-3d-layers.heddle --time 1 -o mask3d.png
+# Expected: the masked mesh sphere and the masked text3d are clipped to the mask rectangle
+#           (local x 100..300 / canvas centre band), like the 2D control rectangle.
+# Actual:   the masked mesh sphere and masked text3d render exactly as if no mask were set.
+scene "QA - mask ignored on 3D layers" {
+  canvas: 1280x720
+  fps: 24
+  duration: 2s
+  background: "#0c1016"
+
+  layer key: light { type: directional; at: [-0.6, -0.8, 0.7]; intensity: 1.3; color: "#fff2dd" }
+  layer amb: light { type: ambient; intensity: 0.35 }
+
+  # CONTROL: 2D rect with a local-space mask (works, keeps the left part)
+  layer control: shape.rect {
+    at: center
+    w: 300
+    h: 160
+    fill: "#e0584a"
+    transform: { x: -420 }
+    mask: [[0,0,0,0,0,0],[150,0,0,0,0,0],[150,160,0,0,0,0],[0,160,0,0,0,0]]
+  }
+
+  # TEST 1: mesh sphere with a mask over its left half
+  layer sphere: mesh {
+    shape: "sphere"
+    at: center
+    w: 300
+    h: 300
+    fill: "#e0584a"
+    lit: true
+    mask: [[0,0,0,0,0,0],[150,0,0,0,0,0],[150,300,0,0,0,0],[0,300,0,0,0,0]]
+  }
+
+  # TEST 2: text3d with a mask
+  layer title: text3d {
+    content: "MASKED"
+    fill: "#e0584a"
+    at: center
+    transform: { x: 400; scale: 0.45 }
+    mask: [[100,0,0,0,0,0],[300,0,0,0,0,0],[300,200,0,0,0,0],[100,200,0,0,0,0]]
+  }
+
+  layer l1: text { content: "2D rect + mask (control)"; size: 22; fill: "#9fb0c0"; at: [80, 680] }
+  layer l2: text { content: "mesh sphere + mask"; size: 22; fill: "#9fb0c0"; at: [540, 680] }
+  layer l3: text { content: "text3d + mask"; size: 22; fill: "#9fb0c0"; at: [940, 680] }
+}

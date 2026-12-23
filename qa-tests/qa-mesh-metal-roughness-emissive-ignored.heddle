@@ -1,0 +1,28 @@
+# QA repro: mesh material properties `metal`, `roughness` and `emissive` are ignored with no warning.
+# Heddle 0.47.0. Render: heddle render qa-mesh-metal-roughness-emissive-ignored.heddle --time 1 -o materials.png
+# Expected: metal: 1 gives a metallic response, roughness: 0 tightens the highlight, emissive lights the surface.
+# Actual:   every sphere in the top row is pixel-identical to the plain base sphere.
+# Control:  the bottom row changes `specular` / `shininess`, which do change the render.
+scene "QA - mesh metal roughness emissive ignored" {
+  canvas: 1280x720
+  fps: 24
+  duration: 2s
+  background: "#0c1016"
+
+  layer amb: light { type: ambient; intensity: 0.3 }
+  layer key: light { type: directional; at: [-0.6, -0.8, 0.7]; intensity: 1.2 }
+
+  # The sphere below carries metal, roughness and emissive. To compare, delete those three
+  # properties (or change them) and render again: the image is pixel-identical.
+  layer ball: mesh {
+    shape: "sphere"
+    at: center
+    w: 320
+    h: 320
+    fill: "#c9a15a"
+    lit: true
+    metal: 1
+    roughness: 0
+    emissive: "#ff0000"
+  }
+}

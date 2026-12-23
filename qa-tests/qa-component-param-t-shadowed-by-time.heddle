@@ -1,0 +1,25 @@
+# QA repro: a component parameter (or `let`) named `t` is silently replaced by the built-in time value.
+# Heddle 0.47.0. Render: heddle render qa-component-param-t-shadowed-by-time.heddle --time 1 -o param-t.png
+# Expected: top badge reads "HELLO", middle badge reads "NESTED", bottom text reads "LET".
+# Actual:   all three read "1" (the current time in seconds); validate reports 0 warnings.
+component Badge(t: text = "DEFAULT", tint: color = "#e0584a") {
+  layer box: shape.rect { at: center; w: 360; h: 120; fill: tint }
+  layer lbl: text { content: t; size: 44; fill: "#ffffff"; at: center }
+}
+
+component Outer(t: text = "OUTER") {
+  use Badge(t: t, tint: "#3a7bd5")
+}
+
+scene "QA - component parameter t shadowed by time" {
+  canvas: 1280x720
+  fps: 24
+  duration: 2s
+  background: "#0c1016"
+
+  let t = "LET"
+
+  use Badge(t: "HELLO") { transform: { y: -220 } }
+  use Outer(t: "NESTED")
+  layer bottom: text { content: t; size: 44; fill: "#ffffff"; at: center; transform: { y: 220 } }
+}

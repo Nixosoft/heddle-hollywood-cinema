@@ -1,0 +1,36 @@
+# QA repro: `mask` on a `group` is ignored, so the group's children are drawn unclipped.
+# Heddle 0.47.0. Render: heddle render qa-mask-ignored-on-group.heddle --time 1 -o group-mask.png
+# Expected: both rows show only the part inside the mask rectangle x 440..840, y 160..560,
+#           i.e. the right portion of each red rectangle (like the top CONTROL row).
+# Actual:   the top CONTROL rect is clipped correctly, but the bottom GROUP rect is drawn in full.
+scene "QA - mask ignored on group" {
+  canvas: 1280x720
+  fps: 24
+  duration: 2s
+  background: "#0c1016"
+
+  # CONTROL: mask directly on a shape.rect (works)
+  layer control: shape.rect {
+    at: center
+    w: 700
+    h: 220
+    fill: "#e0584a"
+    transform: { y: -140 }
+    mask: [[440,160,0,0,0,0],[840,160,0,0,0,0],[840,560,0,0,0,0],[440,560,0,0,0,0]]
+  }
+
+  # TEST: same mask on the group that holds an identical rect (ignored)
+  layer grp: group {
+    mask: [[440,160,0,0,0,0],[840,160,0,0,0,0],[840,560,0,0,0,0],[440,560,0,0,0,0]]
+    layer child: shape.rect {
+      at: center
+      w: 700
+      h: 220
+      fill: "#e0584a"
+      transform: { y: 140 }
+    }
+  }
+
+  layer l1: text { content: "mask on shape.rect (control)"; size: 22; fill: "#9fb0c0"; at: [300, 40] }
+  layer l2: text { content: "mask on group (test)"; size: 22; fill: "#9fb0c0"; at: [300, 690] }
+}
