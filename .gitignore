@@ -1,4 +1,5 @@
-# Render outputs
+# Render outputs and Heddle caches
+.heddle-cache/
 out/
 renders/
 *.mp4
