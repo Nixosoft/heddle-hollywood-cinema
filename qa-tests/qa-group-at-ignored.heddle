@@ -1,0 +1,18 @@
+// QA: group position. Expected: the green child sits at [200, 150] (group at), red control at [300, 40].
+heddle "0.47"
+scene "group at" {
+  canvas: 480x270
+  fps: 24
+  duration: 3s
+  background: "#101010"
+  layer plain: shape.rect { at: [300, 40]; w: 60; h: 40; fill: "#ff4040" }
+  layer g: group { at: [200, 150]
+    layer c: shape.rect { at: [0, 0]; w: 60; h: 40; fill: "#40ff40" }
+  }
+  layer g_xy: group { x: 320; y: 200
+    layer c2: shape.rect { at: [0, 0]; w: 60; h: 40; fill: "#4040ff" }
+  }
+  layer g_tf: group { transform: { x: 120; y: 210 }
+    layer c3: shape.rect { at: [0, 0]; w: 60; h: 40; fill: "#ff40ff" }
+  }
+}

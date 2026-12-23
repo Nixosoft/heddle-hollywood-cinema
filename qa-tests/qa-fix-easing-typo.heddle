@@ -1,0 +1,9 @@
+// QA: heddle fix. Expected: every "did you mean" suggestion is applied, including the easing outCubik -> outCubic.
+heddle "0.47"
+scene "typo" {
+  canvas: 320x180
+  duration: 2s
+  background: "#000000"
+  layer a: shape.rect { at: [10, 10]; w: 50; h: 50; fil: "#ff0000"; opacty: 0.5 }
+  layer b: text { content: "HI"; size: 30; fill: "#ffffff"; at: center; in: fade over 0.5s ease outCubik }
+}
