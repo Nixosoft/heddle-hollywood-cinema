@@ -1,0 +1,14 @@
+# The keyframe `loop` mode (`cycle`, `pingpong`, `continue`) is parsed but never applied: after the
+# last key every track holds its final value instead of repeating.
+# Expected at 1.5 s: cycle back at x = 300, pingpong back at x = 300. Actual: both stay at x = 600.
+heddle "0.47"
+scene "keyframe loop" {
+  canvas: 1280x720
+  fps: 24
+  duration: 6s
+  background: "#101418"
+
+  layer cyc: shape.rect { at: [100, 120]; w: 80; h: 80; fill: "#ff4444"; transform: { x: keys{ 0s: 0; 1s: 600 loop: "cycle" } } }
+  layer pp: shape.rect { at: [100, 300]; w: 80; h: 80; fill: "#44ff44"; transform: { x: keys{ 0s: 0; 1s: 600 loop: "pingpong" } } }
+  layer cont: shape.rect { at: [100, 480]; w: 80; h: 80; fill: "#ffcc44"; rotate: keys{ 0s: 0; 1s: 90 loop: "continue" } }
+}

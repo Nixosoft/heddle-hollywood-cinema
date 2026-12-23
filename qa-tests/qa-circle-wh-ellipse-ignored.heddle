@@ -1,0 +1,13 @@
+# `shape.circle` is documented as "circle / ellipse", but `w` / `h` are ignored: the layer stays a
+# circle of the default size instead of becoming an ellipse.
+heddle "0.47"
+scene "circle ellipse" {
+  canvas: 1280x720
+  fps: 24
+  duration: 2s
+  background: "#101418"
+
+  layer circle: shape.circle { at: [80, 240]; radius: 100; fill: "#aa88ff" }
+  layer ellipse: shape.circle { at: [380, 240]; w: 360; h: 160; fill: "#88ffaa" }
+  layer ellipse2: shape.circle { at: [840, 240]; w: 160; h: 360; fill: "#ffaa88" }
+}

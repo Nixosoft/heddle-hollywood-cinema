@@ -1,0 +1,18 @@
+# The layer property `shadow` is documented as "drop shadow", but it draws no shadow on 2D layers.
+# Left column: `shadow` as a record, a CSS-like string and a list. Right column: the same shapes
+# with `filter: [shadow(...)]`, which draws the drop shadow.
+heddle "0.47"
+scene "shadow property" {
+  canvas: 1280x720
+  fps: 24
+  duration: 2s
+  background: "#808080"
+
+  layer a: shape.rect { at: [80, 80]; w: 300; h: 140; fill: "#ffffff"; shadow: { x: 14, y: 14, blur: 8, color: "#000000" } }
+  layer b: shape.rect { at: [80, 300]; w: 300; h: 140; fill: "#ffffff"; shadow: "14px 14px 8px #000000" }
+  layer c: text { content: "SHADOW"; at: [80, 520]; size: 90; fill: "#ffffff"; shadow: [14, 14, 8, "#000000"] }
+
+  layer a2: shape.rect { at: [760, 80]; w: 300; h: 140; fill: "#ffffff"; filter: [shadow(14, 14, 8, "#000000")] }
+  layer b2: shape.rect { at: [760, 300]; w: 300; h: 140; fill: "#ffffff"; filter: [shadow(14, 14, 8, "#000000")] }
+  layer c2: text { content: "SHADOW"; at: [760, 520]; size: 90; fill: "#ffffff"; filter: [shadow(14, 14, 8, "#000000")] }
+}

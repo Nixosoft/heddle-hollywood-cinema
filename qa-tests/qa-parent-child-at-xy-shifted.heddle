@@ -1,0 +1,19 @@
+# A layer with `parent:` and an explicit `at: [x, y]` is drawn shifted by the parent's offset from
+# the canvas centre. `chXY` has the same `at` as `ref` and should sit exactly on top of it, but it
+# lands at (80, 280). A parented child with `at: center` (`chC`) lands correctly on the parent.
+heddle "0.47"
+scene "parent child at" {
+  canvas: 1280x720
+  fps: 24
+  duration: 2s
+  background: "#101418"
+
+  layer hub: shape.rect { at: [300, 260]; w: 160; h: 160; fill: "#66ff99" }
+  layer ref: shape.rect { at: [340, 300]; w: 40; h: 40; fill: "#66ccff" }
+  layer chXY: shape.rect { at: [340, 300]; w: 40; h: 40; fill: "#ffffff"; parent: hub }
+  layer chC: shape.rect { at: center; w: 40; h: 40; fill: "#ff66aa"; parent: hub }
+
+  layer hub2: shape.rect { at: center; w: 160; h: 160; fill: "#f2c14e"; transform: { x: 300 } }
+  layer chXY2: shape.rect { at: [1000, 560]; w: 40; h: 40; fill: "#ffffff"; parent: hub2 }
+  layer ref2: shape.rect { at: [1000, 560]; w: 40; h: 40; fill: "#66ccff"; }
+}
