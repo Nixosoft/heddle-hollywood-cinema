@@ -1,0 +1,92 @@
+# FIGHTER COCKPIT TARGETING HUD — a head-up display seen through the canopy: pitch ladder that
+# rolls with the aircraft, a heading tape, a targeting reticle that acquires and locks a bogey
+# (amber → red, "LOCK"), weapon status, speed/altitude readouts and canopy glass reflections.
+scene "Viper Squadron — Fighter Cockpit Targeting HUD" {
+  canvas: 1920x1080
+  fps: 24
+  duration: 10s
+  lang: en
+  seed: 2
+  background: "linear-gradient(180deg, #0a1a33, #1d3d66 55%, #3a2a2a 80%, #120c0c)"
+
+  layer sound: audio {
+    sequence: stack(
+      s("white").lpf(500).gain(0.25),
+      note("a1").s("sawtooth").lpf(200).gain(0.3),
+      s("~ ~ ~ ~ ~ ~ ~ ~ rim rim rim rim ~ ~ ~ ~").gain(0.4)
+    ).bpm(120)
+    fadeIn: 0.5s; fadeOut: 1s
+  }
+
+  # distant terrain silhouette
+  layer terrain: shape.path { at: [0, 0]; w: 1920; h: 1080; closed: true
+    d: [[0, 760], [260, 700], [480, 740], [760, 660], [1040, 730], [1300, 690], [1600, 745], [1920, 710], [1920, 1080], [0, 1080]]
+    fill: "#0a0d12"; opacity: 0.85 }
+
+  let roll = 8 * sin(t * 0.6)
+  let locked = t > 5.2
+
+  # pitch ladder, rolls with the aircraft
+  layer ladder: group {
+    at: center
+    transform: { rotate: roll; y: 30 * sin(t * 0.9) }
+    layer l0: shape.rect { at: [-160, -2]; w: 120; h: 3; fill: "#7dffa8" }
+    layer l0b: shape.rect { at: [40, -2]; w: 120; h: 3; fill: "#7dffa8" }
+    layer l1: shape.rect { at: [-130, -82]; w: 90; h: 2; fill: "#7dffa8"; opacity: 0.8 }
+    layer l1b: shape.rect { at: [40, -82]; w: 90; h: 2; fill: "#7dffa8"; opacity: 0.8 }
+    layer l2: shape.rect { at: [-130, 78]; w: 90; h: 2; fill: "#7dffa8"; opacity: 0.8 }
+    layer l2b: shape.rect { at: [40, 78]; w: 90; h: 2; fill: "#7dffa8"; opacity: 0.8 }
+    layer p10: text { content: "10"; font: mono; size: 22; fill: "#7dffa8"; at: [-170, -94] }
+    layer m10: text { content: "-10"; font: mono; size: 22; fill: "#7dffa8"; at: [-180, 66] }
+  }
+
+  # boresight
+  layer bore: shape.circle { at: center; radius: 6; fill: "transparent"; stroke: "#7dffa8"; strokeWidth: 3 }
+  layer wingL: shape.rect { at: [880, 538]; w: 50; h: 3; fill: "#7dffa8" }
+  layer wingR: shape.rect { at: [990, 538]; w: 50; h: 3; fill: "#7dffa8" }
+
+  # heading tape
+  layer hdgLine: shape.rect { at: [560, 120]; w: 800; h: 2; fill: "#7dffa8"; opacity: 0.7 }
+  layer hdgTicks: shape.rect { at: [600, 104]; w: 2; h: 16; fill: "#7dffa8"; opacity: 0.7
+    transform: { x: -40 * fract(t * 0.15) }
+    repeater: { copies: 20, x: 40 } }
+  layer hdgVal: text { content: "" + round(274 + 3*sin(t*0.6)); font: mono; size: 30; fill: "#7dffa8"; at: [930, 60] }
+  layer hdgCaret: shape.path { at: [948, 124]; w: 24; h: 16; closed: true; d: [[0, 16], [24, 16], [12, 0]]; fill: "#7dffa8" }
+
+  # speed & altitude tapes
+  layer spdBox: shape.rect { at: [250, 500]; w: 150; h: 64; fill: "rgba(0,20,10,0.35)"; stroke: "#7dffa8"; strokeWidth: 2 }
+  layer spd: text { content: "" + round(842 + 6*sin(t*1.3)); font: mono; size: 40; fill: "#7dffa8"; at: [275, 512] }
+  layer spdLbl: text { content: "KIAS"; font: mono; size: 20; fill: "#7dffa8"; at: [290, 575]; opacity: 0.8 }
+  layer altBox: shape.rect { at: [1520, 500]; w: 170; h: 64; fill: "rgba(0,20,10,0.35)"; stroke: "#7dffa8"; strokeWidth: 2 }
+  layer alt: text { content: "" + round(24500 - 40*t); font: mono; size: 40; fill: "#7dffa8"; at: [1540, 512] }
+  layer altLbl: text { content: "ALT FT"; font: mono; size: 20; fill: "#7dffa8"; at: [1560, 575]; opacity: 0.8 }
+
+  # bogey marker moving across the sky, then acquired
+  layer bogey: group {
+    transform: { x: keys{ 0s: 420; 5s: 180; 10s: 120 ease inOutSine }; y: keys{ 0s: -180; 5s: -90; 10s: -70 } }
+    layer tgtBox: shape.rect { at: [880, 470]; w: 160; h: 140; fill: "transparent"
+      stroke: locked ? "#ff4040" : "#ffc23c"; strokeWidth: 3
+      opacity: keys{ 0s: 0; 1.5s: 1 } }
+    layer tgtDot: shape.circle { at: [952, 532]; radius: 5; fill: locked ? "#ff4040" : "#ffc23c" }
+    layer tgtLbl: text { content: locked ? "LOCK  BANDIT-2" : "SRCH  BANDIT-2"; font: mono; size: 22
+      fill: locked ? "#ff4040" : "#ffc23c"; at: [888, 616] }
+    layer tgtRng: text { content: "RNG " + (round((18 - 1.1*t)*10)/10) + " NM"; font: mono; size: 20
+      fill: locked ? "#ff4040" : "#ffc23c"; at: [888, 642] }
+  }
+  # lock brackets snapping inward
+  layer lockRing: shape.circle { at: center; radius: 120 - 40 * clamp((t - 5.2) * 3, 0, 1); fill: "transparent"
+    stroke: "#ff4040"; strokeWidth: 3; opacity: locked ? 0.9 : 0
+    parent: bogey }
+
+  # weapon status
+  layer wpn: text { content: locked ? "AIM-9X   READY   ▸▸  SHOOT" : "AIM-9X   SAFE"; font: mono; size: 28
+    fill: locked ? "#ff4040" : "#7dffa8"; at: center; transform: { y: 380 }
+    opacity: locked ? 0.6 + 0.4 * blink(3) : 1 }
+  layer mode: text { content: "MASTER ARM  ON     NAV  OFF     GUN  480"; font: mono; size: 22; fill: "#7dffa8"; at: [120, 960]; opacity: 0.85 }
+  layer fuel: text { content: "FUEL 6.2    G +" + (round((3.1 + 0.6*sin(t))*10)/10); font: mono; size: 22; fill: "#7dffa8"; at: [1500, 960]; opacity: 0.85 }
+
+  # canopy glass reflection
+  layer canopy: solid { fill: "linear-gradient(125deg, rgba(160,220,255,0.10), rgba(255,255,255,0) 40%, rgba(160,220,255,0.06))" }
+
+  layer finish: adjustment { filter: [ bloom(0.3), scanlines(0.12), fringe(1.5), grain(0.12, 1.1, 0.05), vignette(0.45) ] }
+}
