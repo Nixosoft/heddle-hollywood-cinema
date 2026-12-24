@@ -1,4 +1,0 @@
-component Badge(label: text = "BADGE", tint: color = "#ff8040") {
-  layer bg: shape.rect { at: center; w: 220; h: 70; radius: 10; fill: tint; in: grow(0) + fade over 0.5s }
-  layer tx: text { at: center; content: label; size: 32; fill: "#101010" }
-}
