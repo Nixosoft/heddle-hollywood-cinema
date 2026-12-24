@@ -49,8 +49,7 @@ scene "Transitions — Whip Pan and Clock Wipe" {
         layer bSky: solid { fill: "linear-gradient(180deg, #0c1226, #22345a 70%, #33486f)" }
         layer bRoad: shape.path { at: [0, 0]; w: 1920; h: 804; closed: true
           d: [[880, 470], [1040, 470], [1700, 804], [220, 804]]; fill: "#171b26" }
-        layer bLane: shape.rect { at: [952, 480]; w: 16; h: 330; fill: "#d8c27a"; opacity: 0.7
-          transform: { skewX: 0 } }
+        layer bLane: shape.rect { at: [952, 480]; w: 16; h: 330; fill: "#d8c27a"; opacity: 0.7 }
         layer bStreaksA: particles {
           seed: 8; blend: add; motionBlur: true; shutter: 2; mbSamples: 12
           emit: { shape: box, at: [960, 560], w: 1400, h: 200, rate: 30 }
