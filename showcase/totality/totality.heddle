@@ -1,0 +1,777 @@
+// @category showcase
+// @features raymarching, shaders, components, camera, title, procedural-audio
+// @description Someone crosses the dunes alone as the moon covers the sun, lights a lantern in the dark, and the whole desert answers. The land is one height function walked per pixel, so camera, shadows and lantern light share one 3D space.
+
+# TOTALITY: a 30 second film written entirely in Heddle. No pictures, no footage, no recordings.
+#
+#   1  The walk       0 s     someone crosses the dunes alone while the moon eats the sun
+#   2  The sun        7 s     the last bead of light goes out, and the corona opens
+#   3  The lantern   12.5 s   a match in the dark, and an arm that goes up
+#   4  The answer    19 s     the camera rises: one light answers, then a thousand; the title
+#
+# How it is built: the desert is real 3D ground without a single mesh. For every pixel, `Desert` sends a ray
+# from a camera into a landscape made of one function, `dune`, and walks along it until it touches sand.
+# So the camera can fly, shadows fall where they should, and a light can stand anywhere.
+# The shots are components, and the scene at the bottom is the edit: shots, grade, title and sound.
+
+# ---- Values worth changing ------------------------------------------------------------------------
+
+let detail = 1.25             # 1 is the sharpest dunes; 3 renders about six times faster, for a quick look
+let fire = [1.0, 0.48, 0.16]  # the color of lantern light on sand
+let lanterns = 0.56           # how many people are out there: 0.2 is a few, 0.9 is a city
+let answerSpeed = 170         # how fast the answer spreads, in meters a second
+let titleText = "TOTALITY"
+
+# ---- The land -------------------------------------------------------------------------------------
+
+# Bends the lines of the dunes, so that no ridge is straight.
+let duneBend = fn(x, z) => noise([x * 0.0065, z * 0.0065]) * 46 +
+  noise([x * 0.021 + 9, z * 0.021 + 4]) * 9
+
+# The height of the sand at a place, in meters. `a` runs from 0 to 1 across each dune: a steep side up to 0.27,
+# where the sharp crest is, then a long gentle one. `small` adds low ridges between the big ones.
+let dune = fn(x, z) => {
+  let bend = duneBend(x, z)
+  let a = fract((x * 0.9 + z * 0.30 + bend) / 170)
+  let big = a < 0.27 ? pow(a / 0.27, 1.25) : pow((1 - a) / 0.73, 1.5)
+  let b = fract((z * 0.95 - x * 0.31 + bend * 0.7) / 41)
+  let small = b < 0.7 ? pow(b / 0.7, 1.6) : pow((1 - b) / 0.3, 1.4)
+  big * (30 + 16 * noise([x * 0.005 + 3, z * 0.005 + 8])) + small * 2.2 * (1 - big)
+}
+
+# The camera is at (px, py, pz) in meters, turned by yaw and pitch. `ecl` goes from day (0) to totality (1), `bite` is
+# how much of the sun is covered, (hx, hy, hz) is where the walker stands, `wave` is the time since the first lantern.
+# hy is the height of the sand there. It is written as a number because noise() of a point gives another value
+# outside a shader (Heddle 0.48).
+component Desert(px = 0, py = 40, pz = 0, yaw = 0, pitch = 0, lens = 1.6, ecl = 0,
+  sx = 0.35, sy = 0.24, bite = 0, hx = 10, hy = 35.2, hz = 60, hero = 1, lamp = 0, wave = -1, wind =
+  1, res = 1) {
+    let sl = sqrt(sx * sx + sy * sy + 1)
+    let sun = [sx / sl, sy / sl, 1 / sl]
+    let cp = cos(radians(pitch))
+    let sp = sin(radians(pitch))
+    let cw = cos(radians(yaw))
+    let sw = sin(radians(yaw))
+    layer paint: solid {
+      at: center; w: 1920 / res; h: 804 / res; transform: { scale: res * 1.012 }; sampling: bicubic
+      fill: "#000000"
+      filter: [shader(fn(uv, t) => {
+        let q = normalize([(uv.x - 0.5) * 2.388, 0.5 - uv.y, lens])
+        let ry = q.y * cp + q.z * sp
+        let rz0 = q.z * cp - q.y * sp
+        let rx = q.x * cw + rz0 * sw
+        let rz = rz0 * cw - q.x * sw
+
+        let total = smoothstep(0.6, 1.0, ecl)
+        # ---- sky
+        let sky = fn(ax, ay, az, clouds) => {
+          let up = max(ay, 0)
+          let ang = length([ax - sun.x, ay - sun.y, az - sun.z])
+          let veil = clouds > 0 ? fbm([ax / (up + 0.12) * 0.9 + t * 0.01, 1.6 / (up + 0.12)], 5) *
+            smoothstep(0.0, 0.035, ay) : 0
+          let day = mix([0.80, 0.47, 0.27], [0.20, 0.27, 0.34], 1 - exp(-up * 4.2)) *
+            (1 + 0.16 * veil) +
+            [1.0, 0.64, 0.34] * (exp(-ang * 2.6) * 0.55 + exp(-ang * 10) * 0.55) * (1 - bite * 0.45)
+          let dark = mix([0.50, 0.215, 0.095], [0.030, 0.046, 0.085], 1 - exp(-up * 9)) *
+            (1 + 0.35 * veil * exp(-up * 5)) * 0.72 + [0.16, 0.20, 0.28] * exp(-ang * 5) * 0.75
+          mix(day, dark, ecl)
+        }
+
+        # ---- the sun itself, the moon in front of it, the corona, and a few stars
+        # the farthest dunes are only shapes in the haze
+        let ranges = fn() => {
+          let az = rx / rz
+          let h1 = 0.018 + 0.016 * fbm([az * 5 + 2, 1.5], 4)
+          let h2 = 0.006 + 0.014 * fbm([az * 8 + 9, 7.5], 4)
+          [smoothstep(0.0012, -0.0012, ry - h1), smoothstep(0.001, -0.001, ry - h2)]
+        }
+
+        let bodies = fn() => {
+          let dx = (rx / rz - sun.x / sun.z) * 0.94
+          let dy = ry / rz - sun.y / sun.z
+          let r = length([dx, dy]) / 0.030
+          let m = length([dx - 0.030 * 1.35 * (1 - bite), dy - 0.030 * 1.1 * (1 - bite)]) / 0.030
+          let px1 = 2.6 / (lens * 804 * 0.030)
+          let face = smoothstep(1 + px1, 1 - px1, r) * smoothstep(1.02 - px1, 1.02 + px1, m)
+          let a = [dx, dy] / (length([dx, dy]) + 0.0001)
+          let hair = ecl > 0 && r < 16 ? fbm([a.x * 4 + 3, a.y * 4, r * 0.15], 4) * 0.5 + 0.5 : 0.5
+          let ring = smoothstep(1 - px1, 1 + px1, r)
+          let halo = ring * (exp(-(r - 1) * 2.6) * 1.3 + exp(-(r - 1) * 0.62) * 0.55 * hair)
+          let sc = [rx / rz * 46, ry / rz * 46]
+          let id = [floor(sc.x), floor(sc.y)]
+          let sr = rand([id.x, id.y])
+          let so =
+            [
+              fract(sc.x) - 0.2 - 0.6 * rand([id.y + 9, id.x]),
+              fract(sc.y) - 0.2 - 0.6 * rand([id.x, id.y + 31])
+            ]
+          let star = exp(-dot(so, so) * 900) * step(0.80, sr) * (0.25 + 0.9 * fract(sr * 91)) *
+            smoothstep(0.05, 0.22, ry)
+          [1.0, 0.72, 0.42] * face * 1.7 * (0.75 + 0.35 * sqrt(saturate(1 - r * r))) * (1 - ecl) +
+            ([0.80, 0.88, 1.0] * halo + [0.8, 0.86, 1.0] * star * ring) * total
+        }
+
+        # ---- walk the ray over the sand until it touches
+        let gap = fn(s) => py + ry * s - dune(px + rx * s, pz + rz * s)
+        # long steps high above the sand and careful ones near it: a long step can jump right over a thin crest
+        let go = fn(s) => {
+          let g = gap(s)
+          s + (g > 14 ? min(g * 1.2, 120) : max(g * 0.8, -4 - s * 0.01)) + s * 0.0008
+        }
+
+        let s0 = ry < -0.001 ? max((py - 47) / -ry, 0.0) : (py < 47 ? 0.5 : 9999)
+        let far = 2600
+        let isSky = ry > 0.3 || s0 > far
+        let near = fn(s) => abs(gap(s)) < 0.02 + s * 0.0006 || py + ry * s > 48
+        let three = fn(s) => go(go(go(s)))
+        # most pixels touch the sand after a few steps, and only the grazing ones need them all
+        let nine = fn(i) => three(three(three(i)))
+        let walk8 = fn(i) => nine(nine(i))
+        let walk7 = fn(i) => {
+          let j = nine(i)
+          near(j) ? j : walk8(j)
+        }
+
+        let walk6 = fn(i) => {
+          let j = nine(i)
+          near(j) ? j : walk7(j)
+        }
+
+        let walk5 = fn(i) => {
+          let j = three(i)
+          near(j) ? j : walk6(j)
+        }
+
+        let walk4 = fn(i) => {
+          let j = three(i)
+          near(j) ? j : walk5(j)
+        }
+
+        let walk3 = fn(i) => {
+          let j = three(i)
+          near(j) ? j : walk4(j)
+        }
+
+        let walk2 = fn(i) => {
+          let j = three(i)
+          near(j) ? j : walk3(j)
+        }
+
+        let march = fn() => {
+          let j = three(s0)
+          near(j) ? j : walk2(j)
+        }
+
+        let s = isSky ? 9999 : march()
+        let hit = s < far && py + ry * s < 48 && (ry < 0 || gap(s) < 0.6 + s * 0.006)
+
+        let ground = fn() => {
+          let x = px + rx * s
+          let z = pz + rz * s
+          let y = dune(x, z)
+          let d = 0.35 + s * 0.0022
+          let nx0 = (y - dune(x + d, z)) / d
+          let nz0 = (y - dune(x, z + d)) / d
+          # wind ripples, fading with distance
+          let nearby = exp(-s * 0.013)
+          let rip = sin((x * 0.5 + z * 0.9 + noise([x * 0.12, z * 0.12]) * 3.5) * 5.2) * nearby *
+            0.15
+          let rough = fbm([x * 0.35, z * 0.35], 4) * 0.10 + fbm([x * 3, z * 3], 2) * 0.10 * nearby
+          let n = normalize([nx0 + rip * 0.5 + rough, 1, nz0 + rip * 0.9 + rough])
+          # shadow: look toward the sun over the dunes
+          let clear = fn(k) => y + 0.4 + sun.y * k - dune(x + sun.x * k, z + sun.z * k)
+          let open = min(min(min(clear(2) / 3, clear(5) / 5), min(clear(12) / 12, clear(26) / 26)),
+            min(clear(52) / 52, clear(95) / 95))
+          let shade = smoothstep(-0.02, 0.05, open)
+          # the walker's own long shadow
+          let wx = x - hx
+          let wz = z - hz
+          let alongS = -(wx * sun.x + wz * sun.z) / (sun.x * sun.x + sun.z * sun.z)
+          let offS = length([wx + sun.x * alongS, wz + sun.z * alongS])
+          let topS = 1 - smoothstep(1.7, 2.1, y + sun.y * alongS - hy)
+          let cast = hero * smoothstep(0.55, 0.2, offS) * step(0, alongS) * topS
+          # streams of loose sand that the wind drags over the surface
+          let run =
+            fbm([x * 0.045 - t * 0.55 * wind + 0.5 * noise([z * 0.05, t * 0.2]), z * 0.42 - x * 0.10, t * 0.25], 4)
+          let stream = smoothstep(0.08, 0.55, run) * exp(-s * 0.004) * wind
+          let direct = (max(dot(n, sun), 0) + 0.10 * stream) * shade * (1 - 0.85 * cast)
+          let sand = [0.78, 0.50, 0.31] * (0.92 + 0.22 * fbm([x * 0.05, z * 0.05], 3))
+          let ambD = mix([0.36, 0.25, 0.19], [0.30, 0.30, 0.33], n.y * n.y) * 0.62
+          let ambN = [0.055, 0.075, 0.12] * n.y * n.y + [0.12, 0.055, 0.03] * (1 - n.y) * 1.6
+          let lit = mix(ambD + [2.5, 1.45, 0.78] * direct, ambN + [0.62, 0.78, 1.10] * direct, ecl)
+          # the walker's lantern, and everybody else's
+          let dl = length([wx, wz, y - hy - 1.3])
+          let mine = lamp * fire * 4.6 / (1 + dl * dl * 0.30) *
+            (0.45 + 0.55 * max((hy + 1.3 - y) / (dl + 0.1) + 0.4, 0))
+          # one lantern may stand in each 26 m square; `wave` is the time since the first one was lit
+          let ci = [floor(x / 26), floor(z / 26)]
+          let r1 = rand([ci.x, ci.y])
+          let r2 = rand([ci.x + 71, ci.y + 13])
+          let r3 = rand([ci.x + 5, ci.y + 37])
+          let gx = (ci.x + 0.3 + 0.4 * r1) * 26
+          let gz = (ci.y + 0.3 + 0.4 * r2) * 26
+          let dd = length([x - gx, z - gz])
+          let away = length([gx - hx, gz - hz])
+          let when = away / answerSpeed + r3 * 1.3
+          let crowd = lanterns + 0.50 * noise([ci.x * 0.19, ci.y * 0.19 + 5])
+          let on = wave < 0 ? 0 : smoothstep(when, when + 0.35, wave) *
+            step(fract(r1 * 7.31 + r2 * 3.7), crowd) *
+            step(105, away) * (0.85 + 0.15 * sin(t * (5 + 4 * r3) + r1 * 40))
+          sand *
+            (lit + mine + on * fire * 2.4 / (1 + dd * dd * 0.16) * smoothstep(7.6, 1.5, dd) * smoothstep(0.70, 0.95, n.y))
+        }
+
+        # the flames themselves: round points of light, never smaller than a pixel
+        let sparks = fn() => {
+          let x = px + rx * s
+          let z = pz + rz * s
+          let ci = [floor(x / 26), floor(z / 26)]
+          let r1 = rand([ci.x, ci.y])
+          let r2 = rand([ci.x + 71, ci.y + 13])
+          let r3 = rand([ci.x + 5, ci.y + 37])
+          let gx = (ci.x + 0.3 + 0.4 * r1) * 26
+          let gz = (ci.y + 0.3 + 0.4 * r2) * 26
+          let away = length([gx - hx, gz - hz])
+          let when = away / answerSpeed + r3 * 1.3
+          let crowd = lanterns + 0.50 * noise([ci.x * 0.19, ci.y * 0.19 + 5])
+          let on = smoothstep(when, when + 0.35, wave) * step(fract(r1 * 7.31 + r2 * 3.7), crowd) *
+            step(105, away)
+          let v = [gx - px, dune(gx, gz) + 0.9 - py, gz - pz]
+          let k = dot(v, [rx, ry, rz])
+          let off = length([v.x - rx * k, v.y - ry * k, v.z - rz * k])
+          let w = max(0.30, k * 0.00115)
+          [1.0, 0.60, 0.24] * on *
+            (exp(-off * off / (w * w)) * 3.2 + exp(-off / (w * 2.6)) * 0.35) * exp(-k * 0.0006)
+        }
+
+        # the walker's own flame, carried a little in front and to the right
+        let fl = [hx + 0.55 - px, hy + 1.25 - py, hz - pz]
+        let fk = dot(fl, [rx, ry, rz])
+        let fo = length([fl.x - rx * fk, fl.y - ry * fk, fl.z - rz * fk])
+        let own = hero * lamp * [1.0, 0.60, 0.24] *
+          (exp(-fo * fo / (0.02 + fk * fk * 0.0000016)) * 4 + exp(-fo * 1.6) * 0.30)
+        let flames = (hit && wave > 0 ? sparks() : [0, 0, 0]) + own
+        let moonHole = mix(0.04, 1, total) *
+          smoothstep(1.06, 0.98, length([
+            (rx / rz - sun.x / sun.z) * 0.94 - 0.0405 * (1 - bite),
+            ry / rz - sun.y / sun.z - 0.033 * (1 - bite)
+          ]) / 0.030)
+        let beyond = fn() => {
+          let far2 = ry < 0.05 ? ranges() : [0, 0]
+          let open = sky(rx, ry, rz, 1) * (1 - 0.9 * moonHole) + bodies()
+          let a = mix(open, sky(rx, 0.02, rz, 0) * mix(0.98, 0.84, smoothstep(0, 0.02, ry)), far2.x)
+          mix(a, sky(rx, 0.012, rz, 0) * mix(0.99, 0.74, smoothstep(-0.002, 0.014, ry)), far2.y)
+        }
+
+        let base = hit ? ground() : beyond()
+        # the walker, small in the distance: a hooded cloak that sways with each step
+        let hk = ((hx - px) * rx + (hz - pz) * rz) / (rx * rx + rz * rz)
+        let side = ((px + rx * hk - hx) * rz - (pz + rz * hk - hz) * rx) / sqrt(rx * rx + rz * rz)
+        let tall = py + ry * hk - hy + 0.05 - 0.03 * sin(t * 10)
+        let soft = max(hk, 1) / (lens * 804) * 0.8
+        let lean = side - 0.05 * tall
+        let hang = saturate((1.42 - tall) / 1.42)
+        let cloak =
+          max(
+            abs(lean) -
+            (0.13 + 0.16 * smoothstep(0, 0.16, hang) + 0.13 * hang + 0.05 * hang * sin(t * 5 + tall * 3)),
+            max(tall - 1.46, -tall - 0.1)
+          )
+        let hood = length([lean, (tall - 1.55) * 0.80]) - 0.155
+        let staff = max(abs(side - 0.50 - 0.06 * sin(t * 5)) - 0.022, max(tall - 1.75, -tall - 0.1))
+        let man = smoothstep(soft, -soft, min(min(cloak, hood), staff)) * hero *
+          (hk < s + 2 ? 1 : 0)
+        let manC =
+          mix(
+            [0.085, 0.050, 0.036] + [1.6, 0.9, 0.45] * smoothstep(0.10, 0.27, lean) * 0.16,
+            [0.014, 0.014, 0.018] + [0.62, 0.28, 0.08] * lamp * smoothstep(0.02, 0.30, lean) *
+            smoothstep(-0.1, 1.2, tall),
+            ecl
+          )
+        let air = hit ? max(
+          1 - exp(-s * 0.00105 - max(s - 300, 0) * 0.0006),
+          smoothstep(-0.022, -0.002, ry)
+        ) : 0
+        let hazeC = sky(rx, 0.015, rz, 0)
+        let c = mix(mix(base, hazeC, air * mix(1.0, 0.92, ecl)), manC, man) + flames
+        [1 - exp(-1.12 * c.x), 1 - exp(-1.12 * c.y), 1 - exp(-1.12 * c.z)]
+      })]
+    }
+  }
+
+# ---- The sun, through a long lens ------------------------------------------------------------------
+
+component Eclipse() {
+  # How far the moon still has to go, in widths of the sun, and the last bead of light.
+  let off = keys { 0s: 0.36; 3.5s: 0.028 ease outSine; 5.5s: 0.0 }
+  let bead = keys { 0s: 0; 2.5s: 0; 3.42s: 1 ease inQuad; 3.62s: 0.85; 4.05s: 0 ease outQuad }
+  let sky = keys { 0s: 1; 3.3s: 0.34 ease inOutSine; 4.0s: 0 ease outCubic }
+  let show = keys { 0s: 0; 3.2s: 0.04; 4.5s: 1 ease outCubic }
+  let R = 0.235 -> 0.25 over 5.5s ease inOutSine
+  layer paint: solid {
+    fill: "#000000"
+    filter: [shader(fn(uv, t) => {
+      let q = [(uv.x - 0.5) * 2.388, uv.y - 0.47]
+      # hot air between us and the sun makes its edge swim
+      let wob = noise([q.x * 14, q.y * 34 - t * 1.4, t * 0.8]) * 0.0005 * sky
+      let p = q + [wob, wob * 0.6]
+      let r = length(p) / R
+      let d = p / (length(p) + 0.0001)
+      let m = length(p - [0.775, -0.632] * off * R) / R
+      let moon = smoothstep(1.032, 1.022, m)
+      let sun = smoothstep(1.004, 0.994, r) * (1 - moon)
+      let limb = sqrt(saturate(1 - r * r))
+      let gran = 0.93 + 0.10 * fbm([p.x * 60, p.y * 60, t * 0.1], 3)
+      # ---- the corona: threads of light along the lines of the sun's magnetism
+      let out = max(r - 1, 0)
+      let axis = abs(d.x * 0.94 + d.y * 0.34)
+      let helm = fbm([d.x * 2.1 + 4, d.y * 2.1, out * 0.25 + t * 0.01], 3) * 0.5 + 0.5
+      let hair = fbm([d.x * 13, d.y * 13, out * 0.8], 4) * 0.5 + 0.5
+      let fine = fbm([d.x * 34, d.y * 34, out * 0.5 + 6], 3) * 0.5 + 0.5
+      let reach = 1.5 + 2.6 * (1 - axis) - 1.5 * helm * axis
+      let cor = exp(-out * 9) * 0.95 + exp(-out * reach * 1.25) *
+        (0.05 + 0.80 * helm * helm * (0.35 + 0.65 * hair) + 0.16 * (fine - 0.4))
+      let corona = max(cor, 0) * step(1, m) * [0.86, 0.93, 1.06]
+      let flame = smoothstep(0.52, 0.80, fbm([d.x * 5 + 2, d.y * 5 + 1], 3) * 0.5 + 0.5)
+      let pink = exp(-out * 90) * 0.9 + exp(-out * (46 - 26 * flame)) * flame * 1.1
+      let prom = [1.0, 0.24, 0.30] * pink * step(1, m)
+      # ---- the last bead, on the edge of the disc
+      let b = p - [-0.775, 0.632] * R * 1.006
+      let bl = length(b)
+      let spike = exp(-abs(b.y) * 240) * exp(-abs(b.x) * 4) + exp(-abs(b.x) * 300) *
+        exp(-abs(b.y) * 9) * 0.5
+      let shine = bead *
+        (exp(-bl * 60) * 7 + exp(-bl * 13) * 0.95 + exp(-bl * 3.4) * 0.30 + spike * 0.9)
+      # ---- the sky around it, and dust that drifts across
+      let dust =
+        fbm([q.x * 1.3 - t * 0.10, q.y * 3.4 + fbm([q.x * 2 - t * 0.14, q.y * 4], 3) * 0.7, t * 0.05], 5) *
+        0.5 + 0.5
+      let halo = exp(-max(r - 1, 0) * 1.05)
+      let warm = [0.80, 0.36, 0.13] * (0.13 + 0.66 * halo) * (0.62 + 0.75 * dust) * sky
+      let night = mix([0.012, 0.018, 0.036], [0.085, 0.050, 0.040], smoothstep(0.02, 0.55, q.y)) *
+        (0.7 + 0.6 * dust)
+      let disc = [1.0, 0.66, 0.30] * (0.55 + 0.75 * limb) * gran * 2.6 * sun * (0.75 + 0.3 * dust)
+      let dark = moon * smoothstep(1.03, 0.6, m)
+      let behind = (warm + night * (1 - 0.6 * sky)) * (1 - moon * 0.86)
+      let c = behind + disc + (corona + prom) * show + [1.0, 0.90, 0.76] * shine
+      [1 - exp(-1.12 * c.x), 1 - exp(-1.12 * c.y), 1 - exp(-1.12 * c.z)]
+    })]
+  }
+}
+
+# The walker from behind: heavy wool, lit by the lantern on one side and by the corona from above.
+# `lift` raises the arm, `lamp` is the strength of the flame.
+component Walker(lift = 1, lamp = 1) {
+  let gx = 1012 + 22 * lift  # where the lantern hangs, in pixels
+  let gy = 520 - 168 * lift
+  let swing = 3 * sin(t * 2.3) * (0.35 + lift * (1 - lift) * 4)
+  let hem = 5 * sin(t * 1.3)
+  let breath = 1.6 * sin(t * 1.5)
+  let wool = fn(c, uv, nx, ny, shade) => {
+    let px = [uv.x * 1920, uv.y * 804]
+    let v = [gx - px.x, gy + 40 - px.y]
+    let dist = length(v) / 100
+    let to = v / (length(v) + 1)
+    let weave = fbm([px.x * 0.45, px.y * 0.30], 3)
+    # the lantern is in front of the walker, so from behind only what turns toward it catches light
+    let turn = saturate(nx * to.x + ny * to.y * 0.8 - 0.20 + 0.10 * weave)
+    let rim = saturate(c.a - sample(uv + [0.0035 * to.x, 0.0084 * to.y]).a)
+    let top = saturate(c.a - sample(uv + [0.0016, -0.0050]).a)
+    let warm = lamp * 2.4 / (1 + dist * dist * 0.42)
+    let col = [0.36, 0.25, 0.17] * [1.0, 0.54, 0.22] * warm * turn * shade * (0.9 + 0.35 * weave) *
+      2.7 +
+      [1.0, 0.52, 0.19] * warm * rim * (0.36 + 0.25 * weave) +
+      [0.46, 0.58, 0.80] * top * (0.34 + 0.12 * weave) +
+      [0.020, 0.024, 0.036] * (0.55 + 0.7 * shade) * (1 + 0.5 * weave) * (1 + 0.6 * ny)
+    [1 - exp(-1.12 * col.x), 1 - exp(-1.12 * col.y), 1 - exp(-1.12 * col.z), c.a]
+  }
+
+  layer arm: group {
+    filter: [blur(0.8), shader(fn(uv, t) => {
+      let px = [uv.x * 1920, uv.y * 804]
+      let along = saturate((px.x - 820) / (gx - 820))
+      let mid = mix(430, gy - 30, along)
+      let ny = clamp((px.y - mid) / 70, -1, 1)
+      let fold = fbm([px.x * 0.030 + px.y * 0.016, px.y * 0.006], 4)
+      wool(sample(uv), uv, 0.55 + fold * 1.3, ny * 0.8, 0.75 + fold * 0.8)
+    })]
+    layer sleeve: shape.path {
+      at: [0, 0]; w: 1920; h: 1000; closed: true; fill: "#101010"
+      d: [
+        [770, 376, 0, 0, 70, 0],
+        [gx - 62, gy - 78, -60, 30 + 20 * lift, 12, -6],
+        [gx - 40, gy - 74, -8, -3, 8, 10],
+        [gx - 42, gy - 34, 4, -14, -14, 34],
+        [gx - 92, gy + 70 + hem, 18, -18, -40, 34],
+        [840, 640, 50, -40, 0, 0]
+      ]
+    }
+  }
+
+  layer body: group {
+    filter: [blur(0.8), shader(fn(uv, t) => {
+      let px = [uv.x * 1920, uv.y * 804]
+      # the body as a round form: where on it a pixel lies says which way the cloth faces
+      let low = smoothstep(300, 420, px.y)
+      let half = mix(66, 172 + (px.y - 400) * 0.17, low)
+      let nx = clamp((px.x - mix(704, 716, low)) / half, -1, 1)
+      let drop = saturate((px.y - 330) / 480)
+      let f1 = fbm([nx * 4.2 + 0.25 * noise([px.y * 0.006, 2]), px.y * 0.0016 + 3], 4)
+      let f2 = fbm([(nx + 0.05) * 4.2 + 0.25 * noise([px.y * 0.006, 2]), px.y * 0.0016 + 3], 4)
+      let crease = (f1 - f2) * 5.5 * (0.10 + smoothstep(0.02, 0.30, drop))
+      # the short cape over the shoulders throws a line of shadow on the cloak
+      let capeY = 520 - 60 * nx * nx + 9 * noise([nx * 7, 1])
+      let under = smoothstep(capeY, capeY + 3, px.y) * smoothstep(capeY + 46, capeY + 4, px.y)
+      let lip = smoothstep(capeY - 16, capeY - 3, px.y) * smoothstep(capeY + 1, capeY - 3, px.y)
+      let hoodLine = smoothstep(26, 0, abs(px.y - 330 - 18 * (1 - nx * nx))) * (1 - low * 0.5)
+      wool(sample(uv), uv, nx * 0.95 + crease, -0.25 + lip * 0.2,
+        (0.75 + f1 * 0.7) * (1 - 0.75 * under) * (1 - 0.5 * hoodLine) + lip * 0.15)
+    })]
+    layer cloak: shape.path {
+      at: [0, 0]; w: 1920; h: 1000; closed: true; fill: "#101010"
+      d: [
+        [478 + hem, 960, 0, 0, 6, -180],
+        [544, 446 + breath, -26, 120, 14, -44],
+        [622, 356 + breath, -40, 20, 16, -14],
+        [641, 300, -4, 22, -12, -42],
+        [690, 186, -46, 14, 12, -4],
+        [724, 188, -12, -5, 42, 18],
+        [768, 298, 8, -46, 2, 26],
+        [796, 354 + breath, -18, -16, 42, 18],
+        [888, 452 + breath, -18, -50, 24, 130],
+        [958 - hem, 960, -8, -180, 0, 0]
+      ]
+    }
+  }
+
+  # the lantern: a brass cage and panes of glass, painted in one go
+  layer lantern: solid {
+    fill: "#000000"
+    filter: [shader(fn(uv, t) => {
+      let o = [uv.x * 1920 - gx, uv.y * 804 - gy + 14]
+      let a = rotate(o, radians(swing)) / 33
+      let ax = abs(a.x)
+      let soft = 0.035
+      let box = fn(d) => smoothstep(soft, -soft, d)
+      let tube = box(max(ax - (0.52 + 0.06 * sin((a.y - 0.2) * 1.9)), max(0.02 - a.y, a.y - 1.9)))
+      let posts = max(box(abs(ax - 0.50) - 0.035), box(abs(a.x + 0.16) - 0.018))
+      let rims =
+        max(
+          box(max(ax - 0.62, abs(a.y - 0.05) - 0.07)),
+          box(max(ax - 0.66, abs(a.y - 1.90) - 0.09))
+        )
+      let roof =
+        box(max(ax - 0.60 * saturate((a.y + 0.62) / 0.62) - 0.05, max(-0.62 - a.y, a.y - 0.02)))
+      let cap = box(length([a.x, a.y + 0.66]) - 0.10)
+      let ring = box(abs(length([a.x, (a.y + 1.06) * 0.92]) - 0.34) - 0.030)
+      let metal = saturate(max(max(posts * tube, rims), max(max(roof, cap), ring)))
+      let lick = noise([t * 4, 3]) * 0.10
+      let fx = (a.x + lick * saturate(1.5 - a.y)) * 5.2
+      let fy = a.y - 1.22
+      let flame = exp(-(fx * fx * (1.0 + 1.6 * saturate(-fy)) + fy * fy * (fy > 0 ? 14 : 3.6)))
+      let heart = exp(-(fx * fx * 3.4 + (fy - 0.04) * (fy - 0.04) * 13))
+      let glow = exp(-length([a.x * 1.2, fy + 0.1]) * 1.9)
+      let pane = tube * (1 - metal)
+      let glass = [1.0, 0.45, 0.13] * lamp * (0.10 + 1.15 * glow) +
+        ([1.0, 0.62, 0.22] * flame * 3.0 + [1.0, 0.90, 0.66] * heart * 4.0) * lamp +
+        [0.55, 0.65, 0.85] * smoothstep(0.09, 0.0, abs(a.x - 0.33)) * 0.05 + [0.012, 0.014, 0.020]
+      let worn = fbm([a.x * 6, a.y * 4], 4) * 0.5 + 0.5
+      let brass = [0.030, 0.022, 0.016] + [0.95, 0.50, 0.17] * lamp * worn * worn *
+        (0.18 + 0.75 * exp(-abs(a.y - 1.0) * 1.5)) +
+        [0.4, 0.5, 0.7] * 0.05 * worn
+      let c = mix(glass, brass, metal)
+      [1 - exp(-1.12 * c.x), 1 - exp(-1.12 * c.y), 1 - exp(-1.12 * c.z), max(pane, metal)]
+    })]
+  }
+
+  # the hand that holds the ring, lit from below by the flame
+  layer hand: solid {
+    fill: "#000000"
+    filter: [shader(fn(uv, t) => {
+      let o = [uv.x * 1920 - gx, uv.y * 804 - gy + 55]
+      let h = saturate((o.x + 64) / 50)
+      let wrist = length([o.x + 64 - 50 * h, o.y - 1 + 3 * (1 - h)]) - 11.5 - 2 * (1 - h)
+      let palm = length([(o.x + 8) * 0.86, o.y + 1]) - 14
+      let fi = clamp(round((o.x + 17) / 8), 0, 3)
+      let finger = length([o.x + 17 - fi * 8, (o.y - 8) * 0.8]) - 5.4 + 0.25 * fi
+      let d = min(min(wrist, palm), finger)
+      let mask = smoothstep(1.0, -1.0, d) * smoothstep(-62, -54, o.x)
+      let gapF = smoothstep(1.4, 3.6, abs(o.x + 17 - fi * 8)) * smoothstep(0, 6, o.y)
+      let under = saturate((o.y + 8) / 20)
+      let skin = [0.62, 0.36, 0.22] * (0.9 + 0.2 * fbm([o.x * 0.3, o.y * 0.3], 3))
+      let edge = smoothstep(-4, 0, d) * saturate(-o.y / 12)
+      let c = skin * [1.0, 0.56, 0.26] * lamp * (0.10 + 1.25 * under * under) * (1 - 0.65 * gapF) +
+        [0.46, 0.58, 0.80] * edge * 0.30 + [0.014, 0.017, 0.026]
+      [1 - exp(-1.12 * c.x), 1 - exp(-1.12 * c.y), 1 - exp(-1.12 * c.z), mask]
+    })]
+  }
+}
+
+# Light that hangs in the dusty air around a flame. Goes on top with blend: add.
+component Glow(gx, gy, lamp) {
+  layer air: solid {
+    fill: "#000000"
+    filter: [shader(fn(uv, t) => {
+      let o = [(uv.x * 1920 - gx) / 804, (uv.y * 804 - gy - 24) / 804]
+      let r = length(o)
+      let dust = 0.75 + 0.5 * fbm([uv.x * 5 - t * 0.35, uv.y * 7, t * 0.2], 4)
+      [1.0, 0.48, 0.16] * lamp * (exp(-r * 15) * 0.42 + exp(-r * 4.4) * 0.17 * dust)
+    })]
+  }
+}
+
+# ---- The shots -------------------------------------------------------------------------------------
+
+# 1. The walk. The sun is already half gone.
+component Walk() {
+  let p1 = 0 -> 1 over 7s ease inOutSine
+  use Desert(res: detail, sx: 0.5, sy: 0.17, lens: 1.9,
+    px: 5 + 2.2 * p1, py: 46.5 - 3.5 * p1, pz: -8 + 12 * p1, yaw: 14 - 0.8 * p1, pitch: -2.6 + 0.7 *
+    p1,
+    hx: 13.5 + 0.214 * t, hy: 33.42 + 0.019 * t, hz: 50 + 1.29 * t,
+    bite: 0.40 + 0.42 * p1, ecl: 0.42 * p1 * p1) as desert
+}
+
+# 3. The match, and the lantern that goes up.
+component Light() {
+  let lamp =
+    keys {
+      0s: 0
+      1.05s: 0
+      1.10s: 0.75
+      1.22s: 0.30
+      1.36s: 0.62
+      1.6s: 0.38
+      2.3s: 0.8 ease inOutSine
+      4.2s: 1 ease inOutSine
+    }
+
+  *
+    (0.94 + 0.06 * noise(t * 7) + 0.03 * noise(t * 17))
+  let lift = keys { 0s: 0; 2.5s: 0; 4.6s: 1 ease inOutCubic }
+  let p3 = 0 -> 1 over 6.5s ease inOutSine
+  use Desert(res: detail * 1.6, sx: 0.5, sy: 0.17, lens: 2.2, ecl: 1, bite: 1, hero: 0, wind: 0.15,
+    px: 9 + 0.6 * p3, py: 40.4, pz: 27 + 2.5 * p3, yaw: 15.6, pitch: 0.6,
+    hx: 15, hy: 33.6, hz: 46, lamp: lamp * 0.5) as desert { filter: [blur(3)] }
+  layer man: group {
+    transform: { x: -48 * p3, y: -20 * p3, scale: 1 + 0.05 * p3 }
+    use Walker(lift: lift, lamp: lamp) as walker
+  }
+
+  use Glow(
+    gx: (1012 + 22 * lift) * (1 + 0.05 * p3) - 48 * p3,
+    gy: (520 - 168 * lift) * (1 + 0.05 * p3) - 20 * p3,
+    lamp: lamp
+  ) as glow { blend: add }
+}
+
+# 4. The camera rises, and the desert answers.
+component Answer() {
+  let up = keys { 0s: 0; 1.2s: 0.02; 9.4s: 1 ease inOutSine }
+  let wave = keys { 0s: 0; 1.5s: 0; 3.4s: 1.25; 9s: 15 ease inQuad }
+  use Desert(res: detail, sx: 0.5, sy: 0.17, lens: 1.6, ecl: 1, bite: 1, wind: 0.2,
+    px: 11 - 8 * up, py: 38.2 + 33 * up, pz: 26 - 78 * up, yaw: 13 - 2 * up, pitch: 1.2 - 6.2 * up,
+    hx: 15, hy: 33.55, hz: 59, lamp: 1, wave: wave) as desert
+}
+
+# ---- The edit --------------------------------------------------------------------------------------
+
+scene "Totality" {
+  canvas: 1920x804
+  fps: 24
+  duration: 30s
+  background: "#020305"
+
+  use Walk() as one { from: 0s; for: 7s; in: fade over 1.2s }
+  use Eclipse() as two { from: 7s; for: 5.5s }
+  use Light() as three { from: 12.5s; for: 6.5s }
+  use Answer() as four { from: 19s; for: 11s }
+
+  # glow() and not bloom(): bloom has no threshold, so it brightens the whole picture.
+  layer grade: adjustment {
+    filter: [
+      glow(30, 0.22, 0.82),
+      curves([[0, 0.012], [0.25, 0.232], [0.6, 0.64], [1, 0.985]]),
+      vignette(0.22),
+      grain(0.05)
+    ]
+  }
+
+  layer title: text {
+    content: titleText
+    font: "Inter"
+    size: 52
+    weight: 400
+    tracking: 30 -> 38 over 5s ease outSine
+    fill: "#f3e9dc"
+    at: center; transform: { x: -300, y: -262 }
+    from: 24.9s; for: 5.1s
+    in: fade over 1.8s ease inOutSine
+  }
+
+  # the whole picture closes to black, title and all
+  layer close: solid { fill: "#000000"; opacity: keys { 0s: 0; 28.4s: 0; 29.8s: 1 ease inOutSine } }
+
+  # ---- Sound. Every gust, step and note is made in code. The wind dies when the sun does, as it really does.
+  audio {
+    buses: {
+      place: { gain: 0.9 },
+      music: { gain: 0.9, fx: [space(room: "hall", mix: 0.35)] },
+      hits: { gain: 1.0, fx: [space(room: "cathedral", mix: 0.45)] }
+    }
+    master { loudness: streaming; limiter: true }
+  }
+
+  layer wind: audio {
+    sequence: s("pink").cps(1 / 30)
+    bus: "place"
+    gain: keys {
+      0s: 0
+      1.5s: 0.75
+      6.9s: 0.85
+      9.6s: 1.05
+      10.5s: 0.10 ease inQuad
+      13s: 0.13
+      19s: 0.16
+      23s: 0.30
+      28s: 0.24
+      30s: 0
+    } *
+      (0.72 + 0.26 * sin(t * 0.9) + 0.18 * sin(t * 2.3 + 1))
+    fx: [lowpass(freq: 480 + 260 * sin(t * 0.7) + 110 * sin(t * 1.9), q: 2.0)]
+  }
+
+  layer sandHiss: audio {
+    sequence: s("white").cps(1 / 30)
+    bus: "place"
+    gain: keys { 0s: 0; 1.5s: 0.10; 9.8s: 0.13; 10.5s: 0.008; 19s: 0.012; 24s: 0.03; 29.5s: 0 } *
+      (0.55 + 0.45 * sin(t * 1.3 + 0.5))
+    pan: 0.4 * sin(t * 0.5)
+    fx: [highpass(freq: 3200), lowpass(freq: 8500)]
+  }
+
+  layer steps: audio {
+    for: 7s
+    bus: "place"
+    sequence: s("white ~ pink ~").attack(0.03).decay(0.16).sustain(0).cps(0.8)
+    gain: keys { 0s: 0; 1s: 0.22; 6.6s: 0.22; 7s: 0 }
+    fx: [highpass(freq: 350), lowpass(freq: 1700)]
+  }
+
+  layer drone: audio {
+    for: 10.6s
+    bus: "music"
+    sequence: note("[d1,d2,a2]").s("strings").attack(3).cps(1 / 11)
+    gain: keys { 0s: 0; 4s: 0.22; 7s: 0.30; 10.35s: 0.62 ease inQuad; 10.5s: 0 }
+  }
+
+  layer dread: audio {
+    from: 5.5s; for: 5.1s
+    bus: "music"
+    sequence: note("[eb4,d4,a4]").s("strings").attack(2.5).cps(1 / 5.2)
+    gain: keys { 0s: 0; 4.8s: 0.34 ease inQuad; 4.95s: 0 }
+    fx: [lowpass(freq: keys { 0s: 600; 4.8s: 4200 })]
+  }
+
+  layer riser: audio {
+    from: 7.4s; for: 3.1s
+    sequence: s("pink").cps(1 / 3.2)
+    gain: keys { 0s: 0; 2.95s: 0.30 ease inQuad; 3.06s: 0 }
+    fx: [highpass(freq: keys { 0s: 250; 3s: 3600 })]
+  }
+
+  # The last bead of sun goes out: one low hit, then almost nothing.
+  layer blow: audio {
+    from: 10.42s; for: 6s
+    bus: "hits"
+    sequence: note("[d1,d2]").s("drumhead").ring(2).cps(1 / 6)
+    gain: 0.95
+  }
+
+  layer sub: audio {
+    from: 10.42s; for: 4s
+    sequence: note("d1").s("sine").accelerate(-0.5).cps(1 / 4)
+    gain: keys { 0s: 0.55; 0.6s: 0.4; 3.8s: 0 }
+  }
+
+  layer corona: audio {
+    from: 10.9s; for: 9s
+    bus: "hits"
+    sequence: note("[d5,a5,e6]").s("strings").attack(1.6).cps(1 / 9)
+    gain: keys { 0s: 0; 1.8s: 0.085; 5s: 0.05; 9s: 0 }
+  }
+
+  # The match, the flame, and the first note.
+  layer strike: audio {
+    from: 13.55s; for: 1s
+    bus: "place"
+    sequence: s("white").cps(1)
+    gain: keys { 0s: 0; 0.03s: 0.55; 0.10s: 0.22; 0.22s: 0.42; 0.5s: 0.10; 1s: 0 }
+    fx: [highpass(freq: 1500), lowpass(freq: keys { 0s: 9000; 0.5s: 3500 })]
+  }
+
+  layer flame: audio {
+    from: 13.8s; for: 6.2s
+    bus: "place"
+    sequence: s("brown").cps(1 / 6.2)
+    gain: keys { 0s: 0; 0.3s: 0.30; 5s: 0.24; 6.2s: 0 } * (0.7 + 0.3 * noise(t * 9))
+    fx: [highpass(freq: 160), lowpass(freq: 900)]
+  }
+
+  layer first: audio {
+    from: 14.0s; for: 7s
+    bus: "hits"
+    sequence: note("d4 ~ a4 ~").s("piano").cps(1 / 6)
+    gain: 0.34
+  }
+
+  layer hope: audio {
+    from: 14.8s; for: 6.2s
+    bus: "music"
+    sequence: note("[d2,a2,d3]").s("strings").attack(2.4).cps(1 / 6.4)
+    gain: keys { 0s: 0; 3s: 0.16; 5s: 0.18; 6.2s: 0 }
+  }
+
+  # Every lantern that answers is a note: first one, then a few, then all of them.
+  layer answer1: audio {
+    from: 20.7s; for: 3.2s
+    bus: "hits"
+    sequence: note("d6 ~ ~ a5").s("steelbar").cps(1 / 2.4)
+    gain: 0.22; pan: 0.45
+  }
+
+  layer answer2: audio {
+    from: 22.1s; for: 6.6s
+    bus: "hits"
+    sequence: note("fs5 a5 ~ e6 d6 ~ a5 fs6").s("steelbar").cps(0.42)
+    gain: keys { 0s: 0.10; 2.5s: 0.17; 5s: 0.14; 6.6s: 0 }; pan: -0.45
+  }
+
+  layer answer3: audio {
+    from: 23.1s; for: 5.6s
+    bus: "hits"
+    sequence: note("d5 a5 e5 fs5 b5 a5 d6 e5 fs5 a5 e6 b5").s("harp").cps(0.5)
+    gain: keys { 0s: 0.08; 2.2s: 0.30; 4.4s: 0.22; 5.6s: 0 }; pan: 0.2
+  }
+
+  layer dawnLow: audio {
+    from: 20.4s; for: 9.6s
+    bus: "music"
+    sequence: note("[g1,g2,d3,b3] [d1,d2,a2,fs3,a3,d4]").s("strings").attack(1.7).release(1).cps(1 / 9.6)
+    gain: keys { 0s: 0; 3.2s: 0.44; 4.9s: 0.62; 7.4s: 0.5; 9.5s: 0 }
+  }
+
+  layer dawnHigh: audio {
+    from: 22.4s; for: 7.4s
+    bus: "music"
+    sequence: note("[b4,d5] [a4,d5,fs5] ~").s("strings").attack(1.1).cps(1 / 7.4)
+    gain: keys { 0s: 0; 2.8s: 0.32; 5s: 0.26; 7.2s: 0 }
+  }
+
+  layer arrive: audio {
+    from: 25.2s; for: 4.8s
+    bus: "hits"
+    sequence: note("[d1,d2]").s("drumhead").ring(2).cps(1 / 5)
+    gain: 0.6
+  }
+}
