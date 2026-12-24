@@ -4,7 +4,7 @@ A public library of Hollywood-style motion graphics written in [Heddle](https://
 
 Every picture is a `.heddle` text file. Validate it, then render it with the `heddle` CLI.
 
-The library currently holds **137 projects** across nine categories, plus the 5 shared components and two flagship showcases, **The Pale Archive** and **Totality**. The full index lives in [`CATALOG.md`](CATALOG.md).
+The library currently holds **138 projects** across nine categories, plus the 5 shared components and two flagship showcases, **The Pale Archive** and **Totality**. The full index lives in [`CATALOG.md`](CATALOG.md).
 
 ## Requirements
 
@@ -36,6 +36,9 @@ heddle audio-report projects/01-title-sequences/obsidian-horizon-main-title.hedd
 # Equinox in English, Persian, Arabic and Hebrew
 heddle export projects/02-studio-idents/equinox.heddle --lang all -o equinox.mp4
 
+# Below the Ice in English and Persian
+heddle export projects/01-title-sequences/below-the-ice.heddle --lang all -o below-the-ice.mp4
+
 # every .heddle file in the repo
 ./scripts/validate-all.sh
 
@@ -45,7 +48,7 @@ python3 scripts/generate-catalog.py
 
 `heddle live scene.heddle` opens a preview window that reloads on save. Heddle Studio can also open any `.heddle` file for live preview and editing.
 
-All 137 projects, the components, and both showcases pass `heddle validate` with 0 errors and 0 warnings on Heddle 0.48.0.
+All 138 projects, the components, and both showcases pass `heddle validate` with 0 errors and 0 warnings on Heddle 0.48.0.
 
 In [Equinox](projects/02-studio-idents/equinox.heddle), a camera pulls back from three brass hoops. Follow the `profile` points to see how the lathe cuts the bevels, then compare the keyframes on each hoop. The title stays fixed on screen while the camera moves. Use `--lang fa` to see how line height and spacing change for Persian.
 
