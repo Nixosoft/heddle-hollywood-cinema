@@ -1,5 +1,6 @@
 heddle "0.47"
 # What Penelope weaves: the horse, the ship and the trident, in the way of the old black figure vases.
+# Export: heddle render tapestry.heddle -o assets/tapestry.png
 scene "Tapestry" { canvas: 2048x2048
   background: "#7c1b1c"
   duration: 1s

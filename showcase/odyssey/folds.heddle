@@ -1,5 +1,6 @@
 heddle "0.47"
 # The folds of a hanging cloth, as heights: white stands out, black goes in. They are soft at the top and deep at the hem.
+# Export: heddle render folds.heddle -o assets/folds.png
 scene "Folds" { canvas: 1024x1024
   background: "#000000"
   duration: 1s

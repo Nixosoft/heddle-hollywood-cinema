@@ -11,12 +11,12 @@ scene "Score" {
   audio { rate: 48000; channels: 2; master { gain: -9dB } }   # quiet on purpose, so nothing is cut off; the film turns it up again
 
   # the ground note under everything, until the sea says no
-  layer drone: audio { for: 42s; gain: keys { 0s: 0; 1.5s: 0.5; 9s: 0.5; 10s: 0.75; 25s: 0.6; 32s: 0.9; 42s: 1 }
+  layer drone: audio { for: 42s; fadeOut: 0.04s; gain: keys { 0s: 0; 1.5s: 0.5; 9s: 0.5; 10s: 0.75; 25s: 0.6; 32s: 0.9; 42s: 1 }
     sequence: stack(note("<[d1,d2]!4 [bb0,bb1]!2 [d1,d2]!3>").s("strings").attack(1.2).release(1.4).gain(0.5), note("<d1!4 bb0!2 d1!3>").s("sine").attack(0.8).release(1).gain(0.16)).bpm(120)
     fx: [highpass(freq: 45), eq(low: -5dB, lowFreq: 120), lowpass(freq: keys { 0s: 420; 10s: 700; 20s: 500; 32s: 1100; 42s: 2600 }), space(room: "hall", mix: 0.25)] }
 
   # Penelope's tune, on a lyre
-  layer lyre: audio { from: 1s; for: 13s; gain: 0.9; fadeOut: 3s
+  layer lyre: audio { from: 1s; for: 13s; gain: 0.65; fadeOut: 3s
     sequence: note("<[d4 ~ a4 ~ g4 f4 e4 ~] [f4 ~ e4 ~ d4 ~ ~ ~] [d4 ~ a4 ~ c5 bb4 a4 ~] [g4 ~ f4 ~ e4 ~ ~ ~] [f4 ~ d4 ~ a3 ~ ~ ~] ~>").s("harp").hard(0.8).ring(1.6).bpm(120)
     fx: [eq(high: 7dB, highFreq: 2200), space(room: "chamber", mix: 0.32)] }
   layer lyreLow: audio { from: 1s; for: 11s; gain: 0.4; fadeOut: 3s
@@ -34,7 +34,7 @@ scene "Score" {
     sequence: stack(s("[sh sh*2]*4").gain(0.5), s("[~ ~ rim ~ ~ rim ~ ~]").gain(0.7), note("<[a4 ~ ~ ~] ~>").s("plate").hard(0.9).ring(0.7).gain(0.35)).bpm(120); fx: [space(room: "hall", mix: 0.3)] }
   # horns call over the burning city and over the sea
   layer horns1: audio { from: 10s; for: 10s; gain: 0.5
-    sequence: note("<[d3@3 a3] [bb3@3 a3] [d3@3 c3] [g3@2 f3@2] [e3,a2]>").s("brass").attack(0.15).release(0.5).lpf(2600).gain(0.9).bpm(120)
+    sequence: note("<[d3@3 a3] [bb3@3 a3] [d3@3 c3] [g3@2 e3@2] [e3,a2]>").s("brass").attack(0.15).release(0.5).lpf(2600).gain(0.9).bpm(120)
     fx: [space(room: "cathedral", mix: 0.4)] }
 
   # the wine-dark sea: the drums stop, and her tune comes back over warm strings
@@ -56,15 +56,15 @@ scene "Score" {
     sequence: note("<[d5 ~ a5 ~ g5 f5 e5 ~] [f5 ~ e5 ~ d5 ~ ~ ~] [a4 ~ c#5 ~ e5 ~ ~ ~]>").s("harp").hard(0.2).ring(2).bpm(120); fx: [away(distance: 0.45), space(room: "cathedral", mix: 0.55)] }
 
   # the storm: everything, and louder with every strike
-  layer strings2: audio { from: 32s; for: 10s; gain: keys { 0s: 0.45; 6s: 0.85; 10s: 1.05 }
+  layer strings2: audio { from: 32s; for: 10s; fadeOut: 0.04s; gain: keys { 0s: 0.8; 6s: 0.85; 10s: 0.9 }
     sequence: note("<[d2 d2 a2 d2 bb2 d2 a2 d2] [d2 d2 a2 d2 c3 d2 bb2 a2] [bb1 bb1 f2 bb1 d3 bb1 c3 bb1] [g1 g1 d2 g1 bb2 g1 d3 g1] [a1 a1 e2 a1 c#3 a1 e3 c#3]>").fast(1).s("strings").attack(0.008).release(0.07).clip(0.6).ply(2).superimpose(fn (p) => p.add(note(12)).gain(0.55)).bpm(120)
     fx: [highpass(freq: 60), eq(low: -3dB, mid: 2dB, high: 8dB, highFreq: 3000), space(room: "hall", mix: 0.22)] }
-  layer drums2: audio { from: 32s; for: 10s; gain: keys { 0s: 0.6; 10s: 1.05 }
+  layer drums2: audio { from: 32s; for: 10s; fadeOut: 0.04s; gain: keys { 0s: 0.9; 10s: 1.05 }
     sequence: stack(note("<[d1 ~ ~ d1 ~ ~ d1 ~]!4 [d1 d1 d1 d1 d1*2 d1*2 d1*4 d1*4]>").s("drumhead").hard(0.6).ring(1.2), note("[a1 a1 ~ a1 a1 ~ a1 a1]").s("drumhead").hard(0.8).ring(0.5).gain(0.4), s("[~ ~ ~ ~ lt ~ ~ ~]").gain(0.7)).bpm(120)
     fx: [space(room: "hall", mix: 0.28)] }
-  layer brass2: audio { from: 34s; for: 8s; gain: keys { 0s: 0.45; 8s: 1.0 }
+  layer brass2: audio { from: 34s; for: 8s; fadeOut: 0.04s; gain: keys { 0s: 0.45; 8s: 1.0 }
     sequence: note("<[d2,a2,d3] [bb1,f2,d3] [g1,d2,bb2] [a1,e2,a2,c#3]>").s("brass").attack(0.12).release(0.35).lpf(3600).gain(0.7).bpm(120); fx: [highpass(freq: 70), eq(high: 4dB, highFreq: 2500), space(room: "cathedral", mix: 0.28)] }
-  layer choir2: audio { from: 36s; for: 6s; gain: keys { 0s: 0.5; 6s: 1.0 }
+  layer choir2: audio { from: 36s; for: 6s; fadeOut: 0.04s; gain: keys { 0s: 0.5; 6s: 1.0 }
     sequence: note("<[f4,a4,d5] [f4,bb4,d5] [e4,a4,c#5]>").s("choir").attack(0.2).release(0.4).gain(0.85).bpm(120); fx: [eq(high: 5dB, highFreq: 2500), space(room: "cathedral", mix: 0.35)] }
 
   # the fast part: drums and strings run up to the blow at 47 seconds
@@ -84,11 +84,11 @@ scene "Score" {
 
   # the title: the dark chord turns to light on the last bar. He comes home.
   layer homeBrass: audio { from: 56s; for: 7s; gain: keys { 0s: 1; 5s: 0.8; 7s: 0 }
-    sequence: note("<[d2,a2,d3,f3] [bb1,f2,d3,f3] [d2,a2,d3,f#3]!2>").s("brass").attack(0.03).release(0.8).lpf(3800).gain(0.7).bpm(120); fx: [highpass(freq: 60), eq(high: 4dB, highFreq: 2500), space(room: "cathedral", mix: 0.32)] }
+    sequence: note("<[d2,a2,d3,f3] [bb1,f2,d3,f3] [d2,a2,d3,f#3]!2>").s("brass").attack(0.03).release(0.8).lpf(3800).gain(0.7).bpm(120); fx: [highpass(freq: 60), eq(high: 4dB, highFreq: 2500), space(room: "hall", mix: 0.32)] }
   layer homeChoir: audio { from: 56s; for: 7s; gain: keys { 0s: 0.95; 5s: 0.8; 7s: 0 }
-    sequence: note("<[a3,d4,f4,a4] [bb3,d4,f4,bb4] [a3,d4,f#4,d5]!2>").s("choir").attack(0.1).release(1).gain(0.85).bpm(120); fx: [eq(high: 5dB, highFreq: 2500), space(room: "cathedral", mix: 0.42)] }
+    sequence: note("<[a3,d4,f4,a4] [bb3,d4,f4,bb4] [a3,d4,f#4,d5]!2>").s("choir").attack(0.1).release(1).gain(0.85).bpm(120); fx: [eq(high: 5dB, highFreq: 2500), space(room: "hall", mix: 0.42)] }
   layer homeStrings: audio { from: 56s; for: 7s; gain: keys { 0s: 0.7; 5s: 0.6; 7s: 0 }
     sequence: note("<[d2,d3,a3,d4,f4] [bb1,bb2,f3,d4,f4] [d2,d3,a3,d4,f#4]!2>").s("strings").attack(0.06).release(1).gain(0.65).bpm(120); fx: [highpass(freq: 60), eq(high: 6dB, highFreq: 3000), space(room: "hall", mix: 0.28)] }
-  layer homeLyre: audio { from: 58s; for: 6s; gain: 0.7
-    sequence: note("<[d5 ~ a5 ~ g5 f5 e5 ~] [f#5 ~ e5 ~ d5 ~ ~ ~] [~ ~ a5 f#5 d5 a4 f#4 d4]>").s("harp").hard(0.4).ring(2).bpm(120); fx: [space(room: "chamber", mix: 0.4)] }
+  layer homeLyre: audio { from: 58s; for: 5.3s; fadeOut: 0.6s; gain: 0.7
+    sequence: note("<[d5 ~ a5 ~ g5 f5 e5 ~] [f#5 ~ e5 ~ d5 ~ ~ ~] [d5 ~ ~ ~ ~ ~ ~ ~]>").s("harp").hard(0.4).ring(2).bpm(120); fx: [space(room: "chamber", mix: 0.4)] }
 }

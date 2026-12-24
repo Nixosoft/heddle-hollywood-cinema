@@ -1,6 +1,7 @@
 heddle "0.47"
 # The height of a stormy sea, as a picture: white is high, black is low.
 # Every wave is one soft stroke. Long strokes make the swell, short ones the chop on top of it.
+# Export: heddle render waves.heddle -o assets/waves.png
 component Crest(i = 0, long = 600, thick = 60, tilt = 14, seed = 0) {
   let a = (rand(i * 1.7 + seed) - 0.5) * tilt * pi / 180
   let x = 2300 * rand(i * 3.1 + seed + 2) - 126

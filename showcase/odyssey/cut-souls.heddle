@@ -12,10 +12,13 @@ scene "CutSouls" {
   cameras { camera main { focalLength: 50; x: 40 + 60 * t; y: 150; z: eye(-560 + 90 * t); pointAt: [80, 105, 300]; fstop: 2; units: 3; focusOn: [-60, 110, 120] } }
   lights {
     light gate { type: spot; at: [420, -260, -5300]; pointAt: [100, 200, 0]; cone: 36; color: "#a8c4dc"; intensity: 1.7; size: 60 }
-    light own { type: point; at: [-96, 150 - 90 * t, -20]; color: "#ff9c48"; intensity: 0.08; size: 8 }
+    light own { type: point; at: [-70, 150 - 90 * t, -20]; color: lamp; intensity: 0.5; falloff: 60; size: 8 }
   }
-  layer mist: solid { space: screen; fill: "radial-gradient(ellipse at 58% 46%, #3f5364 0%, #16212b 32%, #04070a 70%)" }
-  layer water: mesh { shape: "plane"; at: center; w: 40000; h: 40000; transform: { y: 260; z: 0; rotateX: 90 }; material: { base: "#030507"; rough: 0.05; specular: 1; pattern: "water"; bumps: 0.10; size: 900 } }
+  layer mist: solid { space: screen; fill: "radial-gradient(ellipse at 58% 46%, #3f5364 0%, #16212b 32%, #04070a 70%)"; filter: [turbulentDisplace(120, 300, 2)] }
+  layer water: mesh { shape: "plane"; at: center; w: 40000; h: 40000; transform: { y: waterY; z: 0; rotateX: 90 }; material: { base: "#030507"; rough: 0.05; specular: 1; pattern: "water"; bumps: 0.5; size: 900 } }
+  layer crack: mesh { shape: "extrude"; depth: 0.02; at: center; w: fit(1000); h: fit(1000); material: { base: "#000000"; glow: 0.45; glowColor: "#a8c4dc" }
+    points: [[0.01, -1], [0.04, -0.62], [0.015, -0.4], [0.055, -0.12], [0.03, 0.1], [0.045, 0.34], [0.012, 0.6], [0.02, 1], [-0.005, 0.7], [-0.02, 0.42], [-0.008, 0.2], [-0.04, -0.05], [-0.022, -0.3], [-0.045, -0.55], [-0.015, -0.8]]
+    transform: { x: 428; y: -420; z: 5400 } }
   use Soul(x: -60, z: 120, lean: 3, turn: -30) as a
   use Soul(x: 230, z: 260, lean: -4, turn: 20) as b
   use Soul(x: -330, z: 420, lean: 2, turn: 16) as c

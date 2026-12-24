@@ -1,31 +1,41 @@
 heddle "0.47"
 using "parts.heddle"
 
+# Five seconds: a wall of skin, a man with a burning stake, and then the wall opens its eye.
+# Change: "open" is the lid (0 is shut, 1 is wide open), "look" is when the eye finds him.
 scene "Cyclops" {
   canvas: 1920x804
   fps: 24
   duration: 6s
   background: "#020202"
   render: realtime
-  fog: { density: 0.012; forward: 0.5 }
+  fog: { density: 0.003; forward: 0.5 }
 
   # 0 is shut, 1 is wide open: a slow waking, then a snap.
   let open = keys { 0s: 0.02; 2.0s: 0.02; 2.35s: 0.35 ease outCubic; 2.9s: 0.28; 3.1s: 1 ease outBack }
   # the eye finds the man
   let look = keys { 0s: 0; 3.7s: 0; 3.85s: 1 ease outCubic }
+  # and the man steps back from it
+  let recoil = keys { 0s: 0; 3.85s: 0; 4.05s: -34 ease outCubic; 5s: -40 }
   let flick = 0.92 + 0.16 * noise(t * 7)
 
   cameras { camera main { focalLength: 40; x: -160 + 10 * t; y: 90; z: eye(-2700 + 40 * t); pointAt: [-60, 30, 0]; fstop: 2.8; units: 2; focusOn: [0, 0, -300] } }
   lights {
-    light torch { type: point; at: [-470, 90, 520]; color: "#ff9e4a"; intensity: 2.2 * flick; size: 30 }
+    light torch { type: point; at: [-470 + recoil, 90, 820]; color: "#ff9e4a"; intensity: 2.2 * flick; size: 30 }
     light mouth { type: spot; at: [1500, -900, 1400]; pointAt: [0, 0, 0]; cone: 40; color: "#6f93c4"; intensity: 1.2; size: 120 }
   }
 
   use CyclopsEye(open: open, look: look) as eye
   # Odysseus with the burning stake
-  layer man: model { src: "assets/man_stake.glb"; at: center; w: fit(150); h: fit(150); material: { base: "#2a1c12"; rough: 0.8 }; transform: { x: -640; y: 330; z: -760; rotateY: 215 } }
-  layer stake: mesh { shape: "lathe"; detail: 12; at: center; w: fit(170); h: fit(170); material: { base: "#1a100a"; rough: 0.9 }; profile: [[0, -1], [0.04, -1], [0.03, 0.8], [0, 1]]; transform: { x: -600; y: 210; z: -700; rotate: 38; rotateX: 20 } }
-  layer ember: mesh { shape: "lathe"; detail: 14; at: center; w: fit(38 + 5 * noise(t * 9)); h: fit(38 + 5 * noise(t * 9)); material: { base: "#000000"; glow: 1.6; glowColor: "#ff7a1a" }; profile: [[0, -1], [0.36, -0.6], [0.44, -0.2], [0.24, 0.4], [0, 1]]; transform: { x: -500; y: 70; z: -650; rotate: 12 } }
-  layer core: mesh { shape: "lathe"; detail: 14; at: center; w: fit(22 + 3 * noise(t * 11)); h: fit(22 + 3 * noise(t * 11)); material: { base: "#000000"; glow: 7; glowColor: "#ffc060" }; profile: [[0, -1], [0.36, -0.6], [0.44, -0.2], [0.24, 0.4], [0, 1]]; transform: { x: -500; y: 78; z: -690; rotate: 12 } }
+  layer man: model { src: "assets/man_stake.glb"; at: center; w: fit(150); h: fit(150); material: { base: "#2a1c12"; rough: 0.8 }; transform: { x: -640 + recoil; y: 330; z: -760; rotateY: 215 } }
+  layer stake: mesh { shape: "lathe"; detail: 12; at: center; w: fit(170); h: fit(170); material: { base: "#1a100a"; rough: 0.9 }; profile: [[0, -1], [0.04, -1], [0.03, 0.8], [0, 1]]; transform: { x: -600 + recoil; y: 210; z: -700; rotate: 38; rotateX: 20 } }
+  layer core: mesh { shape: "lathe"; detail: 14; at: center; w: fit(13 + 2 * noise(t * 11)); h: fit(13 + 2 * noise(t * 11)); material: { base: "#000000"; glow: 2; glowColor: "#ffc060" }; profile: [[0, -1], [0.36, -0.6], [0.44, -0.2], [0.24, 0.4], [0, 1]]; transform: { x: -492 + recoil; y: 80; z: -690; rotate: 12 } }
+  # the fire on its point: soft sparks that rise and die in half a second
+  layer fire: particles { space: screen; from: -1s; seed: 6; blend: add; emit: { shape: box, at: [520, 462], w: 14, h: 10, rate: 130 }
+    init: { angle: 86, angleSpread: 16, speed: 150, speedSpread: 60, life: 0.5, lifeSpread: 0.2, size: 28, sizeSpread: 10, color: "#ff8426" }
+    forces: { turbulence: 60, turbulenceFreq: 1.6 }
+    over_life: { opacity: keys { 0: 0; 0.12: 0.7; 0.5: 0.4; 1: 0 }; size: keys { 0: 0.6; 0.25: 1; 1: 0.1 } }
+    transform: { x: -11 * t + 0.56 * recoil }
+    filter: [blur(3)] }
   layer look: adjustment { filter: [grade(contrast: 1.12, sat: 0.9), glow(40, 0.3, 0.75), vignette(0.4), grain(0.05)] }
 }

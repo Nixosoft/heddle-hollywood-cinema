@@ -1,31 +1,33 @@
 heddle "0.47"
 using "parts.heddle"
 
+# Four seconds: one small ship on a wine-dark sea, going home into the sunset.
+# Change: "sunX" and "sunY" place the sun, "dusk" is the colour of the sky.
 scene "Crossing" {
   canvas: 1920x804
   fps: 24
   duration: 7s
   background: "#12060c"
   render: realtime
-  let sunX = 1010
+  let sunX = 1320 - 21 * t      # it stands still in the world, so it moves over the picture while the camera turns
   let sunY = 398
   cameras { camera main { focalLength: 50; x: 60 - 26 * t; y: -250; z: eye(-3000 + 70 * t); pointAt: [90, -205, 0] } }
   lights {
-    light sun { type: spot; at: [420, -900, -17000]; pointAt: [0, 0, 0]; cone: 60; color: "#ffb068"; intensity: 1.7; size: 500 }
+    light sun { type: spot; at: [2960, -900, -17000]; pointAt: [0, 0, 0]; cone: 60; color: "#ffb068"; intensity: 1.7; size: 500 }
     light sky { type: point; at: [-1700, -1900, 1700]; color: "#b0708c"; intensity: 0.8; size: 400 }
-    light lantern { type: point; at: [-120, -150, 100]; color: "#ff9c48"; intensity: 0.1; size: 14 }
+    light lantern { type: point; at: [-120, -150, 100]; color: lamp; intensity: 0.1; size: 14 }
   }
   # the sky: a warm glow low down, wine red above it, night at the top
   layer dusk: solid { space: screen; fill: "linear-gradient(180deg, #0d0711 0%, #2a1024 14%, #6a2434 29%, #b8492f 42%, #e8843a 53%, #6a2a24 62%, #1a080c 100%)" }
-  layer glare: solid { space: screen; blend: "screen"; fill: "radial-gradient(circle at 52.6% 49.5%, rgba(255,200,120,0.95) 0%, rgba(255,150,70,0.55) 9%, rgba(210,80,40,0.25) 24%, rgba(0,0,0,0) 52%)" }
-  # long bars of cloud in front of the sun, dark in the middle and burning at the edges
+  # long bars of cloud, dark in the middle; the glow of the sun lies over them, so their edges burn
   layer clouds: solid { space: screen; blend: "multiply"; at: center; w: 1920; h: 804; transform: { scaleX: 4.6; scaleY: 1.1 }; fill: "#808080"; filter: [fractalNoise(190, 8, 2.1, 1.35, 6 + 0.05 * t), turbulentDisplace(26, 160, 2)] }
-  layer disc: shape.circle { space: screen; at: [sunX - 62, sunY - 62]; radius: 62; fill: "radial-gradient(circle at 50% 40%, #ffe9bd 0%, #ffcf86 60%, #ff9f4c 100%)"; filter: [blur(3)] }
+  layer glare: solid { space: screen; blend: "screen"; fill: "radial-gradient(circle at 66.7% 49.5%, rgba(255,200,120,0.95) 0%, rgba(255,150,70,0.55) 9%, rgba(210,80,40,0.25) 24%, rgba(0,0,0,0) 52%)" }
+  layer disc: shape.circle { space: screen; at: [sunX - 62, sunY - 62]; radius: 62; fill: "radial-gradient(circle at 50% 40%, #ffe9bd 0%, #ffcf86 60%, #ff9f4c 100%)"; filter: [blur(3)]; opacity: 0.85 }
   layer haze: solid { space: screen; blend: "multiply"; at: center; w: 1920; h: 804; transform: { scaleX: 5; scaleY: 1 }; fill: "#808080"; filter: [fractalNoise(120, 6, 1.6, 1.9, 2 + 0.05 * t)] }
   layer sea: model { src: "assets/sheet.obj"; at: center; w: fit(26000); h: fit(26000); displace: "assets/waves.png"; displaceScale: 0.007; smoothAngle: 80
     transform: { y: 260; z: 1500 - 90 * t }
     material: { base: "#1a0510"; rough: 0.12; specular: 1; pattern: "water"; bumps: 0.5; size: 420 } }
   layer boat: group3d { transform: { x: -60 + 34 * t; y: 116 + 7 * sin(t * 1.1); z: 0; rotateY: 18; rotate: 1.4 * sin(t * 0.9) } use Ship(row: t * 2.4, swing: 30, sailLit: 0.35) as s
-    layer lamp: mesh { shape: "sphere"; detail: 16; at: center; w: fit(6); h: fit(6); material: { base: "#000000"; glow: 3; glowColor: "#ff9c48" }; transform: { x: -300; y: -90; z: -10 } } }
+    layer lamp: mesh { shape: "sphere"; detail: 16; at: center; w: fit(6); h: fit(6); material: { base: "#000000"; glow: 3; glowColor: lamp }; transform: { x: -300; y: -64; z: -10 } } }
   layer look: adjustment { filter: [grade(contrast: 1.15, sat: 0.92, lift: -0.02), glow(40, 0.4, 0.75), vignette(0.4), grain(0.05)] }
 }

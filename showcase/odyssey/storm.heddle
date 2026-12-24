@@ -1,6 +1,8 @@
 heddle "0.47"
 using "parts.heddle"
 
+# Ten seconds of storm, played in three pieces: the trident comes up, then the crown, then the god.
+# Change: "rise" is how far he has come out of the sea, "strike(4.0)" is a flash of lightning at 4 seconds.
 scene "Storm" {
   canvas: 1920x804
   fps: 24
@@ -9,7 +11,8 @@ scene "Storm" {
   render: realtime
   fog: { density: 0.007; from: 6500; color: "#8fa0ae" }
   cameras { camera main { focalLength: 40; x: -60 + 12 * t; y: -160 - 24 * climb; z: eye(-2160 - 330 * tilt); pointAt: [40 * tilt, -230 - 118 * tilt, 0]; roll: 1.4 * sin(t * 0.8) } }
-  # ---- the beats of the shot, in seconds: three strikes of lightning ----
+  # ---- the beats of the shot, in seconds: four strikes of lightning ----
+  # (the last one, with the fork, is played in the fast run before the blow)
   let strike = fn(at) => (t < at ? 0 : exp((at - t) * 5) * (0.75 + 0.25 * sin((t - at) * 60)))
   let bolt = strike(0.5) * 0.8 + strike(4.0) + strike(6.0) * 1.1 + strike(8.0) * 1.3
   # the god comes up out of the sea: the points of the trident first, then the crown, then the shoulders
@@ -21,13 +24,13 @@ scene "Storm" {
   lights {
     light flash { type: spot; at: [4200, -6200, -17500]; pointAt: [300, -300, 0]; cone: 60; color: "#b8d2f0"; intensity: 0.9 + 1.3 * bolt; size: 700 }
     light rim { type: point; at: [-900, -5200, -14600]; color: "#a9c8ee"; intensity: 3.4 + 2.5 * bolt; size: 300 }
-    light face { type: point; at: [900, -600, -8200]; color: "#7f9cbd"; intensity: 0.12; size: 300 }
-    light lantern { type: point; at: [-640 + 20 * t, -100 - 60 * climb, -1000]; color: "#ff9c48"; intensity: 0.35; size: 14 }
+    light face { type: point; at: [900, -600, -8200]; color: "#7f9cbd"; intensity: 0.25; size: 300 }
+    light lantern { type: point; at: [-640 + 20 * t, -100 - 60 * climb, -1000]; color: lamp; intensity: 0.7; falloff: 40; size: 14 }
     light fill { type: point; at: [-1700, -900, 700]; color: "#7d95b0"; intensity: 0.7; size: 200 }
   }
   # storm clouds with the lightning inside them; "bolt" is how bright the flash is
   layer clouds: solid { space: screen; at: center; w: 1920; h: 804; transform: { scaleX: 2.4; scaleY: 1.3 }; fill: "#808080"; filter: [fractalNoise(300, 8, 1.35, 1.05, 0.3 * t), turbulentDisplace(40, 200, 2)] }
-  layer glowIn: solid { space: screen; blend: "multiply"; fill: "radial-gradient(ellipse at 66% 46%, #b9c8da 0%, #8298b2 20%, #3f546c 48%, #0f1822 92%)"; opacity: 1 }
+  layer glowIn: solid { space: screen; blend: "multiply"; fill: "radial-gradient(ellipse at 66% 46%, #b9c8da 0%, #8298b2 20%, #3f546c 48%, #0f1822 92%)" }
   # the lightning lights the clouds from inside
   layer sheet: solid { space: screen; blend: "add"; opacity: 0.8 * min(1.2, bolt); fill: "radial-gradient(ellipse 46% 60% at 70% 22%, #cfe2ff 0%, rgba(120,150,190,0.55) 40%, rgba(0,0,0,0) 100%)" }
   # one bolt behind the god on the last strike
@@ -40,7 +43,7 @@ scene "Storm" {
     transform: { y: 420; z: 1500 - 260 * t }
     material: { base: "#04090c"; rough: 0.12; specular: 1; pattern: "water"; bumps: 0.5; size: 420 } }
   layer boat: group3d { transform: { x: -560 + 20 * t; y: 90 - 60 * climb; z: 1100; rotateY: 28; rotate: 9 * cos(t * 1.15) ; rotateX: 5 + 5 * sin(t * 0.9) } use Ship(row: t * 3) as s
-    layer lamp: mesh { shape: "sphere"; detail: 16; at: center; w: fit(9); h: fit(9); material: { base: "#000000"; glow: 3; glowColor: "#ff9c48" }; transform: { x: -150; y: -80; z: -10 } } }
+    layer lamp: mesh { shape: "sphere"; detail: 16; at: center; w: fit(9); h: fit(9); material: { base: "#000000"; glow: 3; glowColor: lamp }; transform: { x: -150; y: -80; z: -10 } } }
   layer god: group3d { transform: { x: 2700; y: rise; z: 12500; scale: 18.5; rotateY: 16 } use Poseidon() as p }
   # rain: long thin drops, driven by the wind
   layer rain: particles { space: screen; seed: 3; blend: add; sprite: disc; emit: { shape: box, at: [1100, -120], w: 2700, h: 200, rate: 1500 }

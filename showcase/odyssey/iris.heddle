@@ -1,5 +1,6 @@
 heddle "0.47"
 # The front of the giant's eye, as a picture: a tired white with fine veins, an amber iris, a round pupil.
+# Export: heddle render iris.heddle -o assets/iris.png
 let on = fn(r, a) => [1024 + r * cos(a * pi / 180), 1024 + r * sin(a * pi / 180)]
 scene "Iris" {
   canvas: 2048x2048
