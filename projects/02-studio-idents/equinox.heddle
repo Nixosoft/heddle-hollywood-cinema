@@ -1,0 +1,116 @@
+// @category 02-studio-idents
+// @features lathe, camera, lighting, 3D particles, film grain, tr{} localization
+// @description A bronze armillary sphere comes to rest above a four-language wordmark.
+
+// A camera pullback reveals three turned brass hoops around a dark core.
+scene "Equinox" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  lang: en
+  langs: [en, fa, ar, he]
+  seed: 75
+  background: "#000000"
+
+  layer dolly: camera {
+    perspective: 1250
+    z: keys{ 0s: 844; 2.7s: 50 ease inOutCubic; 6s: -36 ease outSine }
+    y: keys{ 0s: -90; 2.7s: 0 ease inOutCubic }
+  }
+  layer vault: solid {
+    at: center; w: 1920; h: 804; space: "screen"
+    fill: "radial-gradient(ellipse at 49% 32%, #496466, #163238 34%, #071319 64%, #030608)"
+  }
+  layer vapour: solid {
+    at: center; w: 2600; h: 1300
+    fill: "#ffffff"; blend: screen; opacity: 0.35
+    transform: { z: 235; x: keys{ 0s: -64; 6s: 72 ease inOutSine } }
+    filter: [fractalNoise(370, 5, 1.3, 0.45), tritone("#000103", "#112731", "#849da2")]
+  }
+  layer motes: particles {
+    space: "3d"; seed: 5; blend: screen
+    emit: { shape: box, at: [960, 402, 80], w: 2300, h: 990, rate: 220 }
+    init: { angle: 115, angleSpread: 40, speed: 32, speedSpread: 19,
+            size: 4, sizeSpread: 3, life: 4, lifeSpread: 1, color: "#ffe3b7" }
+    forces: { turbulence: 34, drag: 0.16 }
+    over_life: { opacity: keys{ 0: 0; 0.17: 0.68; 0.65: 0.4; 1: 0 } }
+    sprite: glow
+  }
+
+  // The key passes over the cut edges as the two axes settle.
+  layer key: light {
+    type: directional; color: "#ffe4b2"; intensity: 1.05
+    at: [keys{ 0s: -1.6; 2.5s: -0.32 ease inOutSine; 6s: 0.6 }, -0.82, 0.36]
+  }
+  layer rim: light { type: directional; at: [0.96, 0.2, -0.4]; intensity: 0.98; color: "#99d8ff" }
+  layer bounce: light { type: directional; at: [-0.7, 1, 0.1]; intensity: 0.36; color: "#ff8542" }
+  layer ambient: light { type: ambient; intensity: 0.085 }
+
+  layer divisions: mesh {
+    at: center; w: 466; h: 466; shape: "cube"; fill: "#ce9951"
+    array: { count: 96, radius: 44, axis: "y" }
+    transform: { y: -90; rotateX: keys{ 0s: 18; 2.8s: 90 ease inOutCubic }; rotateY: keys{ 0s: -50; 3.1s: 0 ease outCubic } }
+  }
+  layer meridian: mesh {
+    at: center; w: 424; h: 424; shape: "lathe";
+    profile: [[0.463,-0.029], [0.49,-0.029], [0.5,-0.022], [0.5,-0.014],
+             [0.493,-0.011], [0.493,0.011], [0.5,0.014], [0.5,0.022],
+             [0.49,0.029], [0.463,0.029], [0.459,0.022], [0.459,-0.022], [0.463,-0.029]]; detail: 144
+    fill: "#a66632"; shine: 0.85; shininess: 54; smoothAngle: 24
+    transform: { y: -90; rotateX: keys{ 0s: 18; 2.8s: 90 ease inOutCubic } }
+  }
+  layer ecliptic: mesh {
+    at: center; w: 367; h: 367; shape: "lathe";
+    profile: [[0.463,-0.029], [0.49,-0.029], [0.5,-0.022], [0.5,-0.014],
+             [0.493,-0.011], [0.493,0.011], [0.5,0.014], [0.5,0.022],
+             [0.49,0.029], [0.463,0.029], [0.459,0.022], [0.459,-0.022], [0.463,-0.029]]; detail: 144
+    fill: "#b1753b"; shine: 0.9; shininess: 42; smoothAngle: 24
+    transform: { y: -90; rotate: -30; rotateX: keys{ 0s: 138; 2.4s: 30 ease inOutCubic; 6s: 26 ease outSine } }
+  }
+  layer orbit: mesh {
+    at: center; w: 309; h: 309; shape: "lathe";
+    profile: [[0.463,-0.029], [0.49,-0.029], [0.5,-0.022], [0.5,-0.014],
+             [0.493,-0.011], [0.493,0.011], [0.5,0.014], [0.5,0.022],
+             [0.49,0.029], [0.463,0.029], [0.459,0.022], [0.459,-0.022], [0.463,-0.029]]; detail: 144
+    fill: "#deb172"; shine: 0.95; shininess: 58; smoothAngle: 24
+    transform: { y: -90; rotate: 30; rotateX: keys{ 0s: -138; 2.4s: -32 ease inOutCubic; 6s: -28 ease outSine } }
+  }
+  layer globe: mesh {
+    at: center; w: 100; h: 100; shape: "sphere"; detail: 72
+    fill: "#6d4024"; shine: 1.18; shininess: 29
+    transform: { y: -90 }
+  }
+  layer pollen: particles {
+    space: "3d"; seed: 19; blend: screen
+    emit: { shape: box, at: [960, 402, -280], w: 1900, h: 840, rate: 19 }
+    init: { angle: 151, angleSpread: 36, speed: 52, speedSpread: 28, life: 4,
+            size: 19, sizeSpread: 15, color: "#f6bd78" }
+    forces: { turbulence: 50, drag: 0.12 }
+    over_life: { opacity: keys{ 0: 0; 0.3: 0.19; 1: 0 } }
+    sprite: glow
+  }
+  layer lens: adjustment {
+    filter: [halation(0.68, 18, 0.35, "#fc7937"), vignette(0.62), grain(0.16, 1.2, 0.06)]
+  }
+
+  // Lock typography to the gate. Arabic-script joins keep their natural spacing.
+  layer scrim: solid {
+    at: center; w: 1920; h: 804; space: "screen"
+    fill: "linear-gradient(180deg, rgba(2,5,8,0) 50%, rgba(2,5,8,0.76) 88%)"
+  }
+  layer title: text {
+    at: center; space: "screen"; writing: horizontal; mirrorLayout: false
+    content: tr{ en: "EQUINOX"; fa: "اعتدال"; ar: "الاعتدال"; he: "יום השוויון" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic"; ar: "Noto Sans Arabic"; he: "Noto Sans Hebrew" }
+    size: tr{ en: 72; fa: 82; ar: 82; he: 76 }; weight: 400; fill: "#ffeac9"
+    tracking: tr{ en: keys{ 2s: 16; 5.6s: 32 ease outCubic }; fa: 0; ar: 0; he: 1 }
+    // Give the bowls of final letters room below the baseline.
+    line: tr{ en: 1.2; fa: 1.8; ar: 1.8; he: 1.6 }
+    transform: { y: tr{ en: 224; fa: 246; ar: 246; he: 238 } }
+    opacity: keys{ 0s: 0; 1.94s: 0; 2.85s: 1 ease outSine; 4.95s: 1; 5.66s: 0 ease inSine }
+  }
+  layer shutter: solid {
+    at: center; w: 1920; h: 804; space: "screen"; fill: "#000000"
+    opacity: keys{ 0s: 1; 0.55s: 0 ease outSine; 4.95s: 0; 5.84s: 1 ease inOutSine }
+  }
+}
