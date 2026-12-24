@@ -1,17 +1,94 @@
 // @category 06-vfx-and-3d-elements
-// @features camera, dollyZoom, 3D
-// @description Dolly-zoom corridor: focal length changes while the frame holds the subject.
-heddle "0.47"
-using "@/components/film-look.heddle"
-
-scene "Dolly Zoom Corridor" {
-  canvas: 1920x1080
+// @features dollyZoom, focusOn, perspective, mesh, light, 3D particles
+// @description Pressure Lock. Watch the gates close around a fixed-size black sphere as the lens pulls back.
+scene "Pressure Lock — Dolly Zoom Corridor" {
+  canvas: 1920x804
   fps: 24
   duration: 5s
-  background: "#08090e"
-  layer cam: camera { focalLength: 35 -> 80 over 4s ease inOutCubic; dollyZoom: 4; pointAt: [0, 0, 0] }
-  layer hall: mesh { shape: "cube"; at: center; w: 280; h: 280; fill: "#2a3144"; transform: { z: 80, rotateY: 8 } }
-  layer subj: mesh { shape: "sphere"; at: center; w: 140; h: 140; fill: "#d4b483"; metal: 0.4; roughness: 0.3 }
-  layer label: text { content: "DOLLY ZOOM"; font: mono; size: 22; fill: "#d4b483"; at: [80, 60]; space: screen }
-  use FilmLook(grainAmt: 0.14, vig: 0.4)
+  background: "#02060a"
+  seed: 24
+
+  // The lens keeps 1500 world units in frame at the orb. Distance changes the gates behind it.
+  layer lens: camera {
+    z: keys{ 0s: -420; 4.8s: -2800 ease inOutCubic }
+    dollyZoom: 1500; focusOn: core; pointAt: core
+  }
+  layer endWall: solid {
+    at: center; space: screen; w: 1920; h: 804
+    fill: "radial-gradient(ellipse at 50% 48%, #ffffff, #ffca82 14%, #e4763d 25%, #793323 38%, #130e13 72%, #02060a)"
+  }
+  // Each rib is a pair of cold jambs, a lintel and a reflected amber threshold.
+  for i in range(10) {
+    layer left: shape.rect {
+      at: center; w: 94; h: 1420
+      fill: "linear-gradient(90deg, #10171b, #03070c 72%, #244051 96%, #96b4b8)"
+      transform: { x: -600; z: 3240 - i * 360 }
+    }
+    layer right: shape.rect {
+      at: center; w: 94; h: 1420
+      fill: "linear-gradient(90deg, #96b4b8, #244051 4%, #03070c 28%, #10171b)"
+      transform: { x: 600; z: 3240 - i * 360 }
+    }
+    layer header: shape.rect {
+      at: center; w: 1260; h: 66; fill: "linear-gradient(180deg, #05070a, #14212b 85%, #688493)"
+      transform: { y: -298; z: 3240 - i * 360 }
+    }
+    layer sill: shape.rect {
+      at: center; w: 1260; h: 60; fill: "linear-gradient(180deg, #85432c, #1b1518 15%, #06070a)"
+      transform: { y: 298; z: 3240 - i * 360 }
+    }
+    layer lip: shape.rect {
+      at: center; w: 760; h: 3; fill: "#d4834f"; opacity: 0.7
+      transform: { y: 271; z: 3240 - i * 360 }
+    }
+    layer floor: shape.rect {
+      at: center; w: 206; h: 24; opacity: 0.56
+      fill: "linear-gradient(90deg, rgba(255,139,74,0), #ff8652, rgba(255,139,74,0))"
+      transform: { y: 283; z: 3240 - i * 360 }
+      filter: [blur(8)]
+    }
+    layer port: shape.rect {
+      at: center; w: 7; h: 248; fill: "#fd8f54"
+      transform: { x: -561; y: 62; z: 3240 - i * 360 }
+    }
+    layer starboard: shape.rect {
+      at: center; w: 7; h: 248; fill: "#fd8f54"
+      transform: { x: 561; y: 62; z: 3240 - i * 360 }
+    }
+    layer strip: shape.rect {
+      at: center; w: 312; h: 6; fill: "#c2edf2"
+      transform: { y: -275; z: 3240 - i * 360 }
+    }
+  }
+  layer spill: solid {
+    at: center; space: screen; w: 1920; h: 804; blend: screen
+    fill: "radial-gradient(ellipse at 50% 55%, #f27630, rgba(208,65,17,0.1) 39%, rgba(0,0,0,0) 63%)"
+    opacity: keys{ 0s: 0.21; 2.8s: 0.69; 5s: 0.2 }
+  }
+  layer air: solid {
+    at: center; w: 1920; h: 804; space: screen; blend: screen; opacity: 0.46
+    fill: "#ffffff"
+    filter: [fractalNoise(320, 5, 1.4, 0.4, keys{ 0s: 0; 5s: 0.6 }), duotone("#000102", "#476984")]
+  }
+  layer lamp: light { type: directional; at: [0.1, -1, -0.92]; intensity: 2; color: "#91d7ff" }
+  layer fire: light { type: directional; at: [-0.4, 1, -0.5]; intensity: 1.7; color: "#ff6936" }
+  layer bounce: light { type: ambient; intensity: 0.045 }
+  layer core: mesh {
+    at: center; w: 180; h: 180; shape: "sphere"; detail: 96; fill: "#364859"; shine: 0.7; shininess: 24
+  }
+  layer sparks: particles {
+    seed: 14; space: "3d"; blend: screen
+    emit: { shape: box, at: [960, 402, 150], w: 1840, h: 780, rate: 130 }
+    init: { angle: 84, angleSpread: 40, speed: 44, speedSpread: 24, size: 5, sizeSpread: 4, life: 3, color: "#ffb67a" }
+    forces: { turbulence: 34, drag: 0.16 }
+    over_life: { opacity: keys{ 0: 0; 0.15: 0.72; 1: 0 } }
+    sprite: glow
+  }
+  layer print: adjustment {
+    filter: [halation(0.54, 20, 0.56, "#ff8239"), vignette(0.74), grain(0.16, 1.3, 0.04)]
+  }
+  layer black: solid {
+    at: center; w: 1920; h: 804; space: screen; fill: "#000000"
+    opacity: keys{ 0s: 1; 0.55s: 0 ease outSine; 4.35s: 0; 4.9s: 1 ease inOutSine }
+  }
 }
