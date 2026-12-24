@@ -1,0 +1,60 @@
+heddle "0.47"
+using "parts.heddle"
+
+scene "Flight" {
+  canvas: 1920x804
+  fps: 24
+  duration: 4s
+  background: "#050403"
+  render: realtime
+  fog: { density: 0.07; forward: 0.7; color: "#a9a39a" }
+  # where the arrow is: fast, then slow as it enters the first ring, then very fast through the rest
+  let fly = keys { 0s: -700; 0.5s: -60 ease outCubic; 2.2s: 260; 4s: 6600 ease inCubic }
+  cameras { camera main { focalLength: 30; x: 250; y: -50; z: eye(fly - 420); pointAt: [0, 0, fly + 330]; fstop: 2; units: 3; focusOn: [0, 0, fly + 60]; shutter: 180 } }
+  # A lamp's z runs the other way from a mesh's: minus is away from us.
+  lights {
+    light dawn { type: spot; at: [160, -330, -7300]; pointAt: [0, 160, 0]; cone: 22; color: "#ffc98a"; intensity: 1.5; size: 120 }
+    light moon { type: spot; at: [-460, -820, 520]; pointAt: [0, 60, -400]; cone: 44; color: "#8fb0d8"; intensity: 2.6; size: 60 }
+    light fire1 { type: point; at: [560, 200, -900]; color: "#ff7426"; intensity: 0.05; size: 30 }
+    light fire2 { type: point; at: [-560, 200, -2600]; color: "#ff7426"; intensity: 0.25; size: 30 }
+  }
+
+  layer floor: mesh { shape: "plane"; at: center; w: 24000; h: 24000; transform: { y: 330; z: 4000; rotateX: 90 }
+    material: { like: "concrete"; base: "#2c2824"; rough: 0.35; coat: 0.8; coatRough: 0.12 } }
+  use Axe(z: 0) as axe1
+  use Axe(z: 520) as axe2
+  use Axe(z: 1040) as axe3
+  use Axe(z: 1560) as axe4
+  use Axe(z: 2080) as axe5
+  use Axe(z: 2600) as axe6
+  use Axe(z: 3120) as axe7
+  use Axe(z: 3640) as axe8
+  use Axe(z: 4160) as axe9
+  use Axe(z: 4680) as axe10
+  use Axe(z: 5200) as axe11
+  use Axe(z: 5720) as axe12
+  use Column(x: -640, z: 100) as cl1
+  use Column(x: 640, z: 100) as cr1
+  use Column(x: -640, z: 1400) as cl2
+  use Column(x: 640, z: 1400) as cr2
+  use Column(x: -640, z: 2700) as cl3
+  use Column(x: 640, z: 2700) as cr3
+  use Column(x: -640, z: 4000) as cl4
+  use Column(x: 640, z: 4000) as cr4
+  use Column(x: -640, z: 5300) as cl5
+  use Column(x: 640, z: 5300) as cr5
+  layer wall: mesh { at: center; w: fit(3000); h: fit(3000); material: { like: "concrete"; base: "#5a4636"; size: 700 }; csgRes: 48
+    transform: { y: -700; z: 7000 }
+    csg: [{ shape: "box"; size: [1.9, 0.9, 0.1] }, { shape: "box"; at: [0, -0.36, 0]; size: [0.3, 0.5, 1]; op: "subtract" }] }
+  layer sky: mesh { shape: "plane"; at: center; w: 2600; h: 2600; transform: { y: -60; z: 7700 }
+    material: { base: "#000000"; glow: 1.6; glowColor: "#ffd2a0" } }
+  layer left: mesh { shape: "plane"; at: center; w: 24000; h: 24000; transform: { x: -1150; z: 4000; rotateY: 90 }; material: { like: "concrete"; base: "#4a382b"; size: 700 } }
+  layer right: mesh { shape: "plane"; at: center; w: 24000; h: 24000; transform: { x: 1150; z: 4000; rotateY: 90 }; material: { like: "concrete"; base: "#4a382b"; size: 700 } }
+  layer roof: mesh { shape: "plane"; at: center; w: 24000; h: 24000; transform: { y: -900; z: 4000; rotateX: 90 }; material: { base: "#120d0a"; rough: 0.9 } }
+
+  layer shot: group3d { transform: { z: fly; rotate: t * 200 } use Arrow() as arrow }
+  layer thread: mesh { shape: "lathe"; detail: 10; at: center; w: fit(4000); h: fit(4000); material: goldThread; transform: { z: fly - 4125; rotateX: 90 }; profile: [[0, -1], [0.00055, -1], [0.00055, 1], [0, 1]] }
+  layer look: adjustment {
+    filter: [grade(contrast: 1.2, sat: 0.86, lift: -0.02), glow(40, 0.25, 0.8), vignette(0.35), grain(0.05)]
+  }
+}

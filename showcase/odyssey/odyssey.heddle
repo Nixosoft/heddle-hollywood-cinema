@@ -1,0 +1,96 @@
+heddle "0.47"
+// @category showcase
+// @features 3D, materials, fog, cameras, lights, human bodies, particles, text3d, scene imports, procedural-audio, mix
+// @description A 64 second trailer after Homer: Penelope's gold thread runs from the loom to the arrow to the title, past the wooden horse, the Cyclops, the river of the dead and Poseidon in the storm. Every shot is its own 3D scene.
+
+# ODYSSEY, a trailer. After Homer.
+#
+#   She weaves             1 s   Penelope at the loom; a gold thread leaves her hand
+#   and undoes it          6 s   by night the gold is pulled out again
+#   The war               10 s   the wooden horse rolls into the city
+#   The way home          15 s   one ship on a wine-dark sea
+#   The Cyclops           20 s   an eye opens, as large as a man
+#   The dead              26 s   a river, and a light at the end of it
+#   The god               32 s   three points come up out of the storm, and then what is holding them
+#   All of it at once     43 s   six half-second shots, and black
+#   One arrow             48 s   Odysseus, his bow, and twelve bronze axes with the gold thread flying behind the arrow
+#   The name              56 s   the thread is woven through it, and pulled out
+#
+# This file is only the cut: which shot plays when, and how loud each part of the sound is. Every shot is its own scene
+# in its own file. The people, the ship, the horse and the god are in parts.heddle, because more than one shot needs them.
+
+import { scene as Loom } from "loom.heddle"
+import { scene as Weft } from "weft.heddle"
+import { scene as Cards } from "cards.heddle"
+import { scene as Horse } from "horse.heddle"
+import { scene as Crossing } from "crossing.heddle"
+import { scene as Cyclops } from "cyclops.heddle"
+import { scene as River } from "river.heddle"
+import { scene as Storm } from "storm.heddle"
+import { scene as Deck } from "deck.heddle"
+import { scene as CutWheel } from "cut-wheel.heddle"
+import { scene as CutEye } from "cut-eye.heddle"
+import { scene as CutSouls } from "cut-souls.heddle"
+import { scene as CutOars } from "cut-oars.heddle"
+import { scene as CutGod } from "cut-god.heddle"
+import { scene as CutTrident } from "cut-trident.heddle"
+import { scene as Archer } from "archer.heddle"
+import { scene as Flight } from "flight.heddle"
+import { scene as Title } from "title.heddle"
+
+# ---- change these: how loud each part of the sound is ----
+let music = 0dB      # the score
+let world = 0dB      # sea, fire, wind, wood
+let hits = 0dB       # the falling captions, the thunder, the bronze
+
+scene "Odyssey" {
+  canvas: 1920x804
+  fps: 24
+  duration: 64s
+  background: "#000000"
+
+  # ---- the sound: three files, written in score.heddle, world.heddle and hits.heddle ----
+  audio {
+    rate: 48000; channels: 2
+    bus "music" { gain: music * 9dB; duck: { by: "hits", amount: -5dB, threshold: -16dB, attack: 5ms, release: 500ms } }
+    bus "world" { gain: world * 9dB }
+    bus "hits" { gain: hits * 9dB }
+    master { loudness: streaming; truePeak: -1dBTP; limiter: true }
+  }
+  layer score: audio { src: "assets/sound/score.flac"; for: 64s; bus: "music" }
+  layer worldSound: audio { src: "assets/sound/world.flac"; for: 64s; bus: "world" }
+  layer hitSound: audio { src: "assets/sound/hits.flac"; for: 64s; bus: "hits" }
+
+  # ---- the picture. The music runs at 120 beats a minute, so one beat is half a second and one bar is two. ----
+  use Loom() as loom { from: 1s; for: 4s; in: fade over 1.2s }
+  use Cards() as card1 { from: 5s; for: 1s; remap: t }
+  use Weft() as weft { from: 6s; for: 3s }
+  use Cards() as card2 { from: 9s; for: 1s; remap: t + 1 }
+  use Horse() as horse { from: 10s; for: 4s }
+  use Cards() as card3 { from: 14s; for: 1s; remap: t + 2 }
+  use Crossing() as crossing { from: 15s; for: 4s }
+  use Cards() as card4 { from: 19s; for: 1s; remap: t + 3 }
+  use Cyclops() as cyclops { from: 20s; for: 5s }
+  use Cards() as card5 { from: 25s; for: 1s; remap: t + 4 }
+  use River() as river { from: 26s; for: 5s }
+  use Cards() as card6 { from: 31s; for: 1s; remap: t + 5 }
+  # the storm: the trident comes up, the men pull, the god comes up, and then we look up at him from the deck
+  use Storm() as stormA { from: 32s; for: 3s; remap: t }
+  use CutOars() as pullHard { from: 35s; for: 1s }
+  use Storm() as stormB { from: 36s; for: 4s; remap: t + 4 }
+  use Deck() as deck { from: 40s; for: 2s }
+  use Cards() as card7 { from: 42s; for: 1s; remap: t + 6 }
+  use CutWheel() as cutWheel { from: 43s; for: 0.5s }
+  use CutEye() as cutEye { from: 43.5s; for: 0.5s }
+  use CutSouls() as cutSouls { from: 44s; for: 0.5s }
+  use Weft() as cutWeft { from: 44.5s; for: 0.5s; remap: 1.2 + t * 1.6 }
+  use CutOars() as cutOars { from: 45s; for: 0.5s; remap: t + 0.5 }
+  use CutGod() as cutGod { from: 45.5s; for: 0.5s }
+  use CutTrident() as cutTrident { from: 46s; for: 1s }
+  use Cards() as card8 { from: 48s; for: 1s; remap: t + 7 }
+  use Archer() as archer { from: 49s; for: 3s }
+  use Flight() as flight { from: 52s; for: 4s }
+  use Title() as title { from: 56s; for: 8s }
+  # the arrow flies into the light of the door
+  layer white: solid { from: 55.4s; for: 1.2s; fill: "#ffe9c8"; opacity: keys { 0s: 0; 0.55s: 1 ease inCubic; 0.65s: 1; 1.2s: 0 ease outCubic } }
+}

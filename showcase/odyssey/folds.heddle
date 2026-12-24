@@ -1,0 +1,32 @@
+heddle "0.47"
+# The folds of a hanging cloth, as heights: white stands out, black goes in. They are soft at the top and deep at the hem.
+scene "Folds" { canvas: 1024x1024
+  background: "#000000"
+  duration: 1s
+  layer stripes: group { filter: [turbulentDisplace(26, 420, 2), blur(14)]
+    layer b0: shape.rect { at: [20, -90]; w: 19; h: 1200; fill: "#ffffff"; opacity: 0.84 }
+    layer b1: shape.rect { at: [58, -90]; w: 16; h: 1200; fill: "#ffffff"; opacity: 0.75 }
+    layer b2: shape.rect { at: [107, -90]; w: 29; h: 1200; fill: "#ffffff"; opacity: 0.79 }
+    layer b3: shape.rect { at: [170, -90]; w: 29; h: 1200; fill: "#ffffff"; opacity: 0.63 }
+    layer b4: shape.rect { at: [215, -90]; w: 12; h: 1200; fill: "#ffffff"; opacity: 0.96 }
+    layer b5: shape.rect { at: [256, -90]; w: 26; h: 1200; fill: "#ffffff"; opacity: 0.70 }
+    layer b6: shape.rect { at: [304, -90]; w: 18; h: 1200; fill: "#ffffff"; opacity: 0.68 }
+    layer b7: shape.rect { at: [352, -90]; w: 26; h: 1200; fill: "#ffffff"; opacity: 0.82 }
+    layer b8: shape.rect { at: [410, -90]; w: 28; h: 1200; fill: "#ffffff"; opacity: 0.79 }
+    layer b9: shape.rect { at: [458, -90]; w: 16; h: 1200; fill: "#ffffff"; opacity: 0.69 }
+    layer b10: shape.rect { at: [494, -90]; w: 16; h: 1200; fill: "#ffffff"; opacity: 0.95 }
+    layer b11: shape.rect { at: [540, -90]; w: 27; h: 1200; fill: "#ffffff"; opacity: 0.76 }
+    layer b12: shape.rect { at: [583, -90]; w: 12; h: 1200; fill: "#ffffff"; opacity: 0.87 }
+    layer b13: shape.rect { at: [611, -90]; w: 14; h: 1200; fill: "#ffffff"; opacity: 0.66 }
+    layer b14: shape.rect { at: [658, -90]; w: 29; h: 1200; fill: "#ffffff"; opacity: 0.62 }
+    layer b15: shape.rect { at: [702, -90]; w: 12; h: 1200; fill: "#ffffff"; opacity: 0.93 }
+    layer b16: shape.rect { at: [738, -90]; w: 20; h: 1200; fill: "#ffffff"; opacity: 0.79 }
+    layer b17: shape.rect { at: [784, -90]; w: 23; h: 1200; fill: "#ffffff"; opacity: 0.89 }
+    layer b18: shape.rect { at: [836, -90]; w: 24; h: 1200; fill: "#ffffff"; opacity: 0.76 }
+    layer b19: shape.rect { at: [893, -90]; w: 29; h: 1200; fill: "#ffffff"; opacity: 0.78 }
+    layer b20: shape.rect { at: [941, -90]; w: 16; h: 1200; fill: "#ffffff"; opacity: 0.95 }
+    layer b21: shape.rect { at: [974, -90]; w: 15; h: 1200; fill: "#ffffff"; opacity: 0.61 }
+    layer b22: shape.rect { at: [1018, -90]; w: 26; h: 1200; fill: "#ffffff"; opacity: 0.69 }
+  }
+  layer soft: solid { fill: "linear-gradient(0deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.72) 12%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0.3) 62%, rgba(0,0,0,0) 86%)" }
+}

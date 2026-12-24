@@ -1,0 +1,27 @@
+heddle "0.47"
+using "parts.heddle"
+
+# Half a second: the dead, close, and every light rises.
+scene "CutSouls" {
+  canvas: 1920x804
+  fps: 24
+  duration: 1s
+  background: "#010203"
+  render: realtime
+  fog: { density: 0.06; forward: 0.5; color: "#a9bccb" }
+  cameras { camera main { focalLength: 50; x: 40 + 60 * t; y: 150; z: eye(-560 + 90 * t); pointAt: [80, 105, 300]; fstop: 2; units: 3; focusOn: [-60, 110, 120] } }
+  lights {
+    light gate { type: spot; at: [420, -260, -5300]; pointAt: [100, 200, 0]; cone: 36; color: "#a8c4dc"; intensity: 1.7; size: 60 }
+    light own { type: point; at: [-96, 150 - 90 * t, -20]; color: "#ff9c48"; intensity: 0.08; size: 8 }
+  }
+  layer mist: solid { space: screen; fill: "radial-gradient(ellipse at 58% 46%, #3f5364 0%, #16212b 32%, #04070a 70%)" }
+  layer water: mesh { shape: "plane"; at: center; w: 40000; h: 40000; transform: { y: 260; z: 0; rotateX: 90 }; material: { base: "#030507"; rough: 0.05; specular: 1; pattern: "water"; bumps: 0.10; size: 900 } }
+  use Soul(x: -60, z: 120, lean: 3, turn: -30) as a
+  use Soul(x: 230, z: 260, lean: -4, turn: 20) as b
+  use Soul(x: -330, z: 420, lean: 2, turn: 16) as c
+  use Soul(x: 470, z: 560, lean: 4, turn: -20) as d
+  use Soul(x: 60, z: 760, lean: -2, turn: 10) as f
+  use Soul(x: -620, z: 900, lean: 1, turn: 30) as g
+  use Soul(x: 820, z: 980, lean: -3, turn: 0) as h
+  layer look: adjustment { filter: [grade(contrast: 1.25, sat: 0.9, lift: -0.045), glow(30, 0.6, 0.65), vignette(0.55), grain(0.05)] }
+}

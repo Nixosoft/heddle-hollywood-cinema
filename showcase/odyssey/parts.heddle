@@ -1,0 +1,341 @@
+heddle "0.47"
+# THE PARTS. Everything that more than one shot needs: the people, the ship, the horse, the god, the arrow, the axes.
+# A shot takes them in with  using "parts.heddle"  and places them with  use Ship() as s.
+
+let fit = fn(r) => r / 0.45
+let eye = fn(z) => z + 925
+let wool = { like: "cotton"; base: "#b9a68a"; rough: 0.9; fuzz: 0.8; fuzzColor: "#fff0d8" }
+let goldThread = { like: "gold"; rough: 0.25; glow: 0.6; glowColor: "#ffb040" }
+# the picture in the cloth
+let story = "assets/tapestry.png"
+# Penelope: a human body in a pose made with "heddle rig", in a long pleated dress, her hair pinned up with a gold band.
+let linen = { base: "#b9b2a4"; rough: 0.92; fuzz: 0.5; fuzzColor: "#ffe6c0"; pattern: "fabric"; size: 18; bumps: 0.3 }
+let darkHair = { base: "#140a06"; rough: 0.45; fuzz: 0.25; fuzzColor: "#a8683a" }
+let yarnPicture = "assets/ply.png"     # the twist of the yarn, drawn in ply.heddle
+let goldYarn = { like: "gold"; rough: 0.34; glow: 0.12; glowColor: "#ffb040"; bump: yarnPicture; bumps: 1.2; size: 44; turn: 70deg }
+let redWool = { like: "velvet"; base: "#8a141c"; rough: 0.9; fuzz: 0.8; fuzzColor: "#ff8a60"; bump: yarnPicture; bumps: 1.5; size: 44; turn: 70deg }
+let planks = { like: "oak"; base: "#7a5636"; second: "#2c1a0e"; pattern: "planks"; size: 300; rough: 0.7; bumps: 0.9 }
+# A Greek galley: a long low hull, a curled stern, one mast, one square sail and two rows of oars that pull together.
+let sailCloth = "assets/sail.png"
+# one seated rower, built from balls that melt into each other; he faces the stern and pulls toward his chest
+let rowerShape = [
+  { shape: "sphere"; at: [0.05, -0.75, 0]; r: 0.29 },
+  { shape: "sphere"; at: [-0.02, -0.42, 0]; r: 0.25; smooth: 0.18 },
+  { shape: "sphere"; at: [-0.08, -0.08, 0]; r: 0.3; smooth: 0.18 },
+  { shape: "sphere"; at: [-0.14, 0.2, 0.22]; r: 0.16; smooth: 0.14 },
+  { shape: "sphere"; at: [-0.14, 0.2, -0.22]; r: 0.16; smooth: 0.14 },
+  { shape: "sphere"; at: [-0.19, 0.37, 0]; r: 0.11; smooth: 0.12 },
+  { shape: "sphere"; at: [-0.24, 0.61, 0]; r: 0.19; smooth: 0.05 },
+  { shape: "sphere"; at: [-0.31, 0.06, 0.33]; r: 0.105; smooth: 0.08 },
+  { shape: "sphere"; at: [-0.46, -0.03, 0.34]; r: 0.095; smooth: 0.08 },
+  { shape: "sphere"; at: [-0.6, -0.09, 0.3]; r: 0.088; smooth: 0.08 },
+  { shape: "sphere"; at: [-0.72, -0.12, 0.25]; r: 0.082; smooth: 0.08 },
+  { shape: "sphere"; at: [-0.83, -0.14, 0.19]; r: 0.08; smooth: 0.08 },
+  { shape: "sphere"; at: [-0.16, -0.74, 0.16]; r: 0.18; smooth: 0.1 },
+  { shape: "sphere"; at: [-0.36, -0.69, 0.18]; r: 0.155; smooth: 0.1 },
+  { shape: "sphere"; at: [-0.54, -0.65, 0.18]; r: 0.14; smooth: 0.1 },
+  { shape: "sphere"; at: [-0.68, -0.62, 0.18]; r: 0.13; smooth: 0.1 },
+  { shape: "sphere"; at: [-0.31, 0.06, -0.33]; r: 0.105; smooth: 0.08 },
+  { shape: "sphere"; at: [-0.46, -0.03, -0.34]; r: 0.095; smooth: 0.08 },
+  { shape: "sphere"; at: [-0.6, -0.09, -0.3]; r: 0.088; smooth: 0.08 },
+  { shape: "sphere"; at: [-0.72, -0.12, -0.25]; r: 0.082; smooth: 0.08 },
+  { shape: "sphere"; at: [-0.83, -0.14, -0.19]; r: 0.08; smooth: 0.08 },
+  { shape: "sphere"; at: [-0.16, -0.74, -0.16]; r: 0.18; smooth: 0.1 },
+  { shape: "sphere"; at: [-0.36, -0.69, -0.18]; r: 0.155; smooth: 0.1 },
+  { shape: "sphere"; at: [-0.54, -0.65, -0.18]; r: 0.14; smooth: 0.1 },
+  { shape: "sphere"; at: [-0.68, -0.62, -0.18]; r: 0.13; smooth: 0.1 }
+]
+let irisPicture = "assets/iris.png"
+let hide = { like: "leather"; base: "#5b4a3c"; second: "#1d1510"; size: 330; bumps: 1.3; rough: 0.5; coat: 0.35; coatRough: 0.35 }
+# ---- change these ----
+let waterY = 260          # the height of the water (down is plus)
+let lamp   = "#ff9c48"    # the colour of the small lights
+let bronze = { like: "bronze"; base: "#a06c38"; rough: 0.28; pattern: "hammered"; bumps: 0.07; size: 26 }
+let wetHair = { base: "#141b1c"; rough: 0.35; pattern: "wood"; second: "#070b0c"; size: 9; turn: 90; bumps: 1.5 }
+let seaBronze = { like: "gold"; base: "#9a6a34"; rough: 0.35; pattern: "hammered"; bumps: 0.5; size: 40 }
+# One lock of wet hair: balls that melt together along a curve, from the crown over the side of the head to the shoulder.
+# The tiny ball on the other side keeps the middle of the piece on the axis of the head, so copies can turn around it.
+let lockLong = [{ shape: "sphere"; at: [0.20, 1.24, 0.00]; r: 0.20 }, { shape: "sphere"; at: [0.43, 1.20, 0.00]; r: 0.21; smooth: 0.13 }, { shape: "sphere"; at: [0.65, 1.13, 0.00]; r: 0.22; smooth: 0.13 }, { shape: "sphere"; at: [0.83, 0.96, -0.00]; r: 0.23; smooth: 0.14 },
+  { shape: "sphere"; at: [0.95, 0.74, 0.00]; r: 0.23; smooth: 0.14 }, { shape: "sphere"; at: [0.99, 0.51, 0.02]; r: 0.22; smooth: 0.13 }, { shape: "sphere"; at: [1.00, 0.29, 0.05]; r: 0.21; smooth: 0.13 }, { shape: "sphere"; at: [1.00, 0.07, 0.10]; r: 0.20; smooth: 0.12 },
+  { shape: "sphere"; at: [1.00, -0.14, 0.14]; r: 0.20; smooth: 0.12 }, { shape: "sphere"; at: [1.03, -0.34, 0.15]; r: 0.19; smooth: 0.12 }, { shape: "sphere"; at: [1.08, -0.53, 0.15]; r: 0.18; smooth: 0.11 }, { shape: "sphere"; at: [1.14, -0.70, 0.12]; r: 0.17; smooth: 0.10 },
+  { shape: "sphere"; at: [1.22, -0.85, 0.08]; r: 0.16; smooth: 0.10 }, { shape: "sphere"; at: [1.29, -0.98, 0.04]; r: 0.15; smooth: 0.09 }, { shape: "sphere"; at: [1.35, -1.11, 0.00]; r: 0.13; smooth: 0.08 }, { shape: "sphere"; at: [1.40, -1.24, -0.03]; r: 0.12; smooth: 0.07 },
+  { shape: "sphere"; at: [1.44, -1.35, -0.06]; r: 0.11; smooth: 0.07 }, { shape: "sphere"; at: [1.48, -1.46, -0.09]; r: 0.10; smooth: 0.06 }, { shape: "sphere"; at: [-1.53, -1.45, 0]; r: 0.08 }]
+let lockBeard = [{ shape: "sphere"; at: [0.62, 0.55, 0.00]; r: 0.20 }, { shape: "sphere"; at: [0.77, 0.38, -0.00]; r: 0.21; smooth: 0.13 }, { shape: "sphere"; at: [0.89, 0.18, 0.01]; r: 0.22; smooth: 0.13 }, { shape: "sphere"; at: [0.92, -0.04, 0.03]; r: 0.21; smooth: 0.12 },
+  { shape: "sphere"; at: [0.92, -0.25, 0.05]; r: 0.19; smooth: 0.11 }, { shape: "sphere"; at: [0.91, -0.43, 0.06]; r: 0.17; smooth: 0.10 }, { shape: "sphere"; at: [0.88, -0.59, 0.06]; r: 0.15; smooth: 0.09 }, { shape: "sphere"; at: [0.85, -0.73, 0.04]; r: 0.13; smooth: 0.08 },
+  { shape: "sphere"; at: [0.81, -0.86, 0.01]; r: 0.12; smooth: 0.07 }, { shape: "sphere"; at: [0.78, -0.97, -0.01]; r: 0.11; smooth: 0.06 }, { shape: "sphere"; at: [0.75, -1.07, -0.03]; r: 0.09; smooth: 0.06 }, { shape: "sphere"; at: [-1.05, 0, 0]; r: 0.08 }]
+let letterBronze = { like: "bronze"; base: "#b07a42"; rough: 0.3; pattern: "hammered"; bumps: 0.06; size: 40 }
+
+# One half of the warp: upright threads. The loom swings the two halves past each other.
+component Warp(x = 0, z = 0, woolLook = wool) {
+  layer threads: mesh { shape: "lathe"; detail: 8; at: center; w: fit(620); h: fit(620); material: woolLook
+    profile: [[0, -1], [0.0045, -1], [0.0045, 1], [0, 1]]
+    array: { count: 61, offset: [0.034, 0, 0] }
+    transform: { x: x; y: -60; z: z } }
+}
+
+component Penelope(linenLook = linen, hairLook = darkHair) {
+  layer body: model { src: "assets/man_weaver.glb"; at: center; w: fit(270); h: fit(270); material: { base: "#a87454"; rough: 0.5 } }
+  layer clothes: group3d { transform: { z: 62 }
+    layer dress: mesh { shape: "lathe"; detail: 256; at: center; w: fit(233); h: fit(233); transform: { y: 42 }; material: linenLook; displace: "assets/folds.png"; displaceScale: 0.04
+      profile: [[0.6, -1], [0.55, -0.8], [0.5, -0.55], [0.45, -0.3], [0.4, -0.08], [0.365, 0.12], [0.31, 0.27], [0.25, 0.37], [0.245, 0.42], [0.265, 0.5], [0.275, 0.6], [0.285, 0.7], [0.285, 0.8], [0.27, 0.88], [0.22, 0.95], [0.15, 0.99], [0.12, 1]] }
+    layer belt: mesh { shape: "lathe"; detail: 96; at: center; w: fit(56); h: fit(56); transform: { y: -38 }; material: "gold"; profile: [[0.98, -0.09], [1.03, -0.06], [1.03, 0.06], [0.98, 0.09]] }
+  }
+  layer hair: mesh { at: center; w: fit(60); h: fit(60); csgRes: 90; transform: { y: -230; z: 81 }; material: hairLook
+    csg: [
+      { shape: "sphere"; at: [0, 0.12, 0.26]; r: 0.62 }, { shape: "sphere"; at: [0, -0.24, -0.02]; r: 0.42; smooth: 0.2 },
+      { shape: "sphere"; at: [0, -0.04, -0.6]; r: 0.34; smooth: 0.12 }
+    ] }
+  # combed strands: one thin ring, turned 44 times about the line from her brow to the knot
+  layer combed: group3d { transform: { y: -235; z: 67; rotateX: -10 }
+    layer strands: mesh { at: center; w: fit(43.5); h: fit(43.5); csgRes: 110; transform: { rotateY: 90 }; material: hairLook; csg: [{ shape: "torus"; at: [0, 0, 0]; major: 1; r: 0.05 }]; array: { count: 34; offset: [0, 0, 0]; twist: 5.3deg; axis: "x" } } }
+  layer knot: mesh { at: center; w: fit(22.5); h: fit(22.5); csgRes: 90; transform: { y: -235; z: 118; rotateY: 20; rotate: 24 }; material: hairLook; csg: [{ shape: "torus"; at: [0, 0, 0]; major: 1; r: 0.09 }]; array: { count: 17; offset: [0, 0, 0]; twist: 10.6deg; axis: "x" } }
+  layer band: mesh { at: center; w: fit(45); h: fit(45); csgRes: 90; transform: { y: -238; z: 62; rotateX: 30 }; material: "gold"; csg: [{ shape: "torus"; axis: "y"; at: [0, 0, 0]; major: 1; r: 0.05 }] }
+}
+
+# One row of weft: half rings that pass in front of one warp thread and behind the next.
+# "n" is how many half rings are there: count it down and the thread is pulled out.
+component Row(y = 0, n = 16, side = 1, tone = redWool) {
+  # an array is scaled to fit its box again, so the box has to grow with the number of copies
+  let span = fn(k) => sqrt(((k - 1) * 1.4967 + 0.898) * ((k - 1) * 1.4967 + 0.898) + 0.2) * 46.77
+  let k = max(1, floor(n))
+  layer over: mesh { at: center; w: fit(span(k)); h: fit(span(k)); csgRes: 40; material: tone; opacity: n >= 1 ? 1 : 0
+    transform: { x: -1120 + (k - 1) * 70 + (side > 0 ? 0 : 70); y: y; z: -11 }
+    csg: [{ shape: "torus"; major: 1; r: 0.2 }, { shape: "box"; at: [0, 0, -1]; size: [4, 2, 2]; op: "subtract" }]
+    array: { count: k; offset: [2.993, 0, 0] } }
+  layer under: mesh { at: center; w: fit(span(k)); h: fit(span(k)); csgRes: 40; material: tone; opacity: n >= 1 ? 1 : 0
+    transform: { x: -1120 + (k - 1) * 70 + (side > 0 ? 70 : 0); y: y; z: 11 }
+    csg: [{ shape: "torus"; major: 1; r: 0.2 }, { shape: "box"; at: [0, 0, 1]; size: [4, 2, 2]; op: "subtract" }]
+    array: { count: k; offset: [2.993, 0, 0] } }
+}
+
+# The wooden horse, 1400 high: sawn boards for the body, legs, mane and tail, on a cart with four wheels.
+component Horse(roll = 0, planksLook = planks) {
+  layer body: mesh { shape: "extrude"; at: center; w: fit(734); h: fit(734); depth: 0.3; material: planksLook
+    points: [[-0.640,-0.152], [-0.580,-0.098], [-0.500,-0.082], [-0.360,-0.112], [-0.190,-0.128], [-0.060,-0.112], [0.040,-0.062], [0.120,0.057], [0.200,0.208], [0.280,0.327], [0.330,0.378], [0.355,0.477], [0.395,0.388], [0.460,0.332], [0.540,0.237], [0.620,0.148], [0.665,0.102], [0.670,0.037], [0.635,-0.003], [0.580,0.003], [0.530,0.037], [0.460,0.088], [0.415,0.092], [0.390,0.018], [0.360,-0.122], [0.345,-0.253], [0.310,-0.362], [0.240,-0.432], [0.080,-0.468], [-0.140,-0.478], [-0.320,-0.453], [-0.480,-0.402], [-0.600,-0.362], [-0.665,-0.273], [-0.670,-0.203]]
+    transform: { x: 140; y: -252; z: 0 } }
+  layer mane: mesh { shape: "extrude"; at: center; w: fit(329); h: fit(329); depth: 0.07; material: planksLook
+    points: [[-0.185,-0.270], [-0.115,-0.170], [-0.035,-0.030], [0.045,0.110], [0.125,0.225], [0.175,0.270], [0.185,0.200], [0.115,0.130], [0.035,0.000], [-0.045,-0.140], [-0.105,-0.240]]
+    transform: { x: 285; y: -420; z: 0 } }
+  layer tail: mesh { shape: "extrude"; at: center; w: fit(247); h: fit(247); depth: 0.09; material: planksLook
+    points: [[0.078,0.230], [0.017,0.210], [-0.052,0.110], [-0.078,-0.050], [-0.052,-0.230], [-0.022,-0.230], [-0.022,-0.050], [0.003,0.090], [0.057,0.160]]
+    transform: { x: -578; y: 110; z: 0 } }
+  layer foreNear: mesh { shape: "extrude"; at: center; w: fit(344); h: fit(344); depth: 0.12; material: planksLook
+    points: [[-0.095,0.325], [0.095,0.325], [0.075,0.155], [0.040,0.015], [0.055,-0.045], [0.025,-0.225], [0.075,-0.325], [-0.085,-0.325], [-0.055,-0.225], [-0.045,-0.045], [-0.065,0.015]]
+    transform: { x: 355; y: 375; z: -130 } }
+  layer foreFar: mesh { shape: "extrude"; at: center; w: fit(344); h: fit(344); depth: 0.12; material: planksLook
+    points: [[-0.095,0.325], [0.095,0.325], [0.075,0.155], [0.040,0.015], [0.055,-0.045], [0.025,-0.225], [0.075,-0.325], [-0.085,-0.325], [-0.055,-0.225], [-0.045,-0.045], [-0.065,0.015]]
+    transform: { x: 355; y: 375; z: 130 } }
+  layer hindNear: mesh { shape: "extrude"; at: center; w: fit(410); h: fit(410); depth: 0.13; material: planksLook
+    points: [[-0.140,0.380], [0.140,0.320], [0.110,0.140], [0.020,-0.000], [-0.005,-0.100], [-0.020,-0.280], [0.040,-0.380], [-0.120,-0.380], [-0.100,-0.260], [-0.095,-0.100], [-0.050,0.020], [-0.120,0.180]]
+    transform: { x: -380; y: 320; z: -130 } }
+  layer hindFar: mesh { shape: "extrude"; at: center; w: fit(410); h: fit(410); depth: 0.13; material: planksLook
+    points: [[-0.140,0.380], [0.140,0.320], [0.110,0.140], [0.020,-0.000], [-0.005,-0.100], [-0.020,-0.280], [0.040,-0.380], [-0.120,-0.380], [-0.100,-0.260], [-0.095,-0.100], [-0.050,0.020], [-0.120,0.180]]
+    transform: { x: -380; y: 320; z: 130 } }
+  layer cart: mesh { at: center; w: fit(700); h: fit(700); material: planksLook; transform: { y: 740 }
+    csg: [{ shape: "box"; size: [1.86, 0.1, 0.62] }]; csgRes: 64 }
+  layer wheelA: mesh { shape: "cylinder"; detail: 40; at: center; w: 330; h: 330; material: planksLook; transform: { x: -470; y: 830; z: -260; rotateX: 90; rotate: roll } }
+  layer wheelB: mesh { shape: "cylinder"; detail: 40; at: center; w: 330; h: 330; material: planksLook; transform: { x: 470; y: 830; z: -260; rotateX: 90; rotate: roll } }
+}
+
+# Troy: square towers with teeth on top and fire in the windows
+component Tower(tall = 900) {
+  layer block: mesh { at: center; w: fit(tall * 0.56); h: fit(tall * 0.56); csgRes: 110; transform: { y: 0 - tall / 2 }; material: { like: "concrete"; pattern: "bricks"; base: "#1c1410"; second: "#0d0806"; size: 260; rough: 0.9 }
+    csg: [{ shape: "box"; size: [0.62, 1.8, 0.62] }, { shape: "box"; at: [0, 0.8, 0]; size: [0.74, 0.2, 0.74] },
+      { shape: "box"; at: [-0.3, 0.95, 0]; size: [0.13, 0.12, 0.74] }, { shape: "box"; at: [-0.1, 0.95, 0]; size: [0.11, 0.12, 0.74] }, { shape: "box"; at: [0.1, 0.95, 0]; size: [0.11, 0.12, 0.74] }, { shape: "box"; at: [0.3, 0.95, 0]; size: [0.13, 0.12, 0.74] },
+      { shape: "box"; at: [0, 0.42, -0.3]; size: [0.09, 0.22, 0.16]; op: "subtract" }] }
+  layer window: mesh { shape: "cube"; at: center; w: fit(tall * 0.075); h: fit(tall * 0.075); transform: { y: 0 - tall * 0.71; z: 0 - tall * 0.09 }; material: { base: "#000000"; glow: 2; glowColor: "#ff7a24" } }
+}
+
+# a man of Troy with a torch: he shows how big the horse is
+component Man(x = 0, z = 0, turn = 0, pose = "assets/man_walk.glb") {
+  layer body: model { src: pose; at: center; w: fit(92); h: fit(92); material: { base: "#3a2a1e"; rough: 0.8 }; transform: { x: x; y: 852; z: z; rotateY: turn } }
+  layer torch: mesh { shape: "lathe"; detail: 10; at: center; w: fit(38); h: fit(38); material: { base: "#2a1a10" }; profile: [[0, -1], [0.05, -1], [0.09, 1], [0, 1]]; transform: { x: x + 26; y: 800; z: z - 20; rotate: 12 } }
+  layer flame: mesh { shape: "lathe"; detail: 14; at: center; w: fit(20 + 3 * noise(t * 9 + x)); h: fit(20 + 3 * noise(t * 9 + x)); material: { base: "#000000"; glow: 2; glowColor: "#ff7a1e" }; profile: [[0, -1], [0.4, -0.6], [0.5, -0.2], [0.26, 0.4], [0, 1]]; transform: { x: x + 34; y: 750; z: z - 20 } }
+}
+
+component Ship(row = 0, swing = 38, sailLit = 0, rower = rowerShape, sailPicture = sailCloth) {
+  layer hull: mesh { at: center; w: fit(420); h: fit(420); csgRes: 150; material: { like: "walnut"; pattern: "planks"; base: "#4a2f1c"; second: "#1a0f08"; size: 70; rough: 0.5; bumps: 0.8 }
+    csg: [
+      { shape: "sphere"; at: [0, 1.503, 2.139]; r: 2.746 }, { shape: "sphere"; at: [0, 1.503, -2.139]; r: 2.746; op: "intersect" },
+      { shape: "cylinder"; axis: "z"; at: [0, 2.383, 0]; r: 2.383; height: 4; op: "subtract" }
+    ] }
+  layer stern: mesh { at: center; w: fit(95); h: fit(95); csgRes: 90; transform: { x: -372; y: -110; rotateX: -90 }; material: { like: "walnut"; base: "#4a2f1c"; rough: 0.5 }
+    csg: [{ shape: "torus"; at: [0, 0, 0]; major: 1; r: 0.13 }, { shape: "box"; at: [1, 0, 0.5]; size: [2, 2, 2.2]; op: "subtract" }] }
+  layer mast: mesh { shape: "lathe"; detail: 16; at: center; w: fit(215); h: fit(215); transform: { x: 20; y: -190 }; material: "walnut"; profile: [[0, -1], [0.03, -1], [0.02, 1], [0, 1]] }
+  layer rig: group3d { transform: { x: 26; y: -245; rotateY: swing }
+    layer yard: mesh { shape: "lathe"; detail: 12; at: center; w: fit(235); h: fit(235); transform: { y: -122; rotateX: 90 }; material: "walnut"; profile: [[0, -1], [0.014, -1], [0.026, 0], [0.014, 1], [0, 1]] }
+    layer sail: mesh { at: center; w: fit(250); h: fit(250); csgRes: 110; transform: { x: 40; y: 0 }; material: { base: sailPicture; size: 262; rough: 0.95; glow: sailLit; glowColor: sailPicture }
+      csg: [
+        { shape: "sphere"; at: [-1.55, 0.25, 0]; r: 2 }, { shape: "sphere"; at: [-1.64, 0.25, 0]; r: 2; op: "subtract" },
+        { shape: "box"; at: [0, 0, 0]; size: [2.4, 1.12, 1.9]; op: "intersect" }
+      ] }
+  }
+  # the crew: one seated rower, copied eleven times along each side
+  layer crewNear: mesh { csgRes: 200; at: center; w: fit(292); h: fit(292); material: { base: "#5a3524"; rough: 0.9 }; transform: { x: -14 * sin(row); y: 0; z: -26 }
+    csg: rower; array: { count: 11; offset: [1.68, 0, 0] } }
+  layer crewFar: mesh { csgRes: 200; at: center; w: fit(292); h: fit(292); material: { base: "#5a3524"; rough: 0.9 }; transform: { x: -14 * sin(row); y: 0; z: 26 }
+    csg: rower; array: { count: 11; offset: [1.68, 0, 0] } }
+  layer oarsNear: mesh { shape: "lathe"; detail: 10; at: center; w: fit(300); h: fit(300); material: { base: "#6a4526"; rough: 0.6 }; transform: { x: 0; y: 44; z: -150; rotateX: -62 + 9 * sin(row); rotateY: 14 * cos(row) }
+    profile: [[0, -1], [0.05, -0.98], [0.05, -0.7], [0.012, -0.62], [0.012, 1], [0, 1]]; array: { count: 11; offset: [0.36, 0, 0] } }
+  layer oarsFar: mesh { shape: "lathe"; detail: 10; at: center; w: fit(300); h: fit(300); material: { base: "#6a4526"; rough: 0.6 }; transform: { x: 0; y: 44; z: 150; rotateX: 62 - 9 * sin(row); rotateY: -14 * cos(row) }
+    profile: [[0, -1], [0.05, -0.98], [0.05, -0.7], [0.012, -0.62], [0.012, 1], [0, 1]]; array: { count: 11; offset: [0.36, 0, 0] } }
+}
+
+# The eye of the Cyclops. "open" goes from 0, shut, to 1, wide open; "look" turns it towards the man with the fire.
+component CyclopsEye(open = 1, look = 0, hideLook = hide, picture = irisPicture) {
+  # the eyeball turns as one: a plain white, and in front of it a cap with the bulge of the cornea and the picture
+  layer ball: group3d { transform: { rotateY: 15 * look; rotateX: -7 * look }
+    layer white: mesh { shape: "lathe"; detail: 160; at: center; w: fit(415); h: fit(415); transform: { z: 28; rotateX: -90 }; material: { base: "#a89078"; pattern: "marble"; second: "#96604a"; size: 330; rough: 0.3; coat: 1; coatRough: 0.03 }
+      profile: [[0.0, -0.391], [0.0254, -0.3902], [0.0507, -0.3877], [0.0758, -0.3836], [0.1005, -0.3779], [0.1248, -0.3705], [0.1486, -0.3616], [0.1718, -0.3512], [0.1943, -0.3393], [0.2159, -0.326], [0.2366, -0.3113], [0.2563, -0.2953], [0.275, -0.278], [0.2924, -0.2595], [0.3087, -0.24], [0.3236, -0.2194], [0.3372, -0.198], [0.3493, -0.1756], [0.36, -0.1526], [0.3691, -0.1289], [0.3767, -0.1046], [0.3827, -0.0799], [0.3871, -0.0549], [0.3899, -0.0297], [0.391, -0.0043], [0.3904, 0.0211], [0.3882, 0.0464], [0.3844, 0.0716], [0.3789, 0.0964], [0.3719, 0.1208], [0.3632, 0.1447], [0.3531, 0.168], [0.3414, 0.1905], [0.3283, 0.2123], [0.3138, 0.2332], [0.298, 0.2531], [0.281, 0.2719], [0.2627, 0.2896], [0.2434, 0.306], [0.223, 0.3212], [0.2016, 0.335]] }
+    layer iris: mesh { at: center; w: fit(262); h: fit(262); csgRes: 128; transform: { z: -291 }; material: { base: picture; size: 860; rough: 0.3; coat: 1; coatRough: 0.03 }
+      csg: [{ shape: "sphere"; at: [0, 0, -0.24]; r: 0.6 }, { shape: "box"; at: [0, 0, -0.8]; size: [3, 3, 2]; op: "subtract" }, { shape: "cylinder"; axis: "z"; r: 0.238; height: 2; op: "intersect" }] }
+  }
+  layer lidTop: group3d { transform: { rotateX: 6 - 48 * open }
+    layer skinTop: mesh { at: center; w: fit(541); h: fit(541); material: hideLook; csgRes: 90; transform: { y: -242 }
+      csg: [{ shape: "sphere"; r: 1.1 }, { shape: "box"; at: [0, -1.2, 0]; size: [3, 2.4, 3]; op: "subtract"; smooth: 0.12 }, { shape: "torus"; axis: "y"; at: [0, 0.03, 0]; major: 1.04; r: 0.06; smooth: 0.1 }, { shape: "sphere"; r: 0.93; op: "subtract" }] } }
+  layer lidLow: group3d { transform: { rotateX: 14 * open - 4 }
+    layer skinLow: mesh { at: center; w: fit(541); h: fit(541); material: hideLook; csgRes: 90; transform: { y: 242 }
+      csg: [{ shape: "sphere"; r: 1.1 }, { shape: "box"; at: [0, 1.2, 0]; size: [3, 2.4, 3]; op: "subtract"; smooth: 0.12 }, { shape: "torus"; axis: "y"; at: [0, -0.03, 0]; major: 1.04; r: 0.06; smooth: 0.1 }, { shape: "sphere"; r: 0.93; op: "subtract" }] } }
+  layer face: mesh { at: center; w: fit(2100); h: fit(2100); material: hideLook; csgRes: 120; transform: { z: 40 }
+    csg: [
+      { shape: "box"; size: [3.6, 1.9, 0.4] },
+      { shape: "capsule"; axis: "x"; at: [0, 0.34, 0.12]; r: 0.17; height: 0.9; smooth: 0.25 },
+      { shape: "sphere"; at: [-0.52, -0.42, -0.05]; r: 0.3; smooth: 0.3 },
+      { shape: "sphere"; at: [0.52, -0.42, -0.05]; r: 0.3; smooth: 0.3 },
+      { shape: "sphere"; at: [0, 0, 0.15]; r: 0.205; op: "subtract"; smooth: 0.09 }
+    ] }
+}
+
+# Odysseus: a human body from "heddle rig export", with dark hair, the bronze band he also wears as the archer, and a wool cloak.
+component Hero(bronzeLook = bronze) {
+  layer body: model { src: "assets/man_stand.glb"; at: center; w: fit(150); h: fit(150); material: { base: "#6b4630"; rough: 0.55 } }
+  layer hair: mesh { shape: "sphere"; detail: 48; at: center; w: fit(16.5); h: fit(17.5); transform: { y: -130; z: 3 }; material: { base: "#1a120d"; rough: 0.7; fuzz: 0.4 } }
+  layer band: mesh { shape: "lathe"; detail: 48; at: center; w: fit(17.8); h: fit(17.8); transform: { y: -132; z: 2; rotateX: 8 }; material: bronzeLook; profile: [[0.93, -0.12], [0.99, -0.12], [0.99, 0.12], [0.93, 0.12]] }
+  layer tunic: mesh { shape: "lathe"; detail: 64; at: center; w: fit(62); h: fit(62); transform: { y: -2; z: -2 }; material: { base: "#8a7a62"; rough: 0.95; pattern: "fabric"; size: 30; bumps: 0.5 }
+    profile: [[0.52, -1], [0.44, -0.4], [0.35, 0.1], [0.4, 0.6], [0.42, 1]] }
+  layer cloak: mesh { shape: "lathe"; detail: 72; at: center; w: fit(122); h: fit(122); transform: { y: 12; z: 20 }; material: { base: "#3b1512"; rough: 0.95; fuzz: 0.7; fuzzColor: "#9a5a44"; pattern: "fabric"; size: 40; bumps: 0.6 }
+    profile: [[0.44, -1], [0.41, -0.7], [0.38, -0.2], [0.37, 0.3], [0.385, 0.6], [0.35, 0.74], [0.24, 0.85], [0.13, 0.92], [0.12, 1]] }
+}
+
+# A narrow boat: two big balls overlap in the shape of a leaf, and a third cut draws the line of the deck.
+component Boat() {
+  layer hull: mesh { at: center; w: fit(330); h: fit(330); material: { like: "walnut"; base: "#2a1d12"; rough: 0.6 }; csgRes: 100
+    csg: [
+      { shape: "sphere"; at: [0, 0.75, 0.95]; r: 1.4 },
+      { shape: "sphere"; at: [0, 0.75, -0.95]; r: 1.4; op: "intersect" },
+      { shape: "cylinder"; axis: "z"; at: [0, 2.35, 0]; r: 2.45; height: 4; op: "subtract" }
+    ] }
+}
+
+# One of the dead: a hooded shape that stands in the river, with a small light held at the chest.
+component Soul(x = 0, z = 0, lean = 0, turn = 0, level = 260, glowLook = "#ff9c48") {
+  layer robe: mesh { shape: "lathe"; detail: 48; at: center; w: fit(150); h: fit(150)
+    material: { base: "#15161a"; rough: 0.95; fuzz: 0.5; fuzzColor: "#7f93a8" }
+    profile: [[0, -1], [0.27, -1], [0.25, 0], [0.2485, 0], [0.2463, 0], [0.2446, 0], [0.245, 0], [0.2482, 0.065], [0.2534, 0.115], [0.2594, 0.1575], [0.265, 0.2], [0.2708, 0.2445], [0.2772, 0.2869], [0.2825, 0.3259], [0.285, 0.36], [0.285, 0.3877], [0.2831, 0.41], [0.2784, 0.4298], [0.27, 0.45], [0.2563, 0.4713], [0.2381, 0.4922], [0.2184, 0.512], [0.2, 0.53], [0.182, 0.5457], [0.1634, 0.5597], [0.1469, 0.5725], [0.135, 0.585], [0.1289, 0.5964], [0.1272, 0.6066], [0.1281, 0.6172], [0.13, 0.63], [0.1336, 0.6455], [0.1394, 0.6628], [0.1455, 0.6812], [0.15, 0.7], [0.1529, 0.7191], [0.155, 0.7387], [0.1559, 0.7591], [0.155, 0.78], [0.1523, 0.802], [0.1481, 0.825], [0.1423, 0.848], [0.135, 0.87], [0.1259, 0.8914], [0.115, 0.9125], [0.1029, 0.9323], [0.09, 0.95], [0.0754, 0.9657], [0.0591, 0.9797], [0.0432, 0.9914], [0.03, 1.0], [0.0197, 1.0045], [0.0112, 1.0056], [0.0047, 1.0052], [0, 1.005]]
+    transform: { x: x; y: level - 52 - lean; z: z; rotate: lean; rotateX: 7 } }
+  layer light: mesh { shape: "sphere"; detail: 12; at: center; w: fit(6); h: fit(6)
+    material: { base: "#000000"; glow: 2.6; glowColor: glowLook }
+    transform: { x: x + turn; y: level - 96 - 95 * smoothstep(0, 1.6, t - 1.4 - abs(x - 100) / 900) + 2 * sin(t * 1.3 + x); z: z - 60 } }
+}
+
+# The trident: a turned shaft, a half ring for the fork and three barbed points.
+component Trident(seaBronzeLook = seaBronze) {
+  layer shaft: mesh { shape: "lathe"; detail: 24; at: center; w: fit(175); h: fit(175); transform: { y: 60 }; material: seaBronzeLook; profile: [[0, -1], [0.02, -1], [0.017, 0.9], [0.035, 0.92], [0.035, 0.96], [0.018, 0.98], [0.018, 1], [0, 1]] }
+  layer fork: mesh { at: center; w: fit(36); h: fit(36); csgRes: 80; transform: { y: -143; rotateX: 90 }; material: seaBronzeLook
+    csg: [{ shape: "torus"; at: [0, 0, 0]; major: 1; r: 0.11 }, { shape: "box"; at: [0, 0, -1]; size: [4, 2, 2]; op: "subtract" }] }
+  layer left: mesh { shape: "lathe"; detail: 20; at: center; w: fit(42); h: fit(42); transform: { x: -31; y: -182 }; material: seaBronzeLook; profile: [[0, -1], [0.075, -1], [0.06, 0.35], [0.2, 0.25], [0.05, 0.75], [0, 1]] }
+  layer right: mesh { shape: "lathe"; detail: 20; at: center; w: fit(42); h: fit(42); transform: { x: 31; y: -182 }; material: seaBronzeLook; profile: [[0, -1], [0.075, -1], [0.06, 0.35], [0.2, 0.25], [0.05, 0.75], [0, 1]] }
+  layer middle: mesh { shape: "lathe"; detail: 20; at: center; w: fit(60); h: fit(60); transform: { y: -170 }; material: seaBronzeLook; profile: [[0, -1], [0.055, -1], [0.045, 0.45], [0.16, 0.38], [0.04, 0.78], [0, 1]] }
+}
+
+# Poseidon: a human body in a pose made with "heddle rig", with wet hair, a beard and a crown.
+component Poseidon(wetHairLook = wetHair, seaBronzeLook = seaBronze, long = lockLong, chin = lockBeard) {
+  layer body: model { src: "assets/man_poseidon.glb"; at: center; w: fit(150); h: fit(150); material: { base: "#2b3436"; rough: 0.42; coat: 0.6; coatRough: 0.18; pattern: "leather"; size: 9; bumps: 0.5 } }
+  layer hair: mesh { shape: "sphere"; detail: 40; at: center; w: fit(12.6); h: fit(12.6); transform: { x: -6; y: -111; z: 28.5 }; material: wetHairLook }
+  # fifteen locks turn around the back and the sides of the head; the front stays open for the face
+  layer locks: mesh { at: center; w: fit(29); h: fit(29); csgRes: 110; transform: { x: -6; y: -103; z: 28; rotateY: 152 }; material: wetHairLook; csg: long; array: { count: 15; offset: [0, 0, 0]; twist: 17 } }
+  layer locks2: mesh { at: center; w: fit(26); h: fit(26); csgRes: 110; transform: { x: -6; y: -105; z: 28; rotateY: 166 }; material: wetHairLook; csg: long; array: { count: 13; offset: [0, 0, 0]; twist: 19 } }
+  layer beard: mesh { at: center; w: fit(19); h: fit(19); csgRes: 100; transform: { x: -6; y: -81; z: 25; rotateY: 28 }; material: wetHairLook; csg: chin; array: { count: 6; offset: [0, 0, 0]; twist: 25 } }
+  layer crown: mesh { shape: "lathe"; detail: 9; at: center; w: fit(14.5); h: fit(14.5); transform: { x: -6; y: -121; z: 27; rotateX: 10 }; material: seaBronzeLook; profile: [[0.8, -0.3], [1, 0.5], [0.92, 0.5], [0.74, -0.3]] }
+  layer spikes: mesh { shape: "lathe"; detail: 8; at: center; w: fit(18.5); h: fit(18.5); transform: { x: -6; y: -127; z: 26; rotateX: 10 }; material: seaBronzeLook; profile: [[0, -1], [0.14, -0.9], [0.1, 0], [0, 1]]
+    modifiers: [{ op: "radial"; count: 11; radius: 1.0; axis: "y"; align: false }] }
+  layer trident: group3d { transform: { x: -84; y: -70; z: -14; rotate: -7 } use Trident() as t }
+}
+
+component Axe(z = 0, bronzeLook = bronze) {
+  layer head: mesh { at: center; w: fit(172); h: fit(172); material: bronzeLook; csgRes: 64
+    transform: { z: z }
+    csg: [
+      { shape: "cylinder"; axis: "z"; r: 1; height: 0.4 },
+      { shape: "cylinder"; axis: "z"; at: [0, 1.35, 0]; r: 0.95; height: 1; op: "subtract" },
+      { shape: "cylinder"; axis: "z"; at: [0, -1.35, 0]; r: 0.95; height: 1; op: "subtract" },
+      { shape: "sphere"; at: [0, 0, 4.9]; r: 5.02; op: "intersect" },
+      { shape: "sphere"; at: [0, 0, -4.9]; r: 5.02; op: "intersect" },
+      { shape: "cylinder"; axis: "z"; r: 0.34; height: 0.34; smooth: 0.05 },
+      { shape: "cylinder"; axis: "z"; r: 0.25; height: 2; op: "subtract" }
+    ] }
+  layer shaft: mesh { at: center; w: fit(143); h: fit(143); material: "walnut"
+    transform: { z: z; y: 200 }
+    csg: [{ shape: "cylinder"; r: 0.1; height: 2 }] }
+}
+
+component Column(x = 0, z = 0) {
+  layer body: mesh { shape: "lathe"; detail: 64; at: center; w: fit(560); h: fit(560)
+    material: { like: "wall-paint"; base: "#4a1c13"; rough: 0.7 }
+    profile: [[0, -1], [0.17, -1], [0.17, -0.97], [0.13, -0.95], [0.18, 0.72], [0.24, 0.76], [0.27, 0.82], [0.24, 0.88], [0.3, 0.9], [0.3, 1], [0, 1]]
+    transform: { x: x; y: -200; z: z } }
+}
+
+# The arrow points away from us. A golden thread is tied to its end.
+component Arrow(bronzeLook = bronze) {
+  layer shaft: mesh { shape: "lathe"; detail: 14; at: center; w: fit(120); h: fit(120); material: "oak"; transform: { rotateX: 90 }; profile: [[0, -1], [0.026, -1], [0.026, 1], [0, 1]] }
+  layer head: mesh { shape: "lathe"; detail: 4; at: center; w: fit(26); h: fit(26); material: bronzeLook; transform: { z: 136; rotateX: -90 }; profile: [[0, -1], [0.16, -0.95], [0.16, -0.5], [0.5, -0.55], [0.3, 0.1], [0, 1]] }
+  layer feathers: mesh { at: center; w: fit(30); h: fit(30); csgRes: 80; material: { base: "#d8cdb8"; rough: 0.9; fuzz: 0.5 }; transform: { z: -92 }
+    csg: [{ shape: "box"; size: [0.05, 0.6, 1.8] }, { shape: "box"; size: [0.6, 0.05, 1.8] }] }
+}
+
+# The archer: Odysseus, with his bow drawn
+component Archer(bronzeLook = bronze) {
+  layer body: model { src: "assets/man_archer.glb"; at: center; w: fit(150); h: fit(150); material: { base: "#6b4630"; rough: 0.5 } }
+  layer hair: mesh { shape: "sphere"; detail: 40; at: center; w: fit(14.5); h: fit(15.5); transform: { x: -36; y: -111; z: 5 }; material: { base: "#1a120d"; rough: 0.7; fuzz: 0.4 } }
+  layer band: mesh { shape: "lathe"; detail: 40; at: center; w: fit(15.5); h: fit(15.5); transform: { x: -36; y: -113; z: 4; rotateX: 8 }; material: bronzeLook; profile: [[0.93, -0.12], [0.99, -0.12], [0.99, 0.12], [0.93, 0.12]] }
+  layer tunic: mesh { shape: "lathe"; detail: 192; at: center; w: fit(80); h: fit(80); transform: { x: -34; y: -10; z: 0 }; material: { base: "#8c7a60"; rough: 0.95; pattern: "fabric"; size: 24; bumps: 0.5 }; displace: "assets/folds.png"; displaceScale: 0.035
+    profile: [[0.55, -1], [0.53, -0.8], [0.5, -0.5], [0.49, -0.2], [0.42, 0.06], [0.405, 0.14], [0.41, 0.3], [0.41, 0.5], [0.385, 0.7], [0.35, 0.88], [0.27, 0.97], [0.18, 1.0]] }
+  layer belt: mesh { shape: "lathe"; detail: 96; at: center; w: fit(31); h: fit(31); transform: { x: -34; y: -17; z: 0 }; material: { base: "#3a2012"; rough: 0.5 }; profile: [[0.95, -0.13], [1, -0.11], [1, 0.11], [0.95, 0.13]] }
+  # the bow: a part of a ring, and the string drawn back to the cheek
+  layer bow: mesh { at: center; w: fit(112); h: fit(112); csgRes: 130; material: { like: "walnut"; base: "#4a2c18"; rough: 0.35 }; transform: { x: 54; y: -91; z: -6; rotateX: 90 }
+    csg: [{ shape: "torus"; major: 1; r: 0.03 }, { shape: "box"; at: [-0.64, 0, 0]; size: [2, 1, 3]; op: "subtract" }] }
+  layer stringUp: mesh { shape: "lathe"; detail: 8; at: center; w: fit(60); h: fit(60); material: { base: "#d8c8a8"; rough: 0.8 }; transform: { x: 14; y: -138; z: -6; rotate: 41 }; profile: [[0, -1], [0.011, -1], [0.011, 1], [0, 1]] }
+  layer stringDown: mesh { shape: "lathe"; detail: 8; at: center; w: fit(60); h: fit(60); material: { base: "#d8c8a8"; rough: 0.8 }; transform: { x: 14; y: -44; z: -6; rotate: -41 }; profile: [[0, -1], [0.011, -1], [0.011, 1], [0, 1]] }
+}
+
+# One stretch of the thread. It runs from the front of one letter to the back of the next, like a weft through a warp.
+# It is there from its moment on ("n" counts the stretches), and at the end it is pulled out again the other way round.
+component Weave(x1 = 0, z1 = 0, x2 = 0, z2 = 0, n = 0, goldThreadLook = goldThread) {
+  let long = sqrt((x2 - x1) * (x2 - x1) + (z2 - z1) * (z2 - z1)) / 2
+  layer line: mesh { shape: "lathe"; detail: 10; at: center; w: fit(long); h: fit(long); material: goldThreadLook
+    opacity: (t > 0.25 + n * 0.09 && t < 7.0 - n * 0.06) ? 1 : 0
+    transform: { x: (x1 + x2) / 2; z: (z1 + z2) / 2; y: 6; rotateY: 0 - atan2(z2 - z1, x2 - x1) * 180 / pi; rotate: 90 }
+    profile: [[0, -1], [3.4 / long, -1], [3.4 / long, 1], [0, 1]] }
+}
+
+# The cast, side by side on a dark stage. The film does not use this scene; open it to look at the parts, or to change one.
+scene "Component preview · the cast of Odyssey" {
+  canvas: 1920x804
+  fps: 24
+  duration: 8s
+  background: "#0b0a0a"
+  render: realtime
+  cameras { camera main { focalLength: 32; x: 0; y: -160; z: eye(-1800); pointAt: [0, 0, 0] } }
+  lights {
+    light key { type: spot; at: [-1300, -1500, 1300]; pointAt: [0, 100, 0]; cone: 50; color: "#ffd9b0"; intensity: 3; size: 200 }
+    light rim { type: spot; at: [1200, -900, -1500]; pointAt: [0, 100, 0]; cone: 50; color: "#9fc0f0"; intensity: 3; size: 200 }
+  }
+  layer stage: mesh { shape: "plane"; at: center; w: 9000; h: 9000; transform: { y: 330; rotateX: 90 }; material: { like: "concrete"; base: "#2a2624"; rough: 0.5; size: 900 } }
+  let spin = 360 * t / 8
+  layer a: group3d { transform: { x: -760; y: 90; rotateY: 200 + spin } use Penelope() as p }
+  layer b: group3d { transform: { x: -260; y: 60; rotateY: 20 + spin } use Ship(row: t * 3, sailLit: 0.2) as s }
+  layer c: group3d { transform: { x: 330; y: 300; scale: 1.9; rotateY: spin } use Poseidon() as g }
+  layer d: group3d { transform: { x: 800; y: 80; scale: 1.5; rotateY: 180 + spin } use Archer() as o }
+  layer look: adjustment { filter: [grade(contrast: 1.12, sat: 0.92), vignette(0.35)] }
+}

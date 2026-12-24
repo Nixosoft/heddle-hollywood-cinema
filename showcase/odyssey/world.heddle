@@ -1,0 +1,53 @@
+heddle "0.47"
+# THE WORLD. Loom, fire, sea, cave, storm: noises shaped by filters.
+# The voice of the sea is a real humpback whale (recorded by the US National Park Service, public domain).
+# Export:  heddle export world.heddle -o world.wav    then    ffmpeg -i world.wav assets/sound/world.flac
+# The film plays that file; how loud it is, is set in odyssey.heddle.
+
+scene "World" {
+  canvas: 1920x804
+  fps: 24
+  duration: 64s
+  background: "#000000"
+  audio { rate: 48000; channels: 2; master { gain: -9dB } }   # quiet on purpose, so nothing is cut off; the film turns it up again
+
+  # the room at night: a little air, and the candle
+  layer room: audio { for: 10s; gain: 0.05; fadeIn: 1s; sequence: s("pink").hpf(200).lpf(5000).bpm(120) }
+  layer candle: audio { for: 10s; gain: 0.22; fadeIn: 1s; sequence: s("crackle").hpf(1200).bpm(120) }
+  # the loom: wood on wood, and the beater that pushes the thread home
+  layer loomClack: audio { from: 1s; for: 4.2s; gain: 0.85; sequence: note("[d3 ~ ~ a2] ~ [d3 ~ ~ a2] ~").s("woodbar").strike(0.3).hard(0.5).ring(0.3).bpm(120); fx: [lowpass(freq: 2600), space(room: "room", mix: 0.35)] }
+  layer loomThump: audio { from: 1.75s; for: 3.4s; gain: 0.8; sequence: note("[g1 ~]*2").s("drumhead").hard(0.25).ring(0.25).bpm(120); fx: [lowpass(freq: 600), space(room: "room", mix: 0.35)] }
+  # the thread being pulled out, one stitch at a time
+  layer pull: audio { from: 6.1s; for: 2.9s; gain: 1.4; sequence: note("[d6*16]").s("nylon").hard(0.9).ring(0.06).gain(rand.range(0.4, 1)).add(note(irand(5))).bpm(120); fx: [highpass(freq: 900), space(room: "room", mix: 0.3)] }
+
+  layer fire: audio { from: 10s; for: 4.3s; gain: 1.0; fadeIn: 0.2s; fadeOut: 0.6s; sequence: stack(s("crackle").gain(1.2).hpf(700), s("brown").lpf(perlin.range(200, 520).fast(3)).gain(0.8)).bpm(120); fx: [space(room: "room", mix: 0.2)] }
+  layer wheels: audio { from: 10s; for: 4s; gain: 0.7; sequence: note("<[a0 ~ bb0 ~]>").s("fiddle").attack(0.1).release(0.2).lpf(700).gain(0.8).bpm(120); fx: [space(room: "hall", mix: 0.3)] }
+
+  layer calmSea: audio { from: 15s; for: 4.4s; gain: 1.0; fadeIn: 0.3s; fadeOut: 0.5s; sequence: s("pink").lpf(sine.range(300, 1500).slow(1.3)).gain(sine.range(0.35, 0.9).slow(1.3)).segment(16).bpm(120) }
+  layer oars: audio { from: 15.2s; for: 3.8s; gain: 0.9; sequence: s("[white ~]").attack(0.12).decay(0.35).sustain(0).lpf(1700).hpf(260).bpm(120); fx: [space(room: "room", mix: 0.2)] }
+
+  layer cave: audio { from: 20s; for: 5.2s; gain: 0.45; fadeIn: 0.5s; fadeOut: 0.4s; sequence: s("brown").lpf(150).tremolo(0.45).tremolodepth(0.8).bpm(120); fx: [space(room: "tunnel", mix: 0.5)] }
+  layer lidWet: audio { from: 22s; for: 1s; gain: 1.0; sequence: note("<[d1 eb1] ~>").s("fiddle").attack(0.05).lpf(500).crush(9).bpm(120); fx: [space(room: "tunnel", mix: 0.4)] }
+  layer drip: audio { from: 26.3s; for: 5s; gain: 0.6; sequence: note("<[d6 ~ ~ ~] [~ ~ a5 ~]>").s("glass").hard(0.3).ring(0.4).bpm(120); fx: [space(room: "cathedral", mix: 0.6)] }
+
+  # the voice of the sea: a humpback whale, slower and lower
+  layer whaleRiver: audio { from: 27s; for: 5s; src: "assets/sound/whale.flac"; startAt: 1s; gain: 1.0; pitch: -5; fadeIn: 1s; fadeOut: 1.2s; fx: [highpass(freq: 120), space(room: "cathedral", mix: 0.6)] }
+  layer whaleGod: audio { from: 36s; for: 6s; src: "assets/sound/whale.flac"; startAt: 0.5s; gain: keys { 0s: 0.7; 4s: 2.0; 6s: 2.4 }; pitch: -14; fadeIn: 0.8s; fadeOut: 0.1s; fx: [drive(amount: 8dB, mix: 0.6), space(room: "cathedral", mix: 0.45)] }
+
+  # the men pull: eleven oars hit the water at once, and the hull groans
+  layer oarSlam: audio { from: 35s; for: 2s; gain: 1.5; sequence: stack(s("<[white ~ ~ ~] ~>").attack(0.004).decay(0.5).sustain(0).lpf(2600).hpf(180).gain(0.8), note("<[d2 ~ ~ ~] ~>").s("woodbar").hard(0.9).ring(0.3)).bpm(120); fx: [space(room: "hall", mix: 0.25)] }
+  layer groan: audio { from: 35.1s; for: 1.2s; gain: 0.8; sequence: note("<[g1 ab1 g1 f1] ~>").s("fiddle").attack(0.08).release(0.15).lpf(900).tremolo(17).tremolodepth(0.8).bpm(120); fx: [space(room: "room", mix: 0.3)] }
+
+  layer stormWind: audio { from: 32s; for: 10s; gain: keys { 0s: 0.9; 10s: 1.3 }; fadeIn: 0.1s; sequence: s("pink").bpf(perlin.range(260, 900).fast(2)).bpq(2).gain(1).segment(24).bpm(120) }
+  layer stormSea: audio { from: 32s; for: 10s; gain: 0.6; fadeIn: 0.1s; sequence: s("brown").lpf(sine.range(260, 900).slow(1.5)).gain(sine.range(0.5, 1).slow(1.5)).segment(16).bpm(120) }
+  layer rain: audio { from: 32s; for: 10s; gain: 0.2; fadeIn: 0.2s; sequence: s("white").hpf(2600).lpf(9000).bpm(120) }
+  layer cutStorm: audio { from: 45s; for: 2s; gain: 0.5; sequence: s("pink").bpf(700).bpq(1).bpm(120) }
+
+  # the bow is drawn, and held
+  layer creak: audio { from: 49.2s; for: 2.7s; gain: keys { 0s: 0.1; 2.6s: 0.6 }; sequence: note("<[d2 eb2 e2 f2] [f#2 g2 ~ ~]>").s("fiddle").attack(0.05).release(0.1).lpf(1600).tremolo(23).tremolodepth(0.9).bpm(120); fx: [highpass(freq: 200), space(room: "hall", mix: 0.25)] }
+  # slow time: only the air around the arrow
+  layer slowAir: audio { from: 52.5s; for: 3.5s; gain: keys { 0s: 0.2; 1.7s: 0.3; 3.4s: 1.3; 3.5s: 0 }; sequence: s("pink").bpf(saw.range(300, 2600).slow(1.75)).bpq(1.5).segment(32).bpm(120); fx: [space(room: "tunnel", mix: 0.4)] }
+  # the thread is pulled out of the name, and the candle is blown out
+  layer unweave: audio { from: 62.5s; for: 0.6s; gain: 1.2; sequence: note("[a5 f#5 d5 a4 f#4 d4 a3 d3]").fast(4).s("nylon").hard(0.8).ring(0.12).bpm(120); fx: [space(room: "room", mix: 0.3)] }
+  layer puff: audio { from: 63.1s; for: 0.8s; gain: 1.0; sequence: s("<white ~>").attack(0.03).decay(0.3).sustain(0).bpf(900).bpq(0.8).bpm(120); fx: [space(room: "room", mix: 0.3)] }
+}

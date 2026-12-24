@@ -1,0 +1,14 @@
+heddle "0.47"
+# Twisted yarn, as a small tile: light where a strand comes forward, dark in the crease between two strands.
+# Export: heddle render ply.heddle -o assets/ply.png
+scene "Ply" {
+  canvas: 256x256
+  duration: 1s
+  background: "#d8c39c"
+  layer creases: group { filter: [blur(5)]
+    for i in range(14) { layer crease: shape.path { at: center; w: 256; h: 256; d: [[i * 64 - 448, -64], [i * 64 - 128, 320]]; stroke: "#3a2412"; stroke_width: 15 } }
+  }
+  layer fibres: group { filter: [blur(0.8)]
+    for i in range(56) { layer fibre: shape.path { at: center; w: 256; h: 256; d: [[i * 16 - 448 + 5 * sin(i * 7), -64], [i * 16 - 128 + 5 * sin(i * 7), 320]]; stroke: "#8a6c44"; stroke_width: 1.6; opacity: 0.35 } }
+  }
+}

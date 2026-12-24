@@ -1,0 +1,46 @@
+heddle "0.47"
+using "parts.heddle"
+
+scene "Horse" {
+  canvas: 1920x804
+  fps: 24
+  duration: 6s
+  background: "#0a0503"
+  render: realtime
+  fog: { density: 0.022; from: 3000; color: "#c08a66" }
+  cameras { camera main { focalLength: 24; x: -760 + 40 * t; y: 800; z: eye(-2600); pointAt: [180, 130, 0] } }
+  lights {
+    light city { type: spot; at: [900, -500, -5200]; pointAt: [0, 300, 0]; cone: 70; color: "#ff7a2a"; intensity: 0.5 + 0.25 * noise(t * 5); size: 500 }
+    light side { type: point; at: [1900, -500, -900]; color: "#ff8a3c"; intensity: 4 + 0.2 * noise(t * 7 + 3); size: 300 }
+    light torches { type: point; at: [-420, 700, 820]; color: "#ff8a3c"; intensity: 0.25; size: 60 }
+    light moon { type: spot; at: [-2600, -2600, 1700]; pointAt: [0, 0, 0]; cone: 50; color: "#7ea2d6"; intensity: 2.2; size: 200 }
+  }
+  # smoke with the fire of the city under it
+  layer smoke: solid { space: screen; at: center; w: 1920; h: 804; transform: { scaleX: 1.5; scaleY: 1.6 }; fill: "#808080"; filter: [fractalNoise(220, 8, 1.9, 1.25, 0.5 * t), turbulentDisplace(60, 160, 3)] }
+  layer glowIn: solid { space: screen; blend: "multiply"; fill: "radial-gradient(ellipse 75% 90% at 60% 78%, #ffe2b0 0%, #ffa24a 24%, #b8481c 50%, #55201a 76%, #1c1418 100%)" }
+  layer flames: particles { space: screen; seed: 4; blend: add; emit: { shape: box, at: [1180, 640], w: 1500, h: 60, rate: 260 }
+    init: { angle: 90, angleSpread: 24, speed: 120, speedSpread: 70, life: 1.5, lifeSpread: 0.6, size: 80, sizeSpread: 46, color: "#ff7a22" }
+    forces: { turbulence: 60, turbulenceFreq: 0.8 }
+    over_life: { opacity: keys { 0: 0; 0.12: 0.34; 0.6: 0.18; 1: 0 }; size: keys { 0: 0.5; 0.3: 1; 1: 0.1 } }
+    filter: [blur(9)] }
+  layer ground: mesh { shape: "plane"; at: center; w: 26000; h: 26000; transform: { y: 940; rotateX: 90 }; material: { like: "concrete"; base: "#2a211a"; pattern: "noise"; second: "#15100c"; size: 900; bumps: 1.5; rough: 0.38 } }
+  layer t1: group3d { transform: { x: 900; y: 940; z: 5200 } use Tower(tall: 2300) as t }
+  layer t2: group3d { transform: { x: 2300; y: 940; z: 5600 } use Tower(tall: 1700) as t }
+  layer t3: group3d { transform: { x: -700; y: 940; z: 6000 } use Tower(tall: 1900) as t }
+  layer t4: group3d { transform: { x: 3700; y: 940; z: 5200 } use Tower(tall: 2600) as t }
+  layer wall: mesh { at: center; w: fit(7600); h: fit(7600); csgRes: 64; transform: { x: 2300; y: 300; z: 5700 }; material: { like: "concrete"; pattern: "bricks"; base: "#1c1410"; second: "#0d0806"; size: 260; rough: 0.9 }
+    csg: [{ shape: "box"; size: [2, 0.18, 0.05] }] }
+  # men with torches: how big it is
+  use Man(x: -640, z: -560, turn: -70, pose: "assets/man_walk.glb") as m1
+  use Man(x: -330, z: -760, turn: -110, pose: "assets/man_stake.glb") as m2
+  use Man(x: 640, z: -700, turn: 60, pose: "assets/man_stake.glb") as m3
+  use Man(x: 900, z: -420, turn: 110, pose: "assets/man_walk.glb") as m4
+  # it rolls on, slowly, and shakes a little on its wheels
+  let pull = 34 * t
+  layer colossus: group3d { transform: { x: -40 + pull; y: 1.6 * noise(t * 5); rotateY: 24; rotate: 0.25 * noise(t * 4 + 9) } use Horse(roll: pull / 165 * 57.3) as horse }
+  layer embers: particles { space: screen; seed: 9; blend: add; sprite: disc; emit: { shape: box, at: [960, 860], w: 2300, h: 120, rate: 90 }
+    init: { angle: 78, angleSpread: 40, speed: 190, speedSpread: 120, life: 4.5, lifeSpread: 2, size: 4, sizeSpread: 3, color: "#ffa04a" }
+    forces: { turbulence: 90, turbulenceFreq: 0.7 }
+    over_life: { opacity: keys { 0: 0; 0.1: 1; 0.7: 0.7; 1: 0 } } }
+  layer look: adjustment { filter: [grade(contrast: 1.2, sat: 0.88, lift: -0.03), glow(30, 0.35, 0.7), vignette(0.45), grain(0.05)] }
+}

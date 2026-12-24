@@ -1,0 +1,28 @@
+heddle "0.47"
+let fit = fn(r) => r / 0.45
+let eye = fn(z) => z + 925
+
+# ---- the words of the trailer: change them here ----
+let words = ["SHE WEAVES BY DAY", "AND UNDOES IT BY NIGHT", "TEN YEARS TO WIN A WAR", "TEN MORE TO GET HOME", "HIS NAME IS NOBODY", "HE ASKED THE DEAD THE WAY", "THE SEA SAID NO", "ONE ARROW"]
+
+let goldLetters = { like: "gold"; base: "#ffc766"; rough: 0.5; pattern: "brushed"; size: 8; turn: 40; bumps: 0.8; glow: 0.42; glowColor: "#ffb450" }
+
+# Every caption is sewn in gold on her own cloth. One card lasts one second; the film picks the card it needs.
+scene "Cards" {
+  canvas: 1920x804
+  fps: 24
+  duration: 8s
+  background: "#020101"
+  render: realtime
+  let n = floor(t + 0.001)
+  let u = t - n
+  cameras { camera main { focalLength: 50; x: -90 + 26 * u; y: 60; z: eye(-1300 + 26 * u); pointAt: [0, 0, 0]; fstop: 2.8; units: 1.5; focusOn: [0, 0, 0] } }
+  # the light of the candle slides over the cloth
+  lights {
+    light candle { type: point; at: [-420 + 420 * u, -300, 190]; color: "#ffd2a2"; intensity: 2.6 + 0.4 * noise(t * 8); size: 26 }
+    light edge { type: point; at: [900, 300, 260]; color: "#6f93c4"; intensity: 0.35; size: 60 }
+  }
+  layer cloth: mesh { shape: "plane"; at: center; w: 6000; h: 6000; transform: { z: 5 }; material: { base: "#4a0c12"; second: "#120304"; rough: 0.95; pattern: "fabric"; size: 64; bumps: 1.7; fuzz: 0.4; fuzzColor: "#a04030" } }
+  layer line: text3d { content: words[n]; at: center; size: 43; font: "assets/CormorantGaramond-600.ttf"; weight: 600; depth: 0.1; tracking: 0.2; material: goldLetters }
+  layer look: adjustment { filter: [grade(contrast: 1.15, sat: 0.92), glow(30, 0.3, 0.75), vignette(0.5), grain(0.05)] }
+}
