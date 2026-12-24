@@ -1,48 +1,83 @@
 // @category 02-studio-idents
-// @features track-matte, blend, expressions
-// @description A hard light sweep reveals the RIDGEWAY wordmark.
-heddle "0.47"
-using "@/components/film-look.heddle"
-
+// @features alpha matte, displacement, grain, light sweep
+// @description Ridgeway Pictures. A rising disc outlines a peak as a travelling matte uncovers the wordmark.
 scene "Ridgeway Sweep" {
   canvas: 1920x804
   fps: 24
   duration: 4.5s
-  background: "#08090c"
+  background: "#020812"
 
-  layer ghost: text {
-    content: "RIDGEWAY"
-    font: display
-    size: 140
-    fill: "#2a2e38"
-    at: center
-    tracking: 16
+  layer dawn: solid {
+    at: center; w: 1920; h: 804
+    fill: "radial-gradient(ellipse at 51% 39%, #ffc98b, #887677 23%, #364358 48%, #121d33 78%, #020812)"
   }
-  layer sweep: shape.rect {
-    at: [-200, 0]; w: 220; h: 804
-    fill: "linear-gradient(90deg, transparent, #fff6d8, transparent)"
-    transform: { x: 2200 * min(1, t/1.6) }
-    blend: add
-    opacity: 0.85
+  layer stratus: solid {
+    at: center; w: 2420; h: 912; blend: screen; opacity: 0.56
+    transform: { scaleX: 2.4; x: keys{ 0s: -140; 4.5s: 34 } }
+    fill: "#ffffff"
+    filter: [fractalNoise(120, 6, 2, 0.48, 0.3), dirblur(88, 0), duotone("#000000", "#8491a2")]
   }
-  layer title: text {
-    content: "RIDGEWAY"
-    font: display
-    size: 140
-    fill: "#f3ead4"
-    at: center
-    tracking: 16
-    matte: sweep
+  layer disc: shape.circle {
+    at: center; radius: 115; fill: "linear-gradient(180deg, #fff8d9, #feb15f)"
+    transform: { y: keys{ 0s: -40; 2.5s: -159 ease outCubic; 4.5s: -166 } }
+    filter: [glow(40, 0.42, 0.55, "#ffb670")]
   }
-  layer sub: text {
-    content: "PICTURES"
-    font: mono
-    size: 24
-    fill: "#c4a46a"
-    at: center
-    tracking: 14
-    transform: { y: 100 }
-    in: fade over 400ms after 1.8s
+  layer west: shape.path {
+    at: center; w: 2320; h: 960; closed: true
+    d: [[0,339],[180,259],[355,352],[520,274],[645,321],[714,295],[800,358],[971,384],[1245,423],
+        [1586,310],[1648,343],[1872,226],[2054,299],[2170,225],[2320,280],[2320,960],[0,960]]
+    fill: "linear-gradient(180deg, #2b384f, #8c8494 32%, #edab87 54%)"
+    transform: { x: keys{ 0s: 52; 4.5s: -15 ease outSine } }
+    filter: [turbulentDisplace(29, 58, 0.54), turbulentDisplace(8, 17, 0.14), blur(3)]
   }
-  use FilmLook(grainAmt: 0.18, vig: 0.42)
+  layer crag: shape.path {
+    at: center; w: 2320; h: 960; closed: true
+    d: [[0,191],[228,254],[366,372],[450,335],[585,390],[742,431],[923,376],[979,386],[1071,333],
+        [1100,339],[1160,273],[1191,304],[1214,304],[1302,355],[1370,369],[1440,429],[1620,382],
+        [1664,392],[1823,326],[1922,353],[2190,245],[2320,305],[2320,960],[0,960]]
+    fill: "linear-gradient(180deg, #28324a, #26334a 36%, #0a1626 49%, #040c17 65%)"
+    filter: [turbulentDisplace(11, 48, 0.18), turbulentDisplace(5, 9, 0.7)]
+  }
+  layer snow: shape.path {
+    at: center; w: 2320; h: 960; closed: true
+    d: [[962,402],[1073,332],[1099,338],[1160,273],[1146,306],[1152,310],[1117,341],[1123,350],
+        [1072,376],[1088,354],[1056,373],[1061,362]]
+    fill: "linear-gradient(180deg, #fff5d5, #9ca8b0 67%, #374059)"
+    filter: [turbulentDisplace(11, 48, 0.18), roughenEdges(6, 8, 0.7)]
+  }
+  layer valley: shape.path {
+    at: center; w: 2320; h: 960; closed: true
+    d: [[0,270],[326,398],[550,413],[834,493],[1285,530],[1451,462],[1666,434],[1870,379],[2320,300],[2320,960],[0,960]]
+    fill: "linear-gradient(180deg, #142134, #08111e 52%, #01050c)"
+    transform: { x: keys{ 0s: -150; 4.5s: 24 ease outCubic } }
+    filter: [turbulentDisplace(18, 43, 0.31), blur(4)]
+  }
+  layer finish: adjustment { filter: [vignette(0.62), grain(0.17, 1.2, 0.12)] }
+
+  // A full-width matte holds the logo after the narrow glint has passed.
+  layer wipe: shape.rect {
+    at: center; w: 1800; h: 300; fill: "#ffffff"
+    transform: { x: keys{ 0s: -1600; 0.53s: -1600; 2s: 0 ease inOutSine }; y: 78 }
+    filter: [blur(26)]
+  }
+  layer name: text {
+    at: center; content: "RIDGEWAY"; font: display; size: 121; tracking: 23; fill: "#fff3da"
+    transform: { y: 70 }; matte: wipe
+    opacity: keys{ 0s: 0; 0.55s: 1; 3.68s: 1; 4.31s: 0 }
+  }
+  layer ray: shape.rect {
+    at: center; w: 176; h: 4
+    fill: "linear-gradient(90deg, transparent, #ffcb8f, transparent)"
+    transform: { y: 7; x: keys{ 0.53s: -700; 2s: 900 ease inOutSine } }
+    filter: [blur(2), glow(18, 1, 0.24, "#ffe1aa")]; blend: screen
+    opacity: keys{ 0s: 0; 0.59s: 0; 0.96s: 0.82; 1.42s: 0.94; 1.65s: 0 }
+  }
+  layer credit: text {
+    at: center; content: "PICTURES"; font: body; weight: 500; size: 28; tracking: 17; fill: "#c7cad4"
+    transform: { y: 183 }; opacity: keys{ 0s: 0; 1.4s: 0; 2.14s: 1 ease outCubic; 3.5s: 1; 4.12s: 0 }
+  }
+  layer fade: solid {
+    at: center; w: 1920; h: 804; fill: "#000000"
+    opacity: keys{ 0s: 1; 0.5s: 0; 3.72s: 0; 4.4s: 1 ease inOutSine }
+  }
 }
