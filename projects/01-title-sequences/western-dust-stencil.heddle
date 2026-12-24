@@ -1,45 +1,120 @@
 // @category 01-title-sequences
-// @features matter, particles, film-look
-// @description Western title: dust blows off a desert plate and RED MESA stays burned into the frame.
-heddle "0.47"
-using "@/components/film-look.heddle"
-
+// @features particles, parallax, camera, turbulent displacement, typography
+// @description Red Mesa. A gust of sand crosses the last light between two sandstone towers.
 scene "Red Mesa" {
   canvas: 1920x804
   fps: 24
   duration: 6.5s
-  background: "#1a100a"
+  background: "#1c0706"
+  seed: 48
 
-  layer sky: solid { fill: "linear-gradient(180deg, #3a2418, #c47a3a 55%, #1a100a)" }
-  layer dust: matter {
-    src: "@/assets/plates/desert.png"
-    look: "sand"
-    relief: 0.55
-    blow: keys{ 0: 0; 1.2: 0; 2.4: 0.7; 3.2: 0.15 }
-    wind: 20
-    flow: 0.6
-    linger: 1.1s
-    opacity: 0.85
+  layer track: camera {
+    perspective: 1630
+    x: keys{ 0s: -144; 6.5s: 66 ease inOutSine }
+    z: keys{ 0s: -42; 6.5s: 148 ease inOutSine }
   }
-  layer title: text {
-    content: "RED MESA"
-    font: display
-    size: 140
-    fill: "#f3e0c0"
-    at: center
-    tracking: 18
-    filter: [ stroke(2, "#3a1c10") ]
-    in: fade over 700ms after 2.6s
+  layer sky: solid {
+    at: center; space: screen; w: 1920; h: 804
+    fill: "radial-gradient(ellipse at 29% 52%, #fff5bb, #ffad35 24%, #d0390e 54%, #5a1711 81%, #260606)"
   }
-  layer year: text {
-    content: "A FRONTIER PICTURE"
-    font: mono
-    size: 22
-    fill: "#e0b070"
-    at: center
-    tracking: 8
-    transform: { y: 100 }
-    in: fade over 400ms after 3.3s
+  layer sun: shape.circle {
+    at: center; radius: 272; transform: { x: -290; y: keys{ 0s: -160; 6.5s: -78 }; z: 464 }
+    fill: "linear-gradient(180deg, #fff7c2, #ffdb76 66%, #ffa338)"
+    filter: [glow(58, 0.57, 0.57, "#ffbb4f")]
   }
-  use FilmLook(grainAmt: 0.32, vig: 0.5, hala: 0.3)
+  layer wind: solid {
+    at: center; w: 2220; h: 1160; blend: multiply; opacity: 0.43; fill: "#ffffff"
+    transform: { scaleX: 3.8; x: keys{ 0s: -261; 6.5s: 280 } }
+    filter: [fractalNoise(105, 6, 2.04, 0.53, keys{ 0s: 0; 6.5s: 0.52 }), dirblur(86, 0), duotone("#a13f21", "#ffffff")]
+  }
+  layer flight: group {
+    pivot: center
+    transform: { x: keys{ 0s: -899; 6.5s: -569 }; y: keys{ 0s: -144; 6.5s: -214 ease outSine } }
+    layer lead: shape.path {
+      at: center; w: 43; h: 17; closed: true; fill: "#39130c"
+      d: [[0,4],[15,5],[23,9],[31,2],[43,1],[32,5],[24,13],[21,13],[13,8]]
+      transform: { rotate: keys{ 0s: 15; 3.6s: -9; 6.5s: 2 } }
+    }
+    layer second: shape.path {
+      at: center; w: 34; h: 16; closed: true; fill: "#581a0b"
+      d: [[0,3],[10,3],[17,8],[23,4],[34,5],[24,6],[17,11],[10,6]]
+      transform: { x: -79; y: -26; rotate: keys{ 0s: 2; 6.5s: -18 } }
+    }
+    layer third: shape.path {
+      at: center; w: 22; h: 11; closed: true; fill: "#461308"
+      d: [[0,2],[7,2],[11,5],[15,2],[22,3],[15,4],[11,8],[7,4]]
+      transform: { x: -137; y: 8; rotate: -13 }
+    }
+  }
+  layer bluff: shape.path {
+    at: center; w: 2900; h: 1080; transform: { z: 345 }; closed: true
+    d: [[0,512],[439,551],[995,600],[1336,584],[1480,547],[1502,504],[1519,504],[1530,443],
+        [1620,443],[1629,509],[1671,522],[1694,548],[1809,559],[2136,509],[2193,461],[2233,459],
+        [2240,434],[2414,433],[2443,491],[2900,576],[2900,1080],[0,1080]]
+    fill: "linear-gradient(180deg, #7f220c, #ae3c13 45%, #e4752a 62%)"
+    filter: [turbulentDisplace(9, 30, 0.8), blur(3)]
+  }
+
+  // Keep a narrow slice of sky between the sandstone chimney and the main wall.
+  layer sandstone: shape.path {
+    at: center; w: 2520; h: 1080; closed: true
+    d: [[0,459],[271,562],[487,584],[585,569],[680,516],[704,487],[736,482],[742,419],[756,411],
+        [767,286],[781,287],[790,269],[882,270],[890,257],[934,257],[940,350],[959,367],
+        [963,411],[986,416],[991,506],[1022,524],[1053,570],[1180,612],[1369,624],[1762,596],
+        [1900,562],[1938,496],[1954,492],[1960,432],[1988,432],[1997,494],[2033,503],[2044,555],[2520,610],
+        [2520,1080],[0,1080]]
+    fill: "linear-gradient(180deg, #290907, #3a0e09 35%, #792711 56%, #b84114 68%)"
+    filter: [turbulentDisplace(10, 29, 0.65), turbulentDisplace(4, 7, 0.4)]
+  }
+  layer spire: shape.path {
+    at: center; w: 2520; h: 1080; closed: true
+    d: [[991,535],[1044,483],[1059,382],[1071,382],[1074,326],[1103,326],[1113,452],[1128,459],[1145,521],
+        [1186,571],[1332,633],[1090,642]]
+    fill: "linear-gradient(180deg, #400f09, #ac3614)"
+    filter: [turbulentDisplace(7, 23, 0.55), turbulentDisplace(4, 9, 0.8)]
+  }
+  layer rim: shape.path {
+    at: center; w: 2520; h: 1080; closed: true
+    d: [[934,257],[940,350],[959,367],[963,411],[986,416],[991,506],[968,460],[953,448],[944,384],[930,373]]
+    fill: "#ce5021"; filter: [turbulentDisplace(10, 29, 0.65), turbulentDisplace(4, 7, 0.4)]
+  }
+  layer storm: solid {
+    at: center; w: 2480; h: 370; opacity: keys{ 0s: 0; 1.32s: 0.75; 2.95s: 0.38; 6.5s: 0.53 }
+    transform: { y: 195; z: -88; x: keys{ 0s: -520; 6.5s: 150 }; scaleX: 2.3 }
+    blend: screen; fill: "#ffffff"
+    filter: [fractalNoise(124, 5, 2, 0.5, keys{ 0s: 0; 6.5s: 1.1 }), duotone("#120200", "#ff7021"), blur(58)]
+  }
+  layer ridge: shape.path {
+    at: center; w: 2480; h: 1080; closed: true
+    d: [[0,529],[377,604],[742,690],[1199,704],[1442,678],[1762,601],[2090,589],[2480,523],[2480,1080],[0,1080]]
+    fill: "linear-gradient(180deg, #651809, #270906 66%, #100506)"
+    transform: { z: -175 }; filter: [turbulentDisplace(13, 27, 0.53)]
+  }
+  layer dust: particles {
+    space: "3d"; seed: 116; blend: screen
+    emit: { shape: box, at: [770, 588, -230], w: 2260, h: 266, rate: 482 }
+    init: { angle: -9, angleSpread: 9, speed: 249, speedSpread: 127, size: 4, sizeSpread: 3, life: 2.7, color: "#ffa448" }
+    over_life: { opacity: keys{ 0: 0; 0.2: 0.78; 1: 0 } }
+    forces: { turbulence: 48, drag: 0.25 }
+    sprite: glow
+  }
+  layer wash: solid {
+    at: center; space: screen; w: 1920; h: 804
+    fill: "linear-gradient(90deg, rgba(43,6,3,0) 38%, rgba(43,6,3,0.42) 58%, rgba(23,2,1,0.79))"
+  }
+  layer lens: adjustment { filter: [vignette(0.51), grain(0.21, 1.45, 0.04)] }
+  layer name: text {
+    at: center; space: screen; content: "RED MESA"; font: display; size: 188; tracking: 13; fill: "#fff1cd"
+    transform: { x: 373; y: keys{ 1.6s: 12; 3s: -26 ease outCubic } }
+    opacity: keys{ 0s: 0; 1.45s: 0; 2.7s: 1; 5.51s: 1; 6.1s: 0 }
+  }
+  layer credit: text {
+    at: center; space: screen; content: "A FRONTIER PICTURE"; font: body; size: 26; tracking: 9; fill: "#ffca8e"
+    transform: { x: 373; y: 86 }
+    opacity: keys{ 0s: 0; 2.61s: 0; 3.42s: 1; 5.32s: 1; 5.88s: 0 }
+  }
+  layer fade: solid {
+    at: center; space: screen; w: 1920; h: 804; fill: "#000000"
+    opacity: keys{ 0s: 1; 0.67s: 0 ease outSine; 5.6s: 0; 6.4s: 1 ease inOutSine }
+  }
 }
