@@ -4,7 +4,7 @@ A public library of Hollywood-style motion graphics written in [Heddle](https://
 
 Every picture is a `.heddle` text file. Validate it, then render it with the `heddle` CLI.
 
-The library currently holds **136 projects** across nine categories, plus the 5 shared components and two flagship showcases, **The Pale Archive** and **Totality**. The full index lives in [`CATALOG.md`](CATALOG.md).
+The library currently holds **136 projects** across nine categories, plus the 5 shared components and six flagship showcases: **The Pale Archive**, **Totality**, **Ringfall**, **Night Fare**, **The Waking** and **Fathom**. The full index lives in [`CATALOG.md`](CATALOG.md).
 
 ## Requirements
 
@@ -42,7 +42,7 @@ python3 scripts/generate-catalog.py
 
 `heddle live scene.heddle` opens a preview window that reloads on save. Heddle Studio can also open any `.heddle` file for live preview and editing.
 
-All 136 projects, the components, and the showcase pass `heddle validate` with 0 errors and 0 warnings on Heddle 0.47.0.
+All 136 projects, the components, and the showcase pass `heddle validate` with 0 errors and 0 warnings on Heddle 0.48.0.
 
 ## Directory guide
 
@@ -108,3 +108,9 @@ Scene source in this repository is original work for the Heddle Hollywood Cinema
 | --- | --- | --- | --- | --- |
 | The Pale Archive | [showcase/the-pale-archive/the-pale-archive.heddle](showcase/the-pale-archive/the-pale-archive.heddle) | 1920x804 · 24 fps | 11s | Prestige architectural sci-fi title: a cold-open credit between hairlines, a hard cut into a brutalist records atrium in one-point perspective with a slow push-in, pilasters, drifting dust and corner micro-telemetry, then a hard cut to the lockup and a resolve to pure black. Procedural score with impacts on both cuts. |
 | Totality | [showcase/totality/totality.heddle](showcase/totality/totality.heddle) | 1920x804 · 24 fps | 30s | A short film: someone crosses the dunes alone as the moon covers the sun, lights a lantern in the dark, and the whole desert answers. The desert is one height function walked per pixel in a shader, with a procedural score. A full export takes hours on a small computer; set `detail = 3` at the top for a quick look. |
+| Ringfall | [showcase/ringfall/ringfall.heddle](showcase/ringfall/ringfall.heddle) | 1920x804 · 24 fps | 10s | One shot over the night side of a ringed planet: a small ship crosses the shadow, and the sun breaks over the edge. Planet, rings and shadows are worked out per pixel from three simple shapes. |
+| Night Fare | [showcase/night-fare/night-fare.heddle](showcase/night-fare/night-fare.heddle) | 1920x804 · 24 fps | 10s | A taxi in the rain. The car stops at a red light, a woman watches the street, and it turns green. Every drop on the glass bends the city behind it and shows it upside down. |
+| The Waking | [showcase/the-waking/the-waking.heddle](showcase/the-waking/the-waking.heddle) | 1920x804 · 24 fps | 10s | A wall of scales in the firelight, until it opens. The skin is one height function, and the torch lights its slopes. |
+| Fathom | [showcase/fathom/fathom.heddle](showcase/fathom/fathom.heddle) | 1920x804 · 24 fps | 15s | Humpback whales, from the deep to the surface. Three clips share one color and one set of light shafts, with a score and whale voices made in Heddle. The footage is licensed and **not included**: put your own copies in `showcase/fathom/media`, under the names at the top of the file. |
+
+Ringfall, Night Fare and The Waking also have a `.heddlepack` next to the scene: one file that every `heddle` command and Heddle Studio opens.

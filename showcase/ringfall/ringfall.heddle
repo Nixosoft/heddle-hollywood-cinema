@@ -1,0 +1,256 @@
+// @category showcase
+// @features shaders, 3D, camera, title, procedural-audio
+// @description A small ship runs through the shadow of a ringed planet, and the sun rises over the edge of the world. Planet, rings and their shadows are solved per pixel, as real 3D geometry.
+
+# RINGFALL: one 10 second shot, written entirely in Heddle. No pictures, no footage, no recordings.
+#
+#   0 s    night side. The sun is behind the planet, and only the rings and the thin air carry its light
+#   3 s    the ship's engine crosses the dark band, which is the shadow of the planet on its own rings
+#   6.3 s  the camera has moved far enough round: the sun breaks over the edge, and the title follows
+#
+# How it is built: for each pixel, a ray leaves the camera. A ball and a flat disc can be solved with a
+# little algebra, so nothing has to be searched for step by step, and the picture is fast to draw.
+
+# ---- Values worth changing ------------------------------------------------------------------------
+
+let detail = 1                  # 1 is full sharpness; 3 is a fast preview
+let orbitFrom = 1               # where the camera starts, in degrees from the line behind the planet
+let orbitTo = 18.3              # and where it ends. The sun appears at about 13
+let ringOuter = 2.45            # the size of the rings, in planet radii
+let sunColor = [1.0, 0.80, 0.55]
+let nightColor = [0.10, 0.20, 0.28]
+let titleText = "RINGFALL"
+
+# ---- The shot -------------------------------------------------------------------------------------
+
+# How much ice there is at a distance r from the middle of the planet, 0 to 1. The dips are the gaps.
+let ice = fn(r) => {
+  let wide = 0.55 + 0.55 * noise([r * 7.0, 3.0]) + 0.30 * noise([r * 23, 8.0]) + 0.22 * noise([r * 71, 5.0])
+  let gap = 1 - 0.94 * exp(-pow((r - 2.02) / 0.028, 2)) - 0.7 * exp(-pow((r - 2.29) / 0.010, 2))
+  saturate(wide) * gap * smoothstep(1.24, 1.42, r) * smoothstep(ringOuter, ringOuter - 0.04, r)
+}
+
+component Planet(orbit = 10, lift = 9.5, res = 1) {
+  let a = radians(orbit)
+  let el = radians(lift)
+  let far = 3.25
+  # the camera, and the three directions of its frame, leaning a little so that the rings run across the picture
+  let cx = -far * sin(a) * cos(el)
+  let cy = far * sin(el)
+  let cz = -far * cos(a) * cos(el)
+  let yaw = a - radians(9.5)
+  let pitch = -el + radians(1.5)
+  let roll = radians(-11 + 1.2 * sin(t * 0.5))
+  # the sun is far behind the planet, a little above the rings
+  let sl = sqrt(1 + 0.085 * 0.085)
+  let sun = [0, 0.085 / sl, 1 / sl]
+  # how much of the sun the planet leaves free, from the camera's place
+  let along = cx * sun[0] + cy * sun[1] + cz * sun[2]
+  let miss = sqrt(max(cx * cx + cy * cy + cz * cz - along * along, 0)) - 1
+  let day = smoothstep(-0.004, 0.030, miss)
+  let dawn = smoothstep(-0.55, 0.0, miss)
+  # the ship flies along the near side of the rings
+  let sa = radians(-62 - t * 9.4)
+  let shx = 1.93 * cos(sa)
+  let shz = 1.93 * sin(sa)
+  let sb = radians(-62 - t * 9.4 + 8)
+  let tlx = 1.93 * cos(sb)
+  let tlz = 1.93 * sin(sb)
+
+  layer paint: solid {
+    at: center; w: 1920 / res; h: 804 / res; transform: { scale: res * 1.01 }; sampling: bicubic
+    fill: "#000000"
+    filter: [shader(fn(uv, t) => {
+      let q0 = [(uv.x - 0.5) * 2.388, 0.5 - uv.y]
+      let q = [q0.x * cos(roll) - q0.y * sin(roll), q0.x * sin(roll) + q0.y * cos(roll)]
+      let v = normalize([q.x, q.y, 1.28])
+      let vy = v.y * cos(pitch) + v.z * sin(pitch)
+      let vz = v.z * cos(pitch) - v.y * sin(pitch)
+      let d = [v.x * cos(yaw) + vz * sin(yaw), vy, vz * cos(yaw) - v.x * sin(yaw)]
+      let c = [cx, cy, cz]
+      let toSun = length(d - sun)
+
+      # ---- stars, few and small, drowned by the sun once it is up
+      let sg = [d.x / d.z * 90, d.y / d.z * 90]
+      let si = floor(sg)
+      let sr = rand(si.x * 17.13 + si.y * 311.7)
+      let sp = fract(sg) - 0.5 - [(rand(si.x * 3.1 + si.y * 71.3) - 0.5) * 0.7, (rand(si.x * 9.7 + si.y * 13.9) - 0.5) * 0.7]
+      let star = pow(smoothstep(0.86, 1.0, sr), 2.2) * exp(-dot(sp, sp) * 230) * (1.9 - 1.2 * day)
+      let dust = saturate(fbm([d.x * 3 + d.y * 2, d.y * 7 - d.x], 5) * 0.8 + 0.25)
+      let space = [0.80, 0.88, 1.0] * star + [0.012, 0.019, 0.028] * dust + [0.010, 0.012, 0.018]
+
+      # ---- the planet
+      let b = dot(c, d)
+      let near = sqrt(max(dot(c, c) - b * b, 0))
+      let disc = b * b - (dot(c, c) - 1)
+      let hit = -b - sqrt(max(disc, 0))
+      let ball = smoothstep(0.0, 0.006, disc)
+      let n = c + d * hit
+      # (written as a function, so it only runs where there is a planet)
+      let surface = fn() => {
+        let turn = atan(n.x, -n.z) + t * 0.012
+        let warp = fbm([turn * 3.2, n.y * 9, 2.0], 5)
+        let fine = fbm([turn * 7 + warp * 1.6, n.y * 34 + warp * 2.4, 6.0], 5)
+        let band = 0.5 + 0.5 * sin(n.y * 21 + warp * 2.6 + sin(n.y * 9) * 1.4)
+        let skin = mix([0.62, 0.38, 0.22], [0.92, 0.78, 0.58], saturate(band * 0.75 + fine * 0.6 + 0.1))
+        let sunUp = dot(n, sun)
+        let lit = smoothstep(-0.10, 0.45, sunUp)
+        # the rings throw their stripes of shadow on the day side
+        let rs = n - sun * (n.y / sun.y)
+        let shade = n.y < 0 ? 1 - 0.75 * ice(length([rs.x, rs.z])) : 1
+        # and their glow lights the night side, most of all near the equator
+        let glow = exp(-abs(n.y - 0.18) * 2.3) * (0.55 + 0.45 * saturate(-n.x * 0.8 + 0.4))
+        let edge = pow(1 - saturate(-dot(n, d)), 3.2)
+        skin * sunColor * lit * shade * 1.25 + skin * nightColor * (0.32 + 1.15 * glow) +
+          sunColor * edge * exp(-toSun * 3.6) * (0.30 + 0.9 * dawn) + nightColor * edge * 0.9
+      }
+      let ground = ball > 0 ? surface() : [0, 0, 0]
+      # the thin air around it bends sunlight toward us: a thread of light, strongest near the hidden sun
+      let air = exp(-abs(near - 1.004) * 150) * (b < 0 ? 1 : 0)
+      let airWide = exp(-max(near - 1, 0) * 21) * (1 - ball) * (b < 0 ? 1 : 0)
+      let limb = (mix(sunColor, [1.0, 0.45, 0.20], 0.35) * exp(-toSun * 3.3) * 2.6 + nightColor * 1.1) * air +
+        sunColor * airWide * exp(-toSun * 4.6) * 0.55 * (0.4 + 0.6 * dawn)
+      let back = mix(space, ground, ball) + limb
+
+      # ---- the rings: the place where the ray meets the flat plane
+      let rt = -cy / d.y
+      let g = c + d * rt
+      let gr = length([g.x, g.z])
+      let isRing = rt > 0 && gr < ringOuter && gr > 1.22 && (ball < 0.5 || rt < hit)
+      let ringAt = fn() => {
+        let soft = clamp(rt * 0.02 / (abs(d.y) + 0.02), 0, 1)
+        let dens = mix(ice(gr), 0.55, soft * 0.4)
+        # clumps of ice, which only show close to the lens
+        let ga = atan(g.z, g.x)
+        let clump = 1 + (0.40 * noise([gr * 150, ga * 60 - t * 0.05]) + 0.45 * noise([gr * 330, ga * 210])) * exp(-rt * 0.75)
+        # the shadow of the planet, with a red edge where the light came through its air
+        let gs = dot(g, sun)
+        let off = length(g - sun * gs)
+        let open = gs > 0 ? 1 : smoothstep(0.985, 1.035, off)
+        let red = gs > 0 ? 0 : exp(-pow((off - 1.012) / 0.020, 2))
+        # light from behind: thin ice shines, thick ice blocks
+        let shine = dens * exp(-dens * 1.15) * 2.0 * (0.26 + 2.4 * exp(-toSun * 2.1))
+        let warm = mix([0.70, 0.76, 0.84], sunColor, saturate(1.15 - toSun * 0.75))
+        let lamp = exp(-length(g - [shx, 0, shz]) * 9) * 0.55
+        let col = warm * shine * clump * open + [1.0, 0.36, 0.14] * red * shine * 0.7 +
+          nightColor * dens * 0.30 * clump + [0.45, 0.72, 1.0] * lamp * dens * clump
+        back * (1 - saturate(dens * 0.92)) + col
+      }
+      let withRing = isRing ? ringAt() : back
+
+      # ---- the ship: a spark, and the thread of light behind it
+      let toShip = [shx - cx, 0.022 - cy, shz - cz]
+      let toTail = [tlx - cx, 0.022 - cy, tlz - cz]
+      let s1 = normalize(toShip)
+      let s0 = normalize(toTail)
+      let seg = s1 - s0
+      let k = saturate(dot(d - s0, seg) / dot(seg, seg))
+      let sd = length(d - s0 - seg * k)
+      let trail = exp(-sd * (1500 - 500 * k)) * k * k * k * 0.75
+      let head = length(d - s1)
+      let ship = [0.55, 0.80, 1.0] * trail + [0.85, 0.94, 1.0] * (exp(-head * 620) * 2.4 + exp(-head * 90) * 0.16)
+
+      # ---- the sun, and what a lens does with it
+      let flare = sunColor * (exp(-toSun * 95) * 7 + exp(-toSun * 16) * 1.15 + exp(-toSun * 4.6) * 0.20) * day
+      let all = withRing + ship + flare + sunColor * exp(-toSun * 5) * 0.12 * dawn
+      [1 - exp(-1.25 * all.x), 1 - exp(-1.25 * all.y), 1 - exp(-1.25 * all.z)]
+    })]
+  }
+}
+
+scene "Ringfall" {
+  canvas: 1920x804
+  fps: 24
+  duration: 10s
+  background: "#010204"
+
+  # The camera starts slowly, and it never quite stops.
+  use Planet(orbit: orbitFrom -> orbitTo over 10s ease inOutSine, lift: 8.6 -> 10.4 over 10s ease inOutSine, res: detail) as shot
+
+  layer grade: adjustment {
+    filter: [
+      glow(26, 0.20, 0.85),
+      curves([[0, 0.010], [0.25, 0.235], [0.6, 0.64], [1, 0.985]]),
+      vignette(0.20),
+      grain(0.045)
+    ]
+  }
+
+  layer title: text {
+    content: titleText
+    font: "Inter"
+    size: 50
+    weight: 400
+    tracking: 26 -> 33 over 4s ease outSine
+    fill: "#f4ead9"
+    at: center; transform: { x: 640, y: 268 }
+    from: 7.0s; for: 3s
+    in: fade over 1.2s ease inOutSine
+  }
+
+  layer close: solid { fill: "#000000"; opacity: keys { 0s: 1; 1.1s: 0 ease outSine; 9.0s: 0; 9.9s: 1 ease inOutSine } }
+
+  # ---- Sound. Space is silent, so what we hear is the ship from inside, and the music.
+  audio {
+    buses: {
+      ship: { gain: 0.9 },
+      music: { gain: 0.9, fx: [space(room: "hall", mix: 0.4)] },
+      hits: { gain: 1.0, fx: [space(room: "cathedral", mix: 0.5)] }
+    }
+    master { loudness: streaming; limiter: true }
+  }
+
+  layer hull: audio {
+    sequence: s("brown").cps(1 / 10)
+    bus: "ship"
+    gain: keys { 0s: 0; 1.2s: 0.42; 3.6s: 0.62; 6.2s: 0.40; 6.35s: 0.14; 9.8s: 0 }
+    pan: keys { 0s: -0.35; 6s: 0.25 }
+    fx: [lowpass(freq: 210 + 60 * sin(t * 1.7), q: 1.6)]
+  }
+
+  layer ticks: audio {
+    from: 1.2s; for: 5s
+    bus: "ship"
+    sequence: note("a6 ~ ~ e6").s("sine").decay(0.05).sustain(0).cps(0.62)
+    gain: keys { 0s: 0; 0.6s: 0.05; 4.4s: 0.05; 5s: 0 }
+    pan: 0.3
+    fx: [space(room: "booth", mix: 0.3)]
+  }
+
+  layer low: audio {
+    for: 6.6s
+    bus: "music"
+    sequence: note("[c2,g2,d3]").s("strings").attack(2.6).cps(1 / 7)
+    gain: keys { 0s: 0; 3s: 0.26; 6.1s: 0.55 ease inQuad; 6.5s: 0 }
+  }
+
+  layer rise: audio {
+    from: 3.6s; for: 2.9s
+    sequence: s("pink").cps(1 / 3)
+    gain: keys { 0s: 0; 2.68s: 0.22 ease inQuad; 2.80s: 0 }
+    fx: [highpass(freq: keys { 0s: 300; 2.7s: 3400 })]
+  }
+
+  # the sun: one hit, then the chord opens
+  layer hit: audio {
+    from: 6.3s; for: 3.7s
+    bus: "hits"
+    sequence: note("[c1,c2]").s("drumhead").ring(2).cps(1 / 4)
+    gain: 0.85
+  }
+
+  layer open: audio {
+    from: 6.25s; for: 3.75s
+    bus: "music"
+    sequence: note("[c2,g2,e3,b3,d4,g4]").s("strings").attack(0.7).cps(1 / 4)
+    gain: keys { 0s: 0; 0.9s: 0.62; 2.4s: 0.45; 3.7s: 0 }
+  }
+
+  layer bells: audio {
+    from: 6.9s; for: 3.1s
+    bus: "hits"
+    sequence: note("g5 ~ b5 d6 ~ e6 ~ ~").s("steelbar").cps(0.45)
+    gain: keys { 0s: 0.16; 2.2s: 0.12; 3.1s: 0 }
+    pan: -0.25
+  }
+}

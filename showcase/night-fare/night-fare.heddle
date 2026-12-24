@@ -1,0 +1,330 @@
+// @category showcase
+// @features shaders, refraction, bokeh, procedural-audio, title
+// @description A taxi waits at a red light in the rain. Every drop on its window is a small lens that holds the whole street upside down, and when the light turns green the city slides away.
+
+# NIGHT FARE: one 10 second shot, written entirely in Heddle. No pictures, no footage, no recordings.
+#
+#   0 s    the taxi slows down in the rain; the city drifts by, far out of focus
+#   2.8 s  it stops at a red light, and the wet glass turns red
+#   6 s    green. The engine takes over, and the street begins to run
+#
+# How it is built: `City` paints the street as a camera with a wide open lens sees it, as soft discs of light.
+# `Glass` is a filter on top of it. Inside each drop it looks the street up again, turned upside down and small,
+# because that is what a real drop does. So every change in the street shows in every drop at once.
+
+# ---- Values worth changing ------------------------------------------------------------------------
+
+let detail = 1.5                 # how coarse the street is drawn; it is out of focus anyway
+let stopLight = [1.0, 0.10, 0.05]
+let goLight = [0.10, 1.0, 0.55]
+let lampColor = [1.0, 0.58, 0.24]
+let greenAt = 6.0                # the moment the light changes, in seconds
+let titleText = "NIGHT FARE"
+
+# How far the taxi has gone. It rolls to a stop, waits, and pulls away.
+let road = keys { 0s: 0; 2.9s: 1 ease outCubic; 6.35s: 1; 10s: 2.7 ease inQuad }
+let green = keys { 0s: 0; 5.95s: 0; 6.1s: 1 }
+
+# ---- The street -----------------------------------------------------------------------------------
+
+component City(go = 0, turn = 0, res = 1) {
+  let signal = [mix(stopLight[0], goLight[0], turn), mix(stopLight[1], goLight[1], turn), mix(stopLight[2], goLight[2], turn)]
+  # the light grows as the taxi rolls up to it
+  let here = keys { 0s: 0.10; 2.8s: 1 ease inOutSine; 7s: 1; 9.5s: 0.35 ease inQuad }
+  layer paint: solid {
+    at: center; w: 1920 / res; h: 804 / res; transform: { scale: res * 1.01 }; sampling: bicubic
+    fill: "#000000"
+    filter: [shader(fn(uv, t) => {
+      let x = (uv.x - 0.5) * 2.388
+      let y = uv.y - 0.5
+      # One layer of lights: a grid that slides with the road, one soft disc in each cell. A lens draws a
+      # light that is out of focus as an even disc with a brighter rim, and not as a fuzzy ball.
+      let lights = fn(px, py, n, seed, size, many, lo, hi, crisp) => {
+        let gx = px * n + seed * 7.31
+        let gy = py * n + seed * 3.17
+        let ix = floor(gx)
+        let iy = floor(gy)
+        let r1 = rand(ix * 127.1 + iy * 311.7 + seed)
+        let r2 = rand(ix * 269.5 + iy * 183.3 + seed)
+        let r3 = rand(ix * 419.2 + iy * 371.9 + seed)
+        let rad = size * (0.72 + 0.28 * r2)
+        let dx = (gx - ix - 0.5 - (r1 - 0.5) * (0.98 - 2 * size)) * 1.12
+        let dy = gy - iy - 0.5 - (r2 - 0.5) * (0.98 - 2 * size)
+        let d = sqrt(dx * dx + dy * dy) / rad
+        let disc = smoothstep(1.0, crisp, d) * (0.62 + 0.38 * d * d)
+        let c = r3 < 0.60 ? lampColor : r3 < 0.80 ? [1.0, 0.84, 0.62] : r3 < 0.89 ? [0.30, 0.72, 0.95] : r3 < 0.95 ? [1.0, 0.22, 0.30] : [0.25, 0.95, 0.75]
+        # a whole disc is there or not: its middle decides, so no light is cut off at the horizon
+        let cy = (iy + 0.5 + (r2 - 0.5) * (0.98 - 2 * size) - seed * 3.17) / n
+        c * disc * step(lo, cy) * step(cy, hi) * step(1 - many, fract(r1 * 57.3 + r3)) * (0.16 + 1.9 * r2 * r2 * r2)
+      }
+      # what stands above the road, in three depths
+      let up = lights(x + go * 0.30, y, 13, 3, 0.30, 0.62, -0.20, 0.10, 0.84) * 0.55 +
+        lights(x + go * 0.34 + 0.4, y, 8.6, 5, 0.31, 0.55, -0.34, 0.08, 0.85) * 0.62 +
+        lights(x + go * 0.80, y, 5.0, 11, 0.34, 0.52, -0.42, 0.06, 0.88) * 0.70 +
+        lights(x + go * 1.55, y, 2.9, 23, 0.36, 0.34, -0.6, 0.02, 0.92) * 0.34
+      # the wet road below gives it back, broken into long streaks
+      let wob = 0.016 * noise([x * 4 + go * 4, y * 85 + t * 0.9]) * smoothstep(0.08, 0.3, y)
+      let wy = 0.10 + (y - 0.10) * 0.36
+      let road = lights(x + wob + go * 0.34, wy, 8.6, 31, 0.34, 0.66, 0.13, 0.5, 0) * 0.95 +
+        lights(x + wob + go * 0.80, wy, 5.0, 37, 0.38, 0.60, 0.17, 0.5, 0) * 0.95
+      let fog = fbm([x * 1.3 + go * 0.5, y * 2 + 4, t * 0.05], 4) * 0.5 + 0.5
+      let glowY = exp(-abs(y - 0.10) * 3.6)
+      let air = mix([0.026, 0.046, 0.076], [0.30, 0.170, 0.105], glowY * (0.35 + 0.65 * fog))
+      # buildings: large dark shapes that make the light between them deep
+      let roof = 0.26 + 0.20 * tanh(noise([(x + go * 0.42) * 2.6, 3]) * 5)
+      let tower = smoothstep(0.07, -0.07, -y - roof)
+      let base = air * mix(1.0, 0.45, tower)
+      # the traffic light: a big disc, upper left, and its long mirror on the road
+      let sx = x + 0.52 + (go - 1) * 1.45
+      let sd = length([sx * 1.06, y + 0.17]) / 0.118
+      let mirror = exp(-pow((sx + wob * 2) / 0.085, 2)) * smoothstep(0.10, 0.22, y) * (0.55 + 0.45 * noise([x * 5, y * 38 + t * 0.8]))
+      let lampS = smoothstep(1.0, 0.90, sd) * (0.66 + 0.34 * sd * sd)
+      let halo = exp(-sd * 0.62) * 0.42
+      let col = base + up + road + signal * (lampS * 1.5 + halo + mirror * 0.75) * here
+      [1 - exp(-1.2 * col.x), 1 - exp(-1.2 * col.y), 1 - exp(-1.2 * col.z)]
+    })]
+  }
+}
+
+# ---- The window -----------------------------------------------------------------------------------
+
+component Ride(go = 0, turn = 0, res = 1) {
+  let signal = [mix(stopLight[0], goLight[0], turn), mix(stopLight[1], goLight[1], turn), mix(stopLight[2], goLight[2], turn)]
+  let wind = keys { 0s: 0.5; 2.8s: 0; 6.6s: 0; 10s: 0.9 ease inQuad }
+  layer pane: group {
+    use City(go: go, turn: turn, res: res) as city
+    filter: [shader(fn(uv, t) => {
+      let p = [uv.x * 2.388, uv.y]
+      # Drops that sit still. Gives [where in the drop, x and y, from -1 to 1; how much drop there is].
+      let sit = fn(n, seed, many) => {
+        let q = p * n + [seed * 3.7, seed * 1.9]
+        let id = floor(q)
+        let r1 = rand(id.x * 127.1 + id.y * 311.7 + seed)
+        let r2 = rand(id.x * 269.5 + id.y * 183.3 + seed)
+        let rad = (0.13 + 0.26 * r2 * r2) * step(1 - many, fract(r1 * 91.7))
+        # a drop may wander only as far as its cell leaves room, or its edge would be cut off
+        let room = max(1 - 2.5 * rad, 0)
+        let c = fract(q) - 0.5 - [(r1 - 0.5) * room, (fract(r2 * 13.7) - 0.5) * room]
+        let wave = 1 + 0.16 * noise([id.x + c.x * 5, id.y + c.y * 5, seed])
+        let u = c / max(rad * wave, 0.001)
+        [u.x, u.y, smoothstep(1.0, 0.88, length(u)) * step(0.01, rad)]
+      }
+      # Drops that run. They stick, then slip, and leave a clean track with small beads behind.
+      let run = fn(n, seed, speed) => {
+        let qx = p.x * n + seed * 5.3 + wind * p.y * n * 0.5
+        let ix = floor(qx)
+        let r = rand(ix * 91.3 + seed)
+        let r2 = rand(ix * 47.7 + seed * 3)
+        let ph = t * speed * (0.6 + 0.8 * r) + r2 * 7
+        let hy = (fract(ph * 0.16 + 0.018 * sin(ph * 5) + 0.010 * sin(ph * 11)) * 1.5 - 0.25)
+        let wander = 0.11 * sin(p.y * 13 + r * 20) + 0.05 * sin(p.y * 31 + r * 9)
+        let hw = 0.11 * sin(hy * 13 + r * 20) + 0.05 * sin(hy * 31 + r * 9)
+        let live = step(0.40, r2)
+        let size = 0.20 + 0.10 * r
+        let u = [(qx - ix - 0.5 - hw) / size, (p.y - hy) * n / (size * 1.45)]
+        let uy = u.y < 0 ? u.y * 0.62 : u.y
+        let drop = smoothstep(1.0, 0.86, length([u.x, uy])) * live
+        let track = smoothstep(0.15, 0.07, abs(qx - ix - 0.5 - wander)) * smoothstep(0.0, 0.02, hy - p.y) * smoothstep(0.65, 0.0, hy - p.y) * live
+        [u.x, uy, drop, track]
+      }
+      let r1 = run(7.5, 1, 1.15)
+      let r2 = run(13, 5, 0.9)
+      let track = max(r1[3], r2[3])
+      let s1 = sit(6.5, 2, 0.50)
+      let s2 = sit(15, 7, 0.62)
+      let s3 = sit(38, 13, 0.55)
+      let k1 = s1[2] * (1 - track)
+      let k2 = s2[2] * (1 - track * 0.9)
+      let k3 = s3[2] * (1 - track * 0.6)
+      # the nearest layer wins; `u` is the place inside that drop, `size` how far it can see
+      let u = r1[2] > 0.02 ? [r1[0], r1[1]] : r2[2] > 0.02 ? [r2[0], r2[1]] : k1 > 0.02 ? [s1[0], s1[1]] : k2 > 0.02 ? [s2[0], s2[1]] : [s3[0], s3[1]]
+      let on = max(max(r1[2], r2[2]), max(k1, max(k2, k3 * 0.9)))
+      let see = max(max(r1[2], r2[2]), k1) > 0.02 ? 1 : 0.6
+      let rr = saturate(dot(u, u))
+      # a drop is a strong lens: the street in it is upside down, and squeezed toward the edge
+      let bend = 0.10 + 0.20 * rr
+      let q = [uv.x - u.x * bend * 0.85, 0.50 + (uv.y - 0.5) * 0.35 - u.y * bend * 1.9]
+      let inside = sample([clamp(q.x, 0.01, 0.99), clamp(q.y, 0.01, 0.99)]).rgb
+      let dark = 1 - 0.80 * smoothstep(0.45, 1.0, rr) * (0.55 + 0.45 * saturate(-u.y + 0.4))
+      let spark = exp(-dot(u - [-0.32, -0.46], u - [-0.32, -0.46]) * 26)
+      let rimLow = smoothstep(0.55, 0.95, rr) * saturate(u.y * 1.2 - 0.25)
+      let bead = inside * dark * (1.15 + 0.35 * see) + (inside * 0.7 + signal * 0.10) * rimLow * 0.55 + [0.85, 0.92, 1.0] * spark * 0.22 * see
+      # the glass between the drops is misted, except where a drop has just run
+      let plain = sample(uv).rgb
+      let soft = (sample(uv + [0.010, 0.014]).rgb + sample(uv + [-0.012, 0.006]).rgb + sample(uv + [0.003, -0.016]).rgb) / 3
+      let grit = 0.5 + 0.5 * fbm([p.x * 46, p.y * 46, 3], 3)
+      let mist = (0.30 + 0.22 * grit) * (1 - track * 0.92) * (0.7 + 0.5 * smoothstep(0.35, 1.0, uv.y))
+      let glass = mix(plain, soft * 0.84 + luma(soft) * 0.10 + [0.012, 0.016, 0.022], mist)
+      mix(glass, bead, on)
+    })]
+  }
+}
+
+# ---- The passenger --------------------------------------------------------------------------------
+
+# A face at the window, close to the lens and dark. Only the light of the street draws its edge.
+component Passenger(turn = 0) {
+  let sr = mix(stopLight[0], goLight[0], turn)
+  let sg = mix(stopLight[1], goLight[1], turn)
+  let sb = mix(stopLight[2], goLight[2], turn)
+  let here = keys { 0s: 0.12; 2.8s: 1 ease inOutSine; 7s: 1; 9.5s: 0.30 ease inQuad }
+  layer person: group {
+    transform: { x: 1240 + 7 * sin(t * 0.55), y: 6 + 5 * sin(t * 1.25) }
+    filter: [blur(6), shader(fn(uv) => {
+      let c = sample(uv)
+      # the light comes from the left: compare each place with the one beside it
+      # eight looks to the side, each a little farther, make one soft falloff
+      let at = fn(d, w) => saturate(c.a - sample(uv + [-d, -d * 0.35]).a) * w
+      let lit = at(0.0015, 0.26) + at(0.0035, 0.19) + at(0.006, 0.14) + at(0.0095, 0.10) + at(0.014, 0.075) +
+        at(0.020, 0.052) + at(0.028, 0.036) + at(0.038, 0.024)
+      # hair catches the light in single threads, skin and cloth softly
+      let hair = smoothstep(0.42, 0.24, uv.y) * smoothstep(0.55, 0.75, uv.x + 0.4 * uv.y + 0.0)
+      let strand = 0.55 + 0.9 * abs(noise([uv.x * 130 + uv.y * 60, uv.y * 14]))
+      let k = lit * lit * 1.15 * mix(1, strand, 0.12 + 0.5 * hair)
+      # the side of the head that faces the street is never quite black
+      let fill = (0.020 + 0.030 * smoothstep(0.95, 0.30, uv.x)) * mix(1, strand, 0.30 * hair)
+      [fill * (0.8 + 1.1 * sr * here) + k * (sr * here + 0.20), fill * (0.8 + 0.9 * sg * here) + k * (sg * here + 0.14), fill * 1.25 + k * (sb * here + 0.12), c.a]
+    })]
+    layer head: shape.path {
+      at: [0, 0]; w: 760; h: 900; closed: true; fill: "#05060a"
+      d: [
+        [20, 900, 0, 0, 10, -60],
+        [120, 772, -40, 30, 50, -34],
+        [262, 716, -40, 6, 18, -22],
+        [300, 640, 4, 30, -16, -6],
+        [250, 634, 16, 6, -24, -4],
+        [222, 606, 2, 16, -2, -10],
+        [226, 584, -4, 6, -8, -4],
+        [214, 570, 2, 6, 0, -8],
+        [226, 552, -6, 4, -2, -8],
+        [222, 534, 2, 8, -10, -4],
+        [196, 520, 6, 6, 2, -14],
+        [226, 452, -14, 24, 4, -14],
+        [222, 412, -4, 14, -4, -34],
+        [262, 300, -26, 40, 40, -62],
+        [420, 232, -70, 0, 90, 2],
+        [566, 356, -14, -70, 40, -10],
+        [640, 420, -20, -44, 16, 50],
+        [568, 510, 46, -10, -16, 40],
+        [520, 610, 22, -34, -2, 40],
+        [560, 706, -24, -30, 90, 24],
+        [740, 800, -60, -40, 20, 24],
+        [760, 900]
+      ]
+    }
+  }
+}
+
+scene "Night Fare" {
+  canvas: 1920x804
+  fps: 24
+  duration: 10s
+  background: "#020305"
+
+  layer shot: group {
+    # the engine shakes the frame a little, and stops with the taxi
+    let shake = keys { 0s: 1; 2.9s: 0.25; 6.3s: 0.3; 8s: 1.2; 10s: 1.4 }
+    transform: { x: -10 + 1.6 * shake * wiggle(3, 1), y: -5 + 1.5 * shake * wiggle(4, 1), scale: 1.012 }
+    use Ride(go: road, turn: green, res: detail) as ride
+  }
+
+  use Passenger(turn: green) as passenger
+
+  layer grade: adjustment {
+    filter: [
+      glow(24, 0.20, 0.80),
+      curves([[0, 0.010], [0.25, 0.225], [0.6, 0.63], [1, 0.985]]),
+      vignette(0.24),
+      grain(0.045)
+    ]
+  }
+
+  layer title: text {
+    content: titleText
+    font: "Inter"
+    size: 48
+    weight: 400
+    tracking: 30 -> 37 over 3s ease outSine
+    fill: "#f6ebdc"
+    at: center; transform: { x: -470, y: 292 }
+    from: 6.9s; for: 3.1s
+    in: fade over 1s ease inOutSine
+    filter: [dropShadow(0, 0, 26, "rgba(0,0,0,0.9)")]
+  }
+
+  layer close: solid { fill: "#000000"; opacity: keys { 0s: 1; 0.9s: 0 ease outSine; 9.0s: 0; 9.9s: 1 ease inOutSine } }
+
+  # ---- Sound: rain on the roof, the engine, the city, and two chords that turn with the light
+  audio {
+    buses: {
+      car: { gain: 0.9 },
+      music: { gain: 0.9, fx: [space(room: "hall", mix: 0.4)] },
+      hits: { gain: 1.0, fx: [space(room: "chamber", mix: 0.35)] }
+    }
+    master { loudness: streaming; limiter: true }
+  }
+
+  layer rain: audio {
+    sequence: s("pink").cps(1 / 10)
+    bus: "car"
+    gain: keys { 0s: 0; 0.8s: 0.34; 9s: 0.38; 10s: 0 } * (0.9 + 0.1 * sin(t * 2.1))
+    fx: [highpass(freq: 700), lowpass(freq: 5200)]
+  }
+
+  # single drops on the roof, close and uneven
+  layer taps: audio {
+    sequence: s("crackle").cps(1 / 10)
+    bus: "car"
+    gain: keys { 0s: 0; 0.8s: 0.5; 9s: 0.5; 10s: 0 }
+    pan: -0.15
+    fx: [lowpass(freq: 2600), highpass(freq: 300)]
+  }
+
+  layer engine: audio {
+    sequence: note("[e1,b1]").s("sawtooth").cps(1 / 10)
+    bus: "car"
+    speed: keys { 0s: 1.25; 2.9s: 0.8 ease outCubic; 6.2s: 0.8; 7.6s: 1.5 ease inOutSine; 7.8s: 1.15; 10s: 1.7 }
+    gain: keys { 0s: 0; 0.6s: 0.22; 2.9s: 0.13; 6.2s: 0.13; 7.6s: 0.19; 9.2s: 0.18; 10s: 0 }
+    fx: [lowpass(freq: keys { 0s: 260; 2.9s: 130; 6.2s: 130; 8s: 330; 10s: 380 }, q: 1.2)]
+  }
+
+  # the turn signal keeps the time while we wait
+  layer blinker: audio {
+    from: 2.7s; for: 3.9s
+    bus: "hits"
+    sequence: s("rim ~ rim:1 ~").cps(0.68)
+    gain: keys { 0s: 0; 0.3s: 0.10; 3.5s: 0.10; 3.9s: 0 }
+    pan: 0.35
+    fx: [lowpass(freq: 2400)]
+  }
+
+  layer wait: audio {
+    for: 6.4s
+    bus: "music"
+    sequence: note("[e2,b2,g3,d4,fs4]").s("epiano").attack(0.6).cps(1 / 6.4)
+    gain: keys { 0s: 0; 1.5s: 0.36; 5.8s: 0.30; 6.4s: 0 }
+  }
+
+  layer muted: audio {
+    from: 3.4s; for: 2.8s
+    bus: "music"
+    sequence: note("b4 ~ a4 fs4 ~ ~").s("brass").attack(0.12).cps(1 / 2.8)
+    gain: 0.13
+    pan: -0.3
+    fx: [lowpass(freq: 1500)]
+  }
+
+  layer switch: audio {
+    from: 5.98s; for: 1s
+    bus: "hits"
+    sequence: s("rim:2 ~ ~ ~").cps(1)
+    gain: 0.35
+  }
+
+  layer leave: audio {
+    from: 6.05s; for: 3.95s
+    bus: "music"
+    sequence: note("[c2,g2,e3,b3,d4,fs4]").s("strings").attack(0.9).cps(1 / 4)
+    gain: keys { 0s: 0; 1.2s: 0.30; 2.8s: 0.26; 3.9s: 0 }
+  }
+}

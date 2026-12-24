@@ -24,3 +24,7 @@ Thumbs.db
 __pycache__/
 *.pyc
 .venv/
+
+# Licensed footage, and any pack that would carry it
+showcase/fathom/media/
+showcase/fathom/*.heddlepack

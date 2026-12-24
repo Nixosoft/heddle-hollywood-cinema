@@ -1,0 +1,293 @@
+// @category showcase
+// @features shaders, creature, procedural-audio, title
+// @description A wall of scales in the firelight, until it opens. The dragon's eye finds the torch, and the torch is all we see of the one who carries it.
+
+# THE WAKING: one 10 second shot, written entirely in Heddle. No pictures, no footage, no recordings.
+#
+#   0 s    scales, breathing. A torch comes nearer from the right
+#   3.1 s  the lids part, slowly and then all at once
+#   4.6 s  the pupil closes to a slit against the light, and the eye turns to the torch
+#   8.2 s  the lids slam shut, and the picture goes with them
+#
+# How it is built: one shader paints a height for every point, and light falls on the slope of that height.
+# The lids are two curves, and the eye behind them is a ball with a wet surface that mirrors the torch.
+
+# ---- Values worth changing ------------------------------------------------------------------------
+
+let detail = 1.25
+let irisInner = [1.0, 0.62, 0.10]
+let irisOuter = [0.62, 0.13, 0.03]
+let torchColor = [1.0, 0.56, 0.22]
+let moonColor = [0.24, 0.38, 0.54]
+let titleText = "THE WAKING"
+
+let open = keys { 0s: 0; 3.1s: 0; 3.7s: 0.16 ease inOutSine; 3.95s: 0.16; 4.5s: 1.06 ease outCubic; 5s: 1; 8.0s: 0.94; 8.2s: 0 ease inQuad }
+let slit = keys { 0s: 0.66; 4.3s: 0.66; 5.3s: 0.17 ease outCubic; 6.9s: 0.22; 7.4s: 0.12 ease inOutSine; 8.2s: 0.12 }
+let gazeX = keys { 0s: -0.05; 5.4s: -0.05; 5.75s: 0.115 ease inOutCubic; 7.0s: 0.115; 7.2s: 0.135 ease inOutCubic; 8.2s: 0.135 }
+let gazeY = keys { 0s: -0.01; 5.4s: -0.01; 5.75s: 0.03 ease inOutCubic; 8.2s: 0.03 }
+let near = keys { 0s: 0.34; 3s: 0.80 ease inOutSine; 7s: 1.0; 8.2s: 1.05 }
+
+component Eye(gap = 1, pupil = 0.2, gx = 0, gy = 0, torch = 1, res = 1) {
+  # fire never burns evenly
+  let flick = torch * (0.90 + 0.07 * sin(t * 11.3) * sin(t * 7.1) + 0.10 * noise(t * 5.3))
+  let breath = 0.5 + 0.5 * sin(t * 1.7)
+  let tx = 0.86 - 0.16 * torch + 0.012 * noise(t * 3)
+  let ty = 0.12
+  layer paint: solid {
+    at: center; w: 1920 / res; h: 804 / res; transform: { scale: res * 1.012 }; sampling: bicubic
+    fill: "#000000"
+    filter: [shader(fn(uv, t) => {
+      let x = (uv.x - 0.5) * 2.388
+      let y = uv.y - 0.5
+      # the eye leans: its inner corner is lower
+      let ex = x * 0.985 + y * 0.17 + 0.06
+      let ey = y * 0.985 - x * 0.17 + 0.005
+      # the two lids. A long curve that is highest off the middle, so it does not look like a lemon
+      let half = 0.62
+      let k = saturate(1 - (ex / half) * (ex / half))
+      let arch = pow(k, 0.72)
+      let top = -0.265 * arch * (1 + 0.16 * ex) * gap - 0.004
+      let low = 0.185 * arch * (1 - 0.22 * ex) * gap + 0.004
+      let seam = 0.030 * sin(ex * 4.2 + 0.4) * (1 - gap)
+      let up = top + seam
+      let dn = low + seam
+      let inEye = smoothstep(-0.002, 0.003, min(ey - up, dn - ey)) * step(abs(ex), half)
+      # how far this point is from the opening, along the skin
+      let edge = ey < (up + dn) * 0.5 ? up - ey : ey - dn
+      let out = max(edge, 0) + max(abs(ex) - half, 0) * 0.55
+
+      # ---- the skin, as a height. Scales run in rows around the eye, and grow with the distance from it
+      let height = fn(ox, oy) => {
+        let hx = ex + ox
+        let hy = ey + oy
+        let hk = saturate(1 - (hx / half) * (hx / half))
+        let ha = pow(hk, 0.72)
+        let hu = -0.265 * ha * (1 + 0.16 * hx) * gap + seam
+        let hd = 0.185 * ha * (1 - 0.22 * hx) * gap + seam
+        let he = max(hy < (hu + hd) * 0.5 ? hu - hy : hy - hd, 0) + max(abs(hx) - half, 0) * 0.55
+        # small scales at the lid, larger ones farther out, and close to round everywhere
+        # rows are counted from the opening, upward as minus and downward as plus, so the two halves never mirror each other
+        let side = hy < (hu + hd) * 0.5 ? -1 : 1
+        let hv = max(hy < (hu + hd) * 0.5 ? hu - hy : hy - hd, 0)
+        let row = side * (13 * hv + 2.6 * (1 - exp(-hv / 0.13)) * (1 - smoothstep(0.30, 1.0, abs(hx))))
+        let sc = [hx * 14.5, row]
+        let wv = [noise([hx * 3, hy * 3, 1]) * 0.35, noise([hx * 3, hy * 3, 9]) * 0.35]
+        let c1 = cells(sc + wv)
+        let dome = 1 - smoothstep(0.10, 0.74, c1) * 0.95
+        let c2 = cells(sc * 3.1 + [7, 3])
+        let small = (1 - c2) * 0.16 * smoothstep(0.20, 0.55, c1)
+        let ridge = exp(-pow((he - 0.030) / 0.022, 2)) * 0.62 + exp(-pow((he - 0.125) / 0.030, 2)) * mix(0.55, 0.18, smoothstep(-0.12, 0.12, hy))
+        let pore = fbm([hx * 34, hy * 34, 2], 4) * 0.085
+        let crack = -0.10 * exp(-pow(fbm([hx * 6, hy * 17, 5], 3) * 9, 2))
+        dome * 0.62 * smoothstep(0.004, 0.06, he) + small + ridge + pore + crack
+      }
+      let s = 0.0032
+      let h0 = height(0, 0)
+      let hx = height(s, 0)
+      let hy = height(0, s)
+      let n = normalize([(h0 - hx) / s * 0.030, (h0 - hy) / s * 0.030, 1])
+      # lit by the torch from the right, and by a little cold light from the upper left
+      let lv = normalize([tx * 1.3 - x, ty - y, 0.34])
+      let fall = 1 / (0.30 + 1.15 * dot([x - tx * 1.3, y - ty], [x - tx * 1.3, y - ty]))
+      let dif = saturate(dot(n, lv))
+      let hv = normalize(lv + [0, 0, 1])
+      let wet = pow(saturate(dot(n, hv)), 34) * 0.55 + pow(saturate(dot(n, hv)), 9) * 0.14
+      let cold = saturate(dot(n, normalize([-0.75, -0.55, 0.25])))
+      let tone = 0.5 + 0.5 * fbm([ex * 5, ey * 5, 4], 4)
+      let hide = mix([0.10, 0.075, 0.060], [0.21, 0.145, 0.085], tone) * (0.45 + 0.75 * saturate(h0))
+      let dent = smoothstep(-0.05, 0.42, h0)
+      let fold = smoothstep(0.0, 0.030, out + 0.006)
+      let skin = (hide * torchColor * dif * fall * flick * 1.75 + torchColor * wet * fall * flick * 0.42) * dent * (0.35 + 0.65 * fold) +
+        moonColor * (cold * cold * 1.05 + 0.07) * hide.x * 4.6 * dent + [0.006, 0.008, 0.012]
+
+      # ---- the eye itself: a ball, 0.36 wide, that turns
+      let bx = (ex - 0.0) / 0.66
+      let by = (ey + 0.02) / 0.66
+      let bz = sqrt(max(1 - bx * bx - by * by, 0.02))
+      let ix = (ex - gx) / (0.232)
+      let iy = (ey - gy + 0.020) / (0.232)
+      let ir = sqrt(ix * ix + iy * iy)
+      let ang = atan(iy, ix)
+      # threads that run from the pupil outward, bent by noise
+      let bendA = ang * 9 + fbm([ang * 3, ir * 4, 2], 3) * 1.6
+      let thread = fbm([bendA * 2.2, ir * 2.2, 7], 5)
+      let fine = fbm([bendA * 7, ir * 5, 3], 4)
+      let crypt = smoothstep(0.05, 0.5, fbm([bendA * 0.9, ir * 6.5, 12], 4))
+      let ring = exp(-pow((ir - 0.46) / 0.13, 2))
+      let iris = mix(irisInner, irisOuter, smoothstep(0.28, 1.0, ir + thread * 0.22)) * (0.55 + 0.95 * thread + 0.55 * fine + 0.35 * ring) * (1 - 0.62 * crypt)
+      # the slit: a tall lens shape, wide in the dark and thin in the light
+      let sw = pupil * sqrt(max(1 - iy * iy / 0.80, 0)) * 0.80
+      let hole = smoothstep(-0.018 - 0.05 * pupil, 0.026 + 0.10 * pupil, abs(ix) - sw + 0.018 * fine) + step(0.894, abs(iy))
+      let limb = smoothstep(1.04, 0.80, ir)
+      let white = mix([0.46, 0.25, 0.115], [0.20, 0.085, 0.050], smoothstep(0.9, 2.2, ir)) *
+        (0.75 + 0.55 * fbm([ex * 16, ey * 22, 6], 4)) *
+        (1 - 0.55 * exp(-pow(fbm([ex * 5 + 3, ey * 9, 8], 4) * 12, 2)))
+      # light that enters on one side of the eye glows on the other
+      let side = 0.42 + 0.75 * saturate(0.55 - ix * 0.55 + iy * 0.12)
+      let ball = mix(white, max(iris, [0, 0, 0]) * side * saturate(hole) * 1.45, limb) * mix(0.42, 1, limb)
+      let shadeTop = smoothstep(0.0, 0.105, ey - up) * (0.35 + 0.65 * smoothstep(0.0, 0.045, dn - ey))
+      let round = 0.32 + 0.68 * pow(saturate(bz), 1.2)
+      # the wet front of the eye mirrors the torch
+      let mx = ex - 0.185 - (tx - 0.7) * 0.6
+      let my = ey + 0.075
+      let sway = 0.006 * sin(my * 60 + t * 9) * saturate(-my * 14)
+      let fw = 0.021 * saturate((0.034 - my) * 30) * pow(saturate((my + 0.066) * 13), 1.4)
+      let flame = smoothstep(1.35, 0.0, abs(mx + sway) / max(fw, 0.0008)) * step(-0.066, my) * step(my, 0.034)
+      let flameGlow = exp(-length([mx, my * 0.8]) * 27)
+      let film = exp(-pow((dn - ey - 0.007) / 0.0042, 2)) * (0.35 + 0.65 * saturate(ex * 1.4 + 0.4))
+      let sky = pow(saturate(-by * 1.15 - bx * 0.5), 2.2) * 0.42 * (0.6 + 0.4 * noise([ex * 8, ey * 14]))
+      let gem = ball * torchColor * round * shadeTop * flick * 1.9 + ball * moonColor * 0.9 * shadeTop +
+        ([1.0, 0.82, 0.50] * flame * 1.9 + torchColor * flameGlow * 0.42 + torchColor * film * 0.75) * flick * smoothstep(0.0, 0.03, ey - up) +
+        moonColor * sky * shadeTop
+
+      # the edge of the lid is wet and dark
+      let lip = exp(-pow(out / 0.0085, 2)) * (1 - inEye)
+      let body = skin * (1 - lip * 0.55) + torchColor * lip * wet * 0.5
+      # smoke between us and it
+      let sm = fbm([x * 1.5 - t * 0.10, y * 2.2 + t * 0.16, t * 0.10] + fbm([x * 2, y * 2 + t * 0.12, 3], 3) * 0.7, 5) * 0.5 + 0.5
+      let haze = smoothstep(0.42, 0.95, sm) * (0.35 + 0.65 * saturate(x * 0.6 + 0.5))
+      let all = mix(body, gem, inEye) * (1 - haze * 0.22) + (torchColor * 0.060 * fall * flick + moonColor * 0.035) * haze
+      [1 - exp(-1.35 * all.x), 1 - exp(-1.35 * all.y), 1 - exp(-1.35 * all.z)]
+    })]
+  }
+}
+
+# Sparks from the torch, near the lens and out of focus.
+component Sparks(amount = 1) {
+  layer sheet: solid {
+    fill: "#000000"
+    filter: [shader(fn(uv, t) => {
+      let one = fn(n, seed, size, sp) => {
+        let q = [(uv.x * 2.388 + 0.05 * sin(uv.y * 5 + t + seed) + t * 0.05 * sp) * n, (uv.y + t * 0.16 * sp) * n]
+        let ix = floor(q.x)
+        let iy = floor(q.y)
+        let r = rand(ix * 127.1 + iy * 311.7 + seed)
+        let r2 = rand(ix * 71.9 + iy * 23.7 + seed)
+        let d = length([fract(q.x) - 0.5 - (r - 0.5) * 0.6, fract(q.y) - 0.5 - (r2 - 0.5) * 0.6]) / size
+        smoothstep(1.0, 0.35, d) * step(0.86, fract(r * 37.7 + r2)) * (0.6 + 0.4 * sin(t * 9 + r * 40))
+      }
+      let v = one(9, 3, 0.055, 1.3) * 0.75 + one(4, 9, 0.075, 2.1) * 0.30
+      [1.0, 0.46, 0.14] * v * amount * smoothstep(0.15, 0.9, uv.x)
+    })]
+  }
+}
+
+scene "The Waking" {
+  canvas: 1920x804
+  fps: 24
+  duration: 10s
+  background: "#020202"
+
+  layer shot: group {
+    for: 8.25s
+    # a slow push, and a jolt when the eye opens
+    let s = 1 -> 1.07 over 8.2s ease inOutSine
+    let jolt = keys { 0s: 0; 3.95s: 0; 4.12s: 1 ease outQuad; 5.2s: 0 ease outCubic }
+    transform: { x: 960 * (1 - s) + 5 * jolt * wiggle(9, 1), y: 402 * (1 - s) + 5 * jolt * wiggle(8, 1), scale: s }
+    use Eye(gap: open, pupil: slit, gx: gazeX, gy: gazeY, torch: near, res: detail) as eye
+  }
+
+  use Sparks(amount: 0.9 * near) as sparks { for: 8.25s; blend: add }
+
+  layer grade: adjustment {
+    filter: [
+      glow(24, 0.18, 0.82),
+      curves([[0, 0.010], [0.25, 0.228], [0.6, 0.64], [1, 0.985]]),
+      vignette(0.24),
+      grain(0.045)
+    ]
+  }
+
+  layer cut: solid { fill: "#000000"; opacity: keys { 0s: 1; 0.7s: 0 ease outSine; 8.16s: 0; 8.22s: 1 } }
+
+  layer title: text {
+    content: titleText
+    font: "Inter"
+    size: 50
+    weight: 400
+    tracking: 34 -> 38 over 1.6s ease outSine
+    fill: "#e9c9a0"
+    at: center
+    from: 8.45s; for: 1.55s
+    in: fade over 0.35s
+    opacity: keys { 0s: 1; 1.1s: 1; 1.5s: 0 }
+  }
+
+  # ---- Sound: a cave, a torch, and something very large that breathes
+  audio {
+    buses: {
+      cave: { gain: 0.9, fx: [space(room: "tunnel", mix: 0.30)] },
+      music: { gain: 0.9, fx: [space(room: "hall", mix: 0.35)] },
+      hits: { gain: 1.0, fx: [space(room: "cathedral", mix: 0.45)] }
+    }
+    master { loudness: streaming; limiter: true }
+  }
+
+  layer breathing: audio {
+    sequence: s("brown").cps(1 / 10)
+    bus: "cave"
+    gain: keys { 0s: 0; 0.8s: 1; 3.0s: 1; 3.2s: 0.15; 4.4s: 0.15; 5.2s: 1.1; 8.1s: 1.1; 8.3s: 0 } * (0.10 + 0.75 * pow(0.5 + 0.5 * sin(t * 1.7), 2))
+    fx: [lowpass(freq: 330 + 260 * sin(t * 1.7), q: 2.4), highpass(freq: 45)]
+  }
+
+  layer torch: audio {
+    sequence: s("crackle").cps(1 / 10)
+    bus: "cave"
+    gain: keys { 0s: 0.05; 3s: 0.42; 8.1s: 0.65; 8.3s: 0 }
+    pan: 0.45
+    fx: [highpass(freq: 500), lowpass(freq: 6500)]
+  }
+
+  layer flame: audio {
+    sequence: s("pink").cps(1 / 10)
+    bus: "cave"
+    gain: keys { 0s: 0; 3s: 0.09; 8.1s: 0.15; 8.25s: 0 } * (0.7 + 0.3 * noise(t * 8))
+    pan: 0.45
+    fx: [lowpass(freq: 900), highpass(freq: 180)]
+  }
+
+  layer dread: audio {
+    for: 8.3s
+    bus: "music"
+    sequence: note("[c1,g1,db2]").s("strings").attack(3).cps(1 / 9)
+    gain: keys { 0s: 0; 3s: 0.30; 3.9s: 0.12; 4.4s: 0.5; 8.1s: 0.72 ease inQuad; 8.2s: 0 }
+  }
+
+  # skin that has not moved for a hundred years
+  layer creak: audio {
+    from: 3.1s; for: 1.4s
+    bus: "cave"
+    sequence: note("[e2,f2]").s("fiddle").attack(0.3).cps(1 / 1.4)
+    gain: keys { 0s: 0; 0.5s: 0.20; 1.3s: 0 }
+    fx: [lowpass(freq: 1100)]
+  }
+
+  layer open1: audio {
+    from: 3.98s; for: 5s
+    bus: "hits"
+    sequence: note("[c1,c2]").s("drumhead").ring(2).cps(1 / 5)
+    gain: 0.95
+  }
+
+  layer glance: audio {
+    from: 5.45s; for: 3s
+    bus: "hits"
+    sequence: note("[db5,g5,c6]").s("strings").attack(0.25).cps(1 / 3)
+    gain: keys { 0s: 0; 0.3s: 0.12; 2.7s: 0.05; 3s: 0 }
+  }
+
+  layer growl: audio {
+    from: 6.0s; for: 2.3s
+    bus: "cave"
+    sequence: note("[c1,c1]").s("sawtooth").cps(1 / 2.4)
+    gain: keys { 0s: 0; 1.9s: 0.42 ease inQuad; 2.15s: 0.5; 2.25s: 0 } * (0.6 + 0.4 * sin(t * 150))
+    fx: [lowpass(freq: keys { 0s: 140; 2.1s: 520 }, q: 2.0)]
+  }
+
+  layer slam: audio {
+    from: 8.18s; for: 1.8s
+    bus: "hits"
+    sequence: note("[c1,g1]").s("drumhead").ring(1.4).cps(1 / 2)
+    gain: 1.0
+  }
+}
