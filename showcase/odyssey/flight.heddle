@@ -19,7 +19,7 @@ scene "Flight" {
   cameras { camera main { focalLength: 30; x: 250; y: -50; z: eye(fly - 420); pointAt: [0, 0, fly + 330]; fstop: 2; units: 3; focusOn: [0, 0, fly + 60]; shutter: 180 } }
   # A lamp's z runs the other way from a mesh's: minus is away from us.
   lights {
-    light dawn { type: spot; at: [160, -330, -7300]; pointAt: [0, 160, 0]; cone: 22; color: "#ffc98a"; intensity: 1.0; size: 120 }
+    light dawn { type: spot; at: [160, -330, -11000]; pointAt: [0, 160, 0]; cone: 22; color: "#ffc98a"; intensity: 1.0; size: 120 }
     light moon { type: spot; at: [-460, -820, 520]; pointAt: [0, 60, -400]; cone: 44; color: "#8fb0d8"; intensity: 2.6; size: 60 }
     light fire1 { type: point; at: [540, 120, -860]; color: "#ff7426"; intensity: 0.08; size: 30 }
     light fire2 { type: point; at: [-540, 120, -2560]; color: "#ff7426"; intensity: 0.25; size: 30 }

@@ -11,9 +11,9 @@ scene "CutGod" {
   let bolt = exp(0 - t * 4) * (0.7 + 0.3 * sin(t * 60))
   cameras { camera main { focalLength: 60; x: -70 + 12 * t; y: -86; z: eye(-300 + 30 * t); pointAt: [-14, -99, 20]; fstop: 2.8; units: 1.4; focusOn: [-6, -104, 14] } }
   lights {
-    light flash { type: point; at: [260, -330, -260]; color: "#c4dcff"; intensity: 3 + 9 * bolt; size: 40 }
+    light flash { type: point; at: [260, -330, -260]; color: "#c4dcff"; intensity: 2 + 5 * bolt; size: 40 }
     light rim { type: point; at: [-300, -160, -160]; color: "#8fb4e4"; intensity: 2.2; size: 40 }
-    light below { type: point; at: [40, 120, 300]; color: "#5f86ad"; intensity: 1.0; size: 80 }
+    light below { type: point; at: [40, 120, 300]; color: "#5f86ad"; intensity: 3; size: 80 }
   }
   layer clouds: solid { space: screen; at: center; w: 1920; h: 804; transform: { scaleX: 2.4; scaleY: 1.6 }; fill: "#808080"; filter: [fractalNoise(380, 8, 1.4, 1.0, 7 + 0.3 * t), turbulentDisplace(40, 200, 2)] }
   layer glowIn: solid { space: screen; blend: "multiply"; fill: "radial-gradient(ellipse at 70% 30%, #c9d8ea 0%, #7388a2 26%, #33465c 56%, #0c141d 96%)" }

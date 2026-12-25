@@ -19,12 +19,12 @@ scene "CutSouls" {
   layer crack: mesh { shape: "extrude"; depth: 0.02; at: center; w: fit(1000); h: fit(1000); material: { base: "#000000"; glow: 0.45; glowColor: "#a8c4dc" }
     points: [[0.01, -1], [0.04, -0.62], [0.015, -0.4], [0.055, -0.12], [0.03, 0.1], [0.045, 0.34], [0.012, 0.6], [0.02, 1], [-0.005, 0.7], [-0.02, 0.42], [-0.008, 0.2], [-0.04, -0.05], [-0.022, -0.3], [-0.045, -0.55], [-0.015, -0.8]]
     transform: { x: 428; y: -420; z: 5400 } }
-  use Soul(x: -60, z: 120, lean: 3, turn: -30) as a
-  use Soul(x: 230, z: 260, lean: -4, turn: 20) as b
-  use Soul(x: -330, z: 420, lean: 2, turn: 16) as c
-  use Soul(x: 470, z: 560, lean: 4, turn: -20) as d
-  use Soul(x: 60, z: 760, lean: -2, turn: 10) as f
-  use Soul(x: -620, z: 900, lean: 1, turn: 30) as g
-  use Soul(x: 820, z: 980, lean: -3, turn: 0) as h
+  use Soul(x: -60, z: 120, lean: 3, turn: -30, bright: 0.95, flame: 11) as a
+  use Soul(x: 230, z: 260, lean: -4, turn: 20, bright: 0.95, flame: 11) as b
+  use Soul(x: -330, z: 420, lean: 2, turn: 16, bright: 0.95, flame: 11) as c
+  use Soul(x: 470, z: 560, lean: 4, turn: -20, bright: 0.95, flame: 11) as d
+  use Soul(x: 60, z: 760, lean: -2, turn: 10, bright: 0.95, flame: 11) as f
+  use Soul(x: -620, z: 900, lean: 1, turn: 30, bright: 0.95, flame: 11) as g
+  use Soul(x: 820, z: 980, lean: -3, turn: 0, bright: 0.95, flame: 11) as h
   layer look: adjustment { filter: [grade(contrast: 1.25, sat: 0.9, lift: -0.045), glow(30, 0.6, 0.65), vignette(0.55), grain(0.05)] }
 }

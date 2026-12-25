@@ -71,7 +71,7 @@ let curls = [
 ]
 let irisPicture = "assets/iris.png"
 let hide = { like: "leather"; base: "#5b4a3c"; second: "#1d1510"; size: 330; bumps: 1.3; rough: 0.5; coat: 0.35; coatRough: 0.35 }
-let wetHair = { base: "#141b1c"; rough: 0.35; pattern: "wood"; second: "#070b0c"; size: 9; turn: 90; bumps: 1.5 }
+let wetHair = { base: "#141b1c"; rough: 0.5; pattern: "wood"; second: "#070b0c"; size: 9; turn: 90; bumps: 1.5 }
 let seaBronze = { like: "gold"; base: "#9a6a34"; rough: 0.35; pattern: "hammered"; bumps: 0.5; size: 40 }
 # One lock of wet hair: balls that melt together along a curve, from the crown over the side of the head to the shoulder.
 # The tiny ball on the other side keeps the middle of the piece on the axis of the head, so copies can turn around it.
@@ -177,7 +177,7 @@ component Man(x = 0, z = 0, turn = 0, pose = "assets/man_walk.glb") {
 # A Greek galley: a long low hull, a curled stern, one mast, one square sail and two rows of oars that pull together.
 # "row" moves the oars and the men, "swing" turns the sail, "sailLit" is how much light comes through it.
 component Ship(row = 0, swing = 38, sailLit = 0, rower = rowerShape, sailPicture = sailCloth) {
-  layer hull: mesh { at: center; w: fit(420); h: fit(420); csgRes: 150; material: { like: "walnut"; pattern: "planks"; base: "#4a2f1c"; second: "#1a0f08"; size: 70; rough: 0.5; bumps: 0.8 }
+  layer hull: mesh { at: center; w: fit(420); h: fit(420); csgRes: 150; material: { like: "walnut"; pattern: "planks"; base: "#4a2f1c"; second: "#1a0f08"; size: 70; rough: 0.85; bumps: 0.8 }
     csg: [
       { shape: "sphere"; at: [0, 1.503, 2.139]; r: 2.746 }, { shape: "sphere"; at: [0, 1.503, -2.139]; r: 2.746; op: "intersect" },
       { shape: "cylinder"; axis: "z"; at: [0, 2.383, 0]; r: 2.383; height: 4; op: "subtract" }
@@ -251,14 +251,19 @@ component Boat() {
 }
 
 # One of the dead: a hooded shape that stands in the river, with a small light held at the chest.
-component Soul(x = 0, z = 0, lean = 0, turn = 0, level = waterY, glowLook = lamp) {
+component Soul(x = 0, z = 0, lean = 0, turn = 0, level = waterY, glowLook = lamp, bright = 2.6, flame = 6) {
   layer robe: mesh { shape: "lathe"; detail: 48; at: center; w: fit(150); h: fit(150)
     material: { base: "#3a3d45"; rough: 0.95; fuzz: 0.5; fuzzColor: "#7f93a8" }
     profile: [[0, -1], [0.27, -1], [0.25, 0], [0.25, 0.06], [0.262, 0.18], [0.277, 0.28], [0.283, 0.36], [0.276, 0.43], [0.255, 0.48], [0.224, 0.525], [0.196, 0.565], [0.178, 0.6], [0.169, 0.64], [0.166, 0.68], [0.167, 0.72], [0.165, 0.76], [0.159, 0.8], [0.148, 0.845], [0.13, 0.89], [0.105, 0.93], [0.075, 0.965], [0.042, 0.99], [0.015, 1.003], [0, 1.006]]
     transform: { x: x; y: level - 52 - lean; z: z; rotate: lean; rotateX: 7 } }
-  layer light: mesh { shape: "sphere"; detail: 12; at: center; w: fit(6); h: fit(6)
-    material: { base: "#000000"; glow: 2.6; glowColor: glowLook }
+  # a small flame, held in front of the robe; far away it is only a point of light, so it is brighter there
+  layer light: mesh { shape: "lathe"; detail: 20; at: center; w: fit(flame); h: fit(flame)
+    material: { base: "#000000"; glow: bright; glowColor: glowLook }
+    profile: [[0, -1], [0.3, -0.9], [0.46, -0.62], [0.44, -0.3], [0.3, 0.1], [0.15, 0.5], [0.05, 0.82], [0, 1]]
     transform: { x: x + turn * 0.35; y: level - 96 - 95 * smoothstep(0, 1.6, t - 1.4 - abs(x - 100) / 900) + 2 * sin(t * 1.3 + x); z: z - 60 } }
+  layer heart: mesh { shape: "sphere"; detail: 12; at: center; w: fit(flame * 0.34); h: fit(flame * 0.5)
+    material: { base: "#000000"; glow: bright * 1.7; glowColor: glowLook }
+    transform: { x: x + turn * 0.35; y: level - 96 + flame * 0.42 - 95 * smoothstep(0, 1.6, t - 1.4 - abs(x - 100) / 900) + 2 * sin(t * 1.3 + x); z: z - 60 - flame * 0.5 } }
 }
 
 # The trident: a turned shaft, a half ring for the fork and three barbed points.
@@ -273,7 +278,7 @@ component Trident(seaBronzeLook = seaBronze) {
 
 # Poseidon: a human body in a pose made with "heddle rig", with wet hair, a beard and a crown.
 component Poseidon(wetHairLook = wetHair, seaBronzeLook = seaBronze, long = lockLong, chin = lockBeard) {
-  layer body: model { src: "assets/man_poseidon.glb"; at: center; w: fit(150); h: fit(150); material: { base: "#2b3436"; rough: 0.42; coat: 0.6; coatRough: 0.18; pattern: "leather"; size: 9; bumps: 0.5 } }
+  layer body: model { src: "assets/man_poseidon.glb"; at: center; w: fit(150); h: fit(150); material: { base: "#26302f"; second: "#4c625c"; rough: 0.5; coat: 0.35; coatRough: 0.3; pattern: "marble"; size: 120; bumps: 1.6 } }
   layer hair: mesh { shape: "sphere"; detail: 40; at: center; w: fit(12.6); h: fit(12.6); transform: { x: -6; y: -111; z: 28.5 }; material: wetHairLook }
   # fifteen locks turn around the back and the sides of the head; the front stays open for the face
   layer locks: mesh { at: center; w: fit(29); h: fit(29); csgRes: 110; transform: { x: -6; y: -103; z: 28; rotateY: 152 }; material: wetHairLook; csg: long; array: { count: 15; offset: [0, 0, 0]; twist: 17 } }
@@ -315,15 +320,19 @@ component Column(x = 0, z = 0) {
 component Brazier(x = 0, z = 0, bronzeLook = bronze) {
   layer bowl: mesh { shape: "lathe"; detail: 40; at: center; w: fit(72); h: fit(72); material: bronzeLook; transform: { x: x; y: 262; z: z }
     profile: [[0, -1], [0.5, -1], [0.46, -0.9], [0.1, -0.82], [0.08, 0.1], [0.14, 0.24], [0.5, 0.42], [0.72, 0.72], [0.78, 0.98], [0.72, 1], [0.6, 0.7], [0, 0.6]] }
-  layer fire: mesh { shape: "lathe"; detail: 20; at: center; w: fit(40 + 6 * noise(t * 8 + x)); h: fit(40 + 6 * noise(t * 8 + x)); material: { base: "#000000"; glow: 0.9; glowColor: "#ff6a18" }; transform: { x: x; y: 178; z: z; rotate: 7 * noise(t * 6 + z) }
-    profile: [[0, -1], [0.4, -0.8], [0.52, -0.45], [0.36, 0], [0.16, 0.45], [0, 1]] }
+  # the flame is a soft cone, pushed out of shape by the picture of the waves; it turns, so the tongues of fire run up and down
+  layer fire: mesh { shape: "lathe"; detail: 96; at: center; w: fit(52); h: fit(52); material: { base: "#000000"; glow: 0.8; glowColor: "#ff6414" }; transform: { x: x; y: 172 + 4 * noise(t * 7 + x); z: z; rotateY: 260 * t + x; rotate: 6 * noise(t * 5 + z) }
+    displace: "assets/waves.png"; displaceScale: 0.3
+    profile: [[0, -1], [0.3, -0.95], [0.4, -0.7], [0.36, -0.4], [0.27, -0.1], [0.18, 0.2], [0.1, 0.5], [0.04, 0.8], [0, 1]] }
+  layer heart: mesh { shape: "lathe"; detail: 24; at: center; w: fit(27); h: fit(27); material: { base: "#000000"; glow: 1.3; glowColor: "#ffb050" }; transform: { x: x; y: 196; z: z - 8 }
+    profile: [[0, -1], [0.45, -0.7], [0.5, -0.3], [0.3, 0.2], [0.1, 0.7], [0, 1]] }
 }
 
 # His hall: a wet floor, ten columns, two fires, a door full of morning light, and nine of the twelve axes. The first three axes
 # are in flight.heddle, because the archer would be hidden behind them. "sun" is how bright the door is.
 component Hall(sun = 0.7, sunColor = "#ffb870") {
   layer floor: mesh { shape: "plane"; at: center; w: 24000; h: 24000; transform: { y: 330; z: 4000; rotateX: 90 }
-    material: { like: "concrete"; base: "#2c2824"; rough: 0.35; coat: 0.8; coatRough: 0.12 } }
+    material: { like: "concrete"; base: "#2c2824"; rough: 0.42; specular: 0.4; coat: 0.2; coatRough: 0.18 } }
   use Axe(z: 1560) as axe4
   use Axe(z: 2080) as axe5
   use Axe(z: 2600) as axe6
@@ -348,7 +357,7 @@ component Hall(sun = 0.7, sunColor = "#ffb870") {
   layer wall: mesh { at: center; w: fit(3000); h: fit(3000); material: { like: "concrete"; base: "#5a4636"; size: 700 }; csgRes: 48
     transform: { y: -700; z: 7000 }
     csg: [{ shape: "box"; size: [1.9, 0.9, 0.1] }, { shape: "box"; at: [0, -0.36, 0]; size: [0.3, 0.5, 1]; op: "subtract" }] }
-  layer sky: mesh { shape: "plane"; at: center; w: 2600; h: 2600; transform: { y: -60; z: 7700 }
+  layer sky: mesh { shape: "plane"; at: center; w: 9000; h: 9000; transform: { y: -60; z: 12000 }
     material: { base: "#000000"; glow: sun; glowColor: sunColor } }
   layer left: mesh { shape: "plane"; at: center; w: 24000; h: 24000; transform: { x: -1150; z: 4000; rotateY: 90 }; material: { like: "concrete"; base: "#4a382b"; size: 700 } }
   layer right: mesh { shape: "plane"; at: center; w: 24000; h: 24000; transform: { x: 1150; z: 4000; rotateY: 90 }; material: { like: "concrete"; base: "#4a382b"; size: 700 } }
