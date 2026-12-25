@@ -9,7 +9,7 @@ scene "Title" {
   duration: 8s
   background: "#010101"
   render: realtime
-  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
+  samples: 48      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   cameras { camera main { focalLength: 50; x: -80 + 14 * t; y: -40; z: eye(-2560 + 40 * t); pointAt: [0, -8, 0]; fstop: 4; units: 2; focusOn: [0, 0, 0] } }
   # one lamp travels along the word, like the sun coming up behind it, and goes out at the end
   let sweep = keys { 0s: -1500; 3.4s: 150 ease outCubic; 8s: 320 }
@@ -21,7 +21,7 @@ scene "Title" {
   }
   layer haze: solid { space: screen; fill: "radial-gradient(ellipse 60% 46% at 50% 50%, #2a1a0c 0%, #0e0906 50%, #020101 100%)"; opacity: shine }
   # a wide window behind the camera, so the bronze has something to reflect
-  layer window: mesh { shape: "plane"; at: center; w: fit(1950); h: fit(1950); transform: { x: sweep * 0.7; y: -1320; z: -2750 }; material: { base: "#000000"; glow: 1.2 * shine; glowColor: "#ffdcae" } }
+  layer window: mesh { shape: "plane"; at: center; w: fit(1950); h: fit(1950); transform: { x: sweep * 0.7; y: -1150; z: -2750 }; material: { base: "#000000"; glow: 1.2 * shine; glowColor: "#ffdcae" } }
   layer word: text3d { content: "ODYSSEY"; at: center; size: 230; font: "assets/CormorantGaramond-600.ttf"; weight: 600; depth: 0.16; tracking: 0.22; material: letterBronze }
   # over O, under D, over Y, under S, over S, under E, over Y
   use Weave(x1: -1500, z1: 0, x2: -560, z2: -90, n: 0) as w1

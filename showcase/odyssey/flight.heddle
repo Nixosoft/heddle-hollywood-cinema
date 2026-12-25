@@ -9,7 +9,7 @@ scene "Flight" {
   duration: 4s
   background: "#050403"
   render: realtime
-  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
+  samples: 36      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   fog: { density: 0.07; forward: 0.7; color: "#a9a39a" }
   # Where the arrow is. Three pieces, added up: a slow glide into the first ring, the shot from the bow that runs out
   # in half a second, and from 2.2 seconds on the run through all the rings into the light.

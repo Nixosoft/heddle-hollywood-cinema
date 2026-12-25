@@ -73,7 +73,7 @@ let curls = [
 let irisPicture = "assets/iris.png"
 let hide = { like: "leather"; base: "#5b4a3c"; second: "#1d1510"; size: 330; bumps: 1.3; rough: 0.5; coat: 0.35; coatRough: 0.35 }
 let wetHair = { base: "#141b1c"; rough: 0.5; pattern: "wood"; second: "#070b0c"; size: 9; turn: 90; bumps: 1.5 }
-let seaBronze = { like: "gold"; base: "#9a6a34"; rough: 0.35; pattern: "hammered"; bumps: 0.5; size: 40 }
+let seaBronze = { like: "gold"; base: "#b47a34"; rough: 0.42; glow: 0.1; glowColor: "#c07a2c"; pattern: "hammered"; bumps: 0.5; size: 40 }
 # One lock of wet hair: balls that melt together along a curve, from the crown over the side of the head to the shoulder.
 # The tiny ball on the other side keeps the middle of the piece on the axis of the head, so copies can turn around it.
 let lockLong = [{ shape: "sphere"; at: [0.20, 1.24, 0.00]; r: 0.20 }, { shape: "sphere"; at: [0.43, 1.20, 0.00]; r: 0.21; smooth: 0.13 }, { shape: "sphere"; at: [0.65, 1.13, 0.00]; r: 0.22; smooth: 0.13 }, { shape: "sphere"; at: [0.83, 0.96, -0.00]; r: 0.23; smooth: 0.14 },
@@ -268,13 +268,16 @@ component Soul(x = 0, z = 0, lean = 0, turn = 0, level = waterY, glowLook = lamp
 }
 
 # The lantern of a ship or a boat: a small flame with a hot heart.
-component Lantern(size = 8, glowLook = lamp) {
+component Lantern(size = 8, glowLook = lamp, post = 0) {
   layer flame: mesh { shape: "lathe"; detail: 20; at: center; w: fit(size); h: fit(size); material: { base: "#000000"; glow: 1; glowColor: glowLook }
     profile: [[0, -1], [0.3, -0.9], [0.46, -0.62], [0.44, -0.3], [0.3, 0.1], [0.15, 0.5], [0.05, 0.82], [0, 1]]
     transform: { rotate: 5 * noise(t * 5) } }
   layer heart: mesh { shape: "lathe"; detail: 20; at: center; w: fit(size * 0.5); h: fit(size * 0.5); material: { base: "#000000"; glow: 2.4; glowColor: glowLook }
     profile: [[0, -0.5], [0.62, -0.42], [0.98, 0], [0.8, 0.36], [0, 0.42]]
     transform: { y: size * 0.5 } }
+  # "post" is how long the wooden pole under it is; 0 means that something else holds it
+  layer bowl: mesh { shape: "lathe"; detail: 16; at: center; w: fit(size * 0.6); h: fit(size * 0.6); material: { base: "#5a3c1e"; rough: 0.4 }; profile: [[0, -0.6], [0.4, -0.5], [0.95, 0.1], [0.85, 0.1], [0, -0.1]]; transform: { y: size * 1.05 } }
+  layer pole: mesh { shape: "lathe"; detail: 10; at: center; w: fit(max(post, 1) / 2); h: fit(max(post, 1) / 2); material: { base: "#3a2414"; rough: 0.7 }; opacity: post > 0 ? 1 : 0; profile: [[0, -1], [3 / max(post, 1), -1], [3 / max(post, 1), 1], [0, 1]]; transform: { y: size * 1.1 + post / 2 } }
 }
 
 # The trident: a turned shaft, a half ring for the fork and three barbed points.
@@ -407,10 +410,11 @@ component Archer(bronzeLook = bronze, curlyHead = curls) {
 # It is there from its moment on ("n" counts the stretches), and at the end it is pulled out again the other way round.
 component Weave(x1 = 0, z1 = 0, x2 = 0, z2 = 0, n = 0, goldThreadLook = goldThread) {
   let long = sqrt((x2 - x1) * (x2 - x1) + (z2 - z1) * (z2 - z1)) / 2
-  layer line: mesh { shape: "lathe"; detail: 10; at: center; w: fit(long); h: fit(long); material: goldThreadLook
-    opacity: (t > 0.25 + n * 0.09 && t < 7.0 - n * 0.06) ? 1 : 0
-    transform: { x: (x1 + x2) / 2; z: (z1 + z2) / 2; y: 6; rotateY: 0 - atan2(z2 - z1, x2 - x1) * 180 / pi; rotate: 90 }
-    profile: [[0, -1], [3.4 / long, -1], [3.4 / long, 1], [0, 1]] }
+  # the group turns the thread toward us or away from us, the mesh inside it lies on its side
+  layer way: group3d { transform: { x: (x1 + x2) / 2; z: (z1 + z2) / 2; y: 6; rotateY: 0 - atan2(z2 - z1, x2 - x1) * 180 / pi }
+    layer line: mesh { shape: "lathe"; detail: 10; at: center; w: fit(long); h: fit(long); material: goldThreadLook; transform: { rotate: 90 }
+      opacity: (t > 0.25 + n * 0.09 && t < 7.0 - n * 0.06) ? 1 : 0
+      profile: [[0, -1], [3.4 / long, -1], [3.4 / long, 1], [0, 1]] } }
 }
 
 # The cast, side by side on a dark stage. The film does not use this scene; open it to look at the parts, or to change one.

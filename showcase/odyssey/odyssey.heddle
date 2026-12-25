@@ -87,7 +87,7 @@ scene "Odyssey" {
   use Weft() as cutWeft { from: 44.5s; for: 0.5s; remap: 1.2 + t * 1.6 }
   use Storm() as cutBolt { from: 45s; for: 0.5s; remap: t + 8.02 }
   use CutGod() as cutGod { from: 45.5s; for: 0.5s }
-  use CutTrident() as cutTrident { from: 46s; for: 1s }
+  use CutTrident() as cutTrident { from: 46s; for: 0.98s }
   use Cards() as card8 { from: 48s; for: 1s; remap: t + 7 }
   use Archer() as archer { from: 49s; for: 3s }
   use Flight() as flight { from: 52s; for: 4s }

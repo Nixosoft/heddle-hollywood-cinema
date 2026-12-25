@@ -24,10 +24,12 @@ scene "Loom" {
   }
   # she steps to the right with the thread: the same few units for her, the thread and the shuttle
   let step = 14 * smoothstep(1.9, 3.2, t)
+  let hand = -136 + 32 * smoothstep(1.9, 3.2, t)     # where her fingers hold the thread
+  let reach = drawn - 118 + step - hand              # from her fingers to the shuttle
   use Warp(x: 130, z: 292) as front
   use Warp(x: 137, z: 322 + 9 * sin(t * 1.6)) as back
-  layer weft: mesh { shape: "lathe"; detail: 12; at: center; w: fit(drawn / 2); h: fit(drawn / 2); material: goldThread; transform: { x: -118 + step + drawn / 2; y: -66; z: 290; rotate: 90 }
-    profile: [[0, -1], [6.2 / drawn, -1], [6.2 / drawn, 1], [0, 1]] }
+  layer weft: mesh { shape: "lathe"; detail: 12; at: center; w: fit(reach / 2); h: fit(reach / 2); material: goldThread; transform: { x: hand + reach / 2; y: -66; z: 290; rotate: 90 }
+    profile: [[0, -1], [6.2 / reach, -1], [6.2 / reach, 1], [0, 1]] }
   # the shuttle pulls the thread through the warp
   layer shuttle: mesh { shape: "lathe"; detail: 24; at: center; w: fit(34); h: fit(34); material: "walnut"; transform: { x: -118 + step + drawn; y: -66; z: 286; rotate: 90 }
     profile: [[0, -1], [0.14, -0.5], [0.18, 0], [0.14, 0.5], [0, 1]] }
