@@ -1,0 +1,32 @@
+heddle "0.47"
+using "parts.heddle"
+
+# Three seconds: Odysseus has the bow drawn, and the axes stand in a row to the door.
+# Change: "closer" is the move of the camera, "moon" is the cold light on his back. The hall is in parts.heddle.
+scene "Archer" {
+  canvas: 1920x804
+  fps: 24
+  duration: 3s
+  background: "#050403"
+  render: realtime
+  samples: 36      # how smooth the picture is: 1 for a quick look, 24 for the finished film
+  fog: { density: 0.06; forward: 0.7; color: "#a9a39a" }
+  # the camera comes closer while he draws, slowly at first
+  let closer = keys { 0s: 0; 3s: 90 ease inCubic }
+  cameras { camera main { focalLength: 36; x: 530 - 10 * t; y: -100; z: eye(-1440 + closer); pointAt: [-40, 20, 300]; fstop: 2; units: 3; focusOn: [0, -20, -620] } }
+  # A lamp's z runs the other way from a mesh's: minus is away from us.
+  lights {
+    light dawn { type: spot; at: [160, -330, -11000]; pointAt: [0, 160, 0]; cone: 22; color: "#ffc98a"; intensity: 1.0; size: 120 }
+    light moon { type: spot; at: [560, -760, 1000]; pointAt: [0, 20, 620]; cone: 44; color: "#8fb0d8"; intensity: 4; size: 60 }
+    light fire1 { type: point; at: [540, 120, -860]; color: "#ff7426"; intensity: 0.08; size: 30 }
+    light fire2 { type: point; at: [-540, 120, -2560]; color: "#ff7426"; intensity: 0.25; size: 30 }
+  }
+
+  use Hall(sun: 1.0) as hall
+
+  layer odysseus: group3d { transform: { x: 0; y: 138; z: -620; scale: 1.52; rotateY: -90 } use Archer() as man }
+  layer shot: group3d { transform: { z: -520 } use Arrow() as arrow }
+  layer look: adjustment {
+    filter: [grade(contrast: 1.2, sat: 0.86, lift: -0.02), glow(40, 0.25, 0.8), vignette(0.35), grain(0.05)]
+  }
+}

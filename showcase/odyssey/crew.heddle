@@ -1,0 +1,18 @@
+heddle "0.47"
+
+# The colours of the rowers, from head to seat: dark hair, skin, a linen cloth around the hips.
+# Change: "hair", "cloth" and "belt" are the colours. Export: heddle render crew.heddle -o assets/crew.png
+scene "Crew" {
+  canvas: 512x512
+  fps: 24
+  duration: 1s
+  background: "#6a402b"
+  let hair = "#120b08"
+  let cloth = "#75664f"
+  let belt = "#2a1a10"
+  layer figure: group { filter: [turbulentDisplace(16, 40, 2)]
+    layer head: solid { at: [-44, -40]; w: 600; h: 132; fill: hair }
+    layer hips: solid { at: [-44, 340]; w: 600; h: 200; fill: cloth }
+    layer rope: solid { at: [-44, 334]; w: 600; h: 14; fill: belt } }
+  layer dirt: solid { at: center; w: 512; h: 512; fill: "#808080"; blend: "overlay"; opacity: 0.5; filter: [fractalNoise(60, 5, 1.6, 1.0, 2)] }
+}

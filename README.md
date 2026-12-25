@@ -4,7 +4,7 @@ A public library of Hollywood-style motion graphics written in [Heddle](https://
 
 Every picture is a `.heddle` text file. Validate it, then render it with the `heddle` CLI.
 
-The library currently holds **139 projects** across nine categories, plus the 5 shared components and two flagship showcases, **The Pale Archive** and **Totality**. The full index lives in [`CATALOG.md`](CATALOG.md).
+The library currently holds **139 projects** across nine categories, plus the 5 shared components and three flagship showcases, **The Pale Archive**, **Totality** and **Odyssey**. The full index lives in [`CATALOG.md`](CATALOG.md).
 
 ## Requirements
 
@@ -48,7 +48,7 @@ python3 scripts/generate-catalog.py
 
 `heddle live scene.heddle` opens a preview window that reloads on save. Heddle Studio can also open any `.heddle` file for live preview and editing.
 
-All 139 projects, the components, and both showcases pass `heddle validate` with 0 errors and 0 warnings on Heddle 0.48.0.
+All 139 projects, the components, and the first two showcases pass `heddle validate` with 0 errors and 0 warnings on Heddle 0.48.0. Odyssey needs a newer Heddle, because it uses materials and fog.
 
 In [Equinox](projects/02-studio-idents/equinox.heddle), a camera pulls back from three brass hoops. Follow the `profile` points to see how the lathe cuts the bevels, then compare the keyframes on each hoop. The title stays fixed on screen while the camera moves. Use `--lang fa` to see how line height and spacing change for Persian.
 
@@ -116,3 +116,4 @@ Scene source in this repository is original work for the Heddle Hollywood Cinema
 | --- | --- | --- | --- | --- |
 | The Pale Archive | [showcase/the-pale-archive/the-pale-archive.heddle](showcase/the-pale-archive/the-pale-archive.heddle) | 1920x804 · 24 fps | 11s | Prestige architectural sci-fi title: a cold-open credit between hairlines, a hard cut into a brutalist records atrium in one-point perspective with a slow push-in, pilasters, drifting dust and corner micro-telemetry, then a hard cut to the lockup and a resolve to pure black. Procedural score with impacts on both cuts. |
 | Totality | [showcase/totality/totality.heddle](showcase/totality/totality.heddle) | 1920x804 · 24 fps | 30s | A short film: someone crosses the dunes alone as the moon covers the sun, lights a lantern in the dark, and the whole desert answers. The desert is one height function walked per pixel in a shader, with a procedural score. A full export takes hours on a small computer; set `detail = 3` at the top for a quick look. |
+| Odyssey | [showcase/odyssey/odyssey.heddle](showcase/odyssey/odyssey.heddle) | 1920x804 · 24 fps | 64s | A trailer after Homer. One gold thread runs from Penelope's loom to the arrow of Odysseus and through the title, past the wooden horse, the Cyclops, the river of the dead and Poseidon in the storm. Eighteen 3D scenes with materials, fog and human bodies, cut to a score written as code. Needs a Heddle newer than 0.48.0; its [README](showcase/odyssey/README.md) explains the files. |

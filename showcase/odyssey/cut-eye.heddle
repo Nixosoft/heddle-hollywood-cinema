@@ -1,0 +1,20 @@
+heddle "0.47"
+using "parts.heddle"
+
+# Half a second: the eye snaps from one side to the other, very close.
+scene "CutEye" {
+  canvas: 1920x804
+  fps: 24
+  duration: 1s
+  background: "#020202"
+  render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
+  let look = keys { 0s: -0.9; 0.12s: -0.9; 0.2s: 0.9 ease outCubic; 1s: 0.9 }
+  cameras { camera main { focalLength: 85; x: -240; y: 60; z: eye(-2350 + 260 * t); pointAt: [-20, -10, -200]; fstop: 2; units: 2; focusOn: [-20, 0, -330] } }
+  lights {
+    light torch { type: point; at: [-520, 260, 620]; color: "#ff8a38"; intensity: 3.2 + noise(t * 9); size: 40 }
+    light sky { type: spot; at: [1500, -900, 1400]; pointAt: [0, 0, 0]; cone: 40; color: "#6f93c4"; intensity: 1.6; size: 120 }
+  }
+  use CyclopsEye(open: 0.82, look: look) as eye
+  layer look2: adjustment { filter: [grade(contrast: 1.18, sat: 0.95), glow(40, 0.3, 0.75), vignette(0.45), grain(0.05)] }
+}

@@ -1,0 +1,30 @@
+heddle "0.47"
+using "parts.heddle"
+
+# Half a second: one wheel of the horse, taller than the man beside it.
+scene "CutWheel" {
+  canvas: 1920x804
+  fps: 24
+  duration: 1s
+  background: "#0a0503"
+  render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
+  fog: { density: 0.03; from: 900; color: "#c08a66" }
+  let pull = 300 * t
+  cameras { camera main { focalLength: 28; x: 1010; y: 905; z: eye(-900 + 30 * t); pointAt: [330 + 60 * t, 720, -200]; roll: 2; shutter: 180; fstop: 4; units: 3; focusOn: [420, 820, -260] } }
+  lights {
+    light city { type: spot; at: [300, -300, -4200]; pointAt: [200, 700, 0]; cone: 70; color: "#ff7a2a"; intensity: 1.5; size: 400 }
+    light side { type: point; at: [1700, 300, 500]; color: "#ff8a3c"; intensity: 1.2 + 0.5 * noise(t * 9); size: 160 }
+    light moon { type: spot; at: [-2600, -2600, 1700]; pointAt: [0, 0, 0]; cone: 50; color: "#7ea2d6"; intensity: 1.6; size: 200 }
+  }
+  layer smoke: solid { space: screen; at: center; w: 1920; h: 804; transform: { scaleX: 1.8; scaleY: 1.9 }; fill: "#808080"; filter: [fractalNoise(260, 8, 1.9, 1.25, 2 + 0.8 * t), turbulentDisplace(60, 160, 3)] }
+  layer glowIn: solid { space: screen; blend: "multiply"; fill: "radial-gradient(ellipse 80% 90% at 40% 88%, #ffd9a0 0%, #ff9a40 24%, #a8401a 50%, #451a18 76%, #161014 100%)" }
+  layer ground: mesh { shape: "plane"; at: center; w: 26000; h: 26000; transform: { y: 995; rotateX: 90 }; material: { like: "concrete"; base: "#2a211a"; pattern: "noise"; second: "#15100c"; size: 900; bumps: 1.5; rough: 0.38 } }
+  layer colossus: group3d { transform: { x: -160 + pull; y: 3 * noise(t * 14) } use Horse(roll: pull / 165 * 57.3) as horse }
+  use Man(x: 760, z: 160, turn: 80, pose: "assets/man_stake.glb") as m
+  layer embers: particles { space: screen; seed: 5; blend: add; sprite: disc; from: -3s; emit: { shape: box, at: [960, 860], w: 2300, h: 120, rate: 160 }
+    init: { angle: 70, angleSpread: 30, speed: 420, speedSpread: 200, life: 3, lifeSpread: 1, size: 6, sizeSpread: 5, color: "#ffa04a" }
+    forces: { turbulence: 120, turbulenceFreq: 0.8 }
+    over_life: { opacity: keys { 0: 0; 0.1: 1; 0.7: 0.7; 1: 0 } } }
+  layer look: adjustment { filter: [grade(contrast: 1.2, sat: 0.88, lift: -0.03), glow(30, 0.35, 0.7), vignette(0.45), grain(0.05)] }
+}

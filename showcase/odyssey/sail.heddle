@@ -1,0 +1,17 @@
+heddle "0.47"
+
+# The sail of the ship, as a picture: linen in sewn strips, two dark red bands, patches of weather.
+# Export: heddle render sail.heddle -o assets/sail.png
+scene "Sail" {
+  canvas: 1024x1024
+  duration: 1s
+  background: "#e8a45c"
+  layer light: solid { fill: "linear-gradient(180deg, #ffbf74 0%, #f09a50 45%, #c8643a 100%)" }
+  layer wear: solid { blend: "multiply"; opacity: 0.7; fill: "#808080"; filter: [fractalNoise(220, 6, 1.2, 1.6, 3)] }
+  layer sewn: group { filter: [turbulentDisplace(7, 90, 3), blur(1.2)]
+  layer bandTop: shape.rect { at: [0, 372]; w: 1024; h: 58; fill: "#7c1a1c"; opacity: 0.85 }
+  layer bandLow: shape.rect { at: [0, 594]; w: 1024; h: 58; fill: "#7c1a1c"; opacity: 0.85 }
+  for i in range(15) { layer seam: shape.rect { at: [i * 68 + 30, 0]; w: 4; h: 1024; fill: "#6a3018"; opacity: 0.32 } }
+  for j in range(5) { layer rope: shape.rect { at: [0, 262 + j * 125]; w: 1024; h: 6; fill: "#50220f"; opacity: 0.4 } }
+  }
+}

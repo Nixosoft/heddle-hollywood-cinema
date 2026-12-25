@@ -1,0 +1,77 @@
+heddle "0.47"
+# THE HITS. The captions fall, the thunder strikes, the arrow goes through twelve bronze axes.
+# Export:  heddle export hits.heddle -o hits.wav    then    ffmpeg -i hits.wav assets/sound/hits.flac
+# The film plays that file; how loud it is, is set in odyssey.heddle.
+
+# A caption falls: a deep skin, a sub that slides down, and the room after it.
+component Boom(size = 1) {
+  layer skin: audio { sequence: note("<d1 ~ ~ ~ ~ ~ ~ ~>").s("drumhead").hard(0.35).ring(2.5).gain(1.1); for: 6s; gain: size; fx: [transient(attack: 5dB), space(room: "cathedral", mix: 0.3), lowpass(freq: 5200)] }
+  layer sub: audio { sequence: note("<d1 ~ ~ ~ ~ ~ ~ ~>").s("sine").penv(12).pdecay(0.09).attack(0.002).decay(1.6).sustain(0).gain(1); for: 5s; gain: 0.9 * size; }
+  layer air: audio { sequence: note("<a1 ~ ~ ~ ~ ~ ~ ~>").s("pink").attack(0.004).decay(0.8).sustain(0).lpf(1800).gain(0.8); for: 5s; gain: 0.5 * size; fx: [space(room: "tunnel", mix: 0.5)] }
+}
+# Thunder: a crack, then a long low roll that dies away.
+component Thunder(size = 1, side = 0) {
+  layer crack: audio { sequence: note("<c3 ~ ~ ~ ~ ~ ~ ~>").s("white").attack(0.001).decay(0.22).sustain(0).lpf(5200).hpf(300).gain(0.8); for: 4s; gain: 2.2 * size; pan: side; fx: [space(room: "tunnel", mix: 0.55)] }
+  layer roll: audio { sequence: note("<c2 ~ ~ ~ ~ ~ ~ ~>").s("brown").attack(0.05).decay(3.2).sustain(0).lpf(260).tremolo(7).tremolodepth(0.5).gain(1.2); for: 6s; gain: 0.9 * size; pan: side; fx: [space(room: "cathedral", mix: 0.4)] }
+}
+# The arrow goes through a bronze ring: one struck bar.
+component Ring(tone = "d5", size = 1) {
+  layer bar: audio { sequence: note(tone).s("steelbar").hard(0.8).ring(1.6).gain(0.5).mask("<1 0 0 0 0 0 0 0>"); for: 3s; gain: size; fx: [space(room: "hall", mix: 0.45)] }
+}
+
+scene "Hits" {
+  canvas: 1920x804
+  fps: 24
+  duration: 64s
+  background: "#000000"
+  audio { rate: 48000; channels: 2; master { gain: -9dB } }   # quiet on purpose, so nothing is cut off; the film turns it up again
+
+  use Thunder(size: 0.8, side: -0.4) as th1 { from: 32.5s; for: 6s }
+  use Thunder(size: 0.9, side: 0.4) as th2 { from: 36s; for: 6s }
+  use Thunder(size: 1.0, side: 0.2) as th3 { from: 38s; for: 6s }
+  use Thunder(size: 1.3) as th4 { from: 40s; for: 3s }
+
+  use Thunder(size: 1.0) as th5 { from: 41.35s; for: 2s }
+
+  use Boom(size: 0.9) as pullBoom { from: 35s; for: 4s }
+  use Boom(size: 1.35) as godBoom { from: 40s; for: 3s }
+
+  # the captions
+  use Boom(size: 0.7) as b1 { from: 5s; for: 6s }
+  use Boom(size: 0.6) as b2 { from: 9s; for: 6s }
+  use Boom(size: 1) as b3 { from: 10s; for: 6s }
+  use Boom(size: 0.85) as b4 { from: 14s; for: 6s }
+  use Boom(size: 0.85) as b5 { from: 19s; for: 6s }
+  use Boom(size: 1.2) as b6 { from: 23.1s; for: 6s }
+  use Boom(size: 0.85) as b7 { from: 25s; for: 6s }
+  use Boom(size: 0.85) as b8 { from: 31s; for: 6s }
+  use Boom(size: 1.1) as b9 { from: 42s; for: 2s }
+  # one hit for every short shot
+  use Boom(size: 0.7) as c1 { from: 43s; for: 2s }
+  use Boom(size: 0.7) as c2 { from: 43.5s; for: 2s }
+  use Boom(size: 0.75) as c3 { from: 44s; for: 2s }
+  use Boom(size: 0.75) as c4 { from: 44.5s; for: 2s }
+  use Boom(size: 0.8) as c5 { from: 45s; for: 2s }
+  use Boom(size: 0.9) as c6 { from: 45.5s; for: 2s }
+  use Boom(size: 0.9) as c7 { from: 46s; for: 1s }
+  use Boom(size: 1.6) as blow { from: 47s; for: 6s }
+  use Thunder(size: 1.2) as blow2 { from: 47s; for: 6s }
+  use Boom(size: 0.35) as b10 { from: 48s; for: 4s }
+  # the string is let go: a pluck, and the air
+  layer twang: audio { from: 52s; for: 3s; gain: 1; sequence: note("<[d2,d3] ~>").s("steelstring").hard(1).strike(0.1).ring(0.5).bpm(120); fx: [space(room: "hall", mix: 0.4)] }
+  layer release: audio { from: 52s; for: 1.2s; gain: 0.8; sequence: s("<white ~>").attack(0.01).decay(0.5).sustain(0).bpf(2400).bpq(1).bpenv(-3).bpdecay(0.5).bpm(120); fx: [space(room: "hall", mix: 0.4)] }
+  use Ring(tone: "d4", size: 1.2) as g0 { from: 54.2s; for: 3s }
+  use Ring(tone: "f4", size: 0.9) as g1 { from: 54.92s; for: 3s }
+  use Ring(tone: "g4", size: 0.9) as g2 { from: 55.14s; for: 3s }
+  use Ring(tone: "a4", size: 0.9) as g3 { from: 55.29s; for: 3s }
+  use Ring(tone: "bb4", size: 0.9) as g4 { from: 55.41s; for: 3s }
+  use Ring(tone: "c5", size: 0.9) as g5 { from: 55.5s; for: 3s }
+  use Ring(tone: "d5", size: 0.9) as g6 { from: 55.59s; for: 3s }
+  use Ring(tone: "e5", size: 0.9) as g7 { from: 55.67s; for: 3s }
+  use Ring(tone: "f5", size: 0.9) as g8 { from: 55.74s; for: 3s }
+  use Ring(tone: "g5", size: 0.9) as g9 { from: 55.8s; for: 3s }
+  use Ring(tone: "a5", size: 1.0) as g10 { from: 55.86s; for: 3s }
+  use Ring(tone: "d6", size: 1.1) as g11 { from: 55.91s; for: 3s }
+
+  use Boom(size: 1.5) as home { from: 56s; for: 7s }
+}

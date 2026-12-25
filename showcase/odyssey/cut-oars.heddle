@@ -1,0 +1,28 @@
+heddle "0.47"
+using "parts.heddle"
+
+# Half a second: the oars hit the storm.
+scene "CutOars" {
+  canvas: 1920x804
+  fps: 24
+  duration: 1s
+  background: "#05070a"
+  render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
+  cameras { camera main { focalLength: 35; x: -420 + 60 * t; y: 30; z: eye(-560); pointAt: [40, -20, 80]; roll: -6 + 5 * t; fstop: 4; units: 3; focusOn: [0, 0, -100] } }
+  lights {
+    light flash { type: spot; at: [1800, -2200, -4500]; pointAt: [0, 0, 0]; cone: 60; color: "#b8d2f0"; intensity: 3; size: 300 }
+    light lantern { type: point; at: [-150, -80, 60]; color: lamp; intensity: 0.1; size: 14 }
+    light fill { type: point; at: [-1500, -100, 1400]; color: "#7d95b0"; intensity: 1.2; size: 200 }
+  }
+  layer clouds: solid { space: screen; at: center; w: 1920; h: 804; transform: { scaleX: 2.4; scaleY: 1.3 }; fill: "#808080"; filter: [fractalNoise(300, 8, 1.35, 1.05, 4 + 0.3 * t), turbulentDisplace(40, 200, 2)] }
+  layer glowIn: solid { space: screen; blend: "multiply"; fill: "radial-gradient(ellipse at 68% 20%, #dbe8f8 0%, #8298b2 22%, #3f546c 50%, #0f1822 92%)" }
+  layer sea: model { src: "assets/sheet.obj"; at: center; w: fit(26000); h: fit(26000); displace: "assets/waves.png"; displaceScale: 0.02; smoothAngle: 80
+    transform: { x: 900; y: 250; z: 1500 - 500 * t }
+    material: { base: "#04090c"; rough: 0.12; specular: 1; pattern: "water"; bumps: 0.5; size: 420 } }
+  layer boat: group3d { transform: { y: 6 - 30 * t; rotateY: 20; rotate: 6 - 10 * t } use Ship(row: 2 + t * 6) as s }
+  layer rain: particles { space: screen; seed: 8; blend: add; sprite: disc; from: -1s; emit: { shape: box, at: [1100, -120], w: 2700, h: 200, rate: 1500 }
+    init: { angle: 246, angleSpread: 4, speed: 2500, speedSpread: 500, life: 0.7, size: 3, sizeSpread: 2, color: "#a9c0da" }; opacity: 0.5
+    filter: [dirblur(66, 44)] }
+  layer look: adjustment { filter: [grade(contrast: 1.22, sat: 0.82, lift: -0.03), vignette(0.45), grain(0.05)] }
+}

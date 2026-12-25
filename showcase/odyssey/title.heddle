@@ -1,0 +1,37 @@
+heddle "0.47"
+using "parts.heddle"
+
+# Eight seconds: the name, in hammered bronze, with her thread woven through the letters. At the end it is pulled out again.
+# Change: "sweep" is the way of the lamp, "shine" is how bright everything is; the word is in the layer "word".
+scene "Title" {
+  canvas: 1920x804
+  fps: 24
+  duration: 8s
+  background: "#010101"
+  render: realtime
+  samples: 48      # how smooth the picture is: 1 for a quick look, 24 for the finished film
+  cameras { camera main { focalLength: 50; x: -80 + 14 * t; y: -40; z: eye(-2560 + 40 * t); pointAt: [0, -8, 0]; fstop: 4; units: 2; focusOn: [0, 0, 0] } }
+  # one lamp travels along the word, like the sun coming up behind it, and goes out at the end
+  let sweep = keys { 0s: -1500; 3.4s: 150 ease outCubic; 8s: 320 }
+  let shine = keys { 0s: 0; 0.8s: 1; 6.9s: 1; 7.5s: 0 ease outCubic }
+  lights {
+    light sun { type: point; at: [sweep, -520, 700]; color: "#ffdcae"; intensity: 10 * shine; size: 260 }
+    light back { type: point; at: [-900, -300, -900]; color: "#7ea2d6"; intensity: 2.4 * shine; size: 200 }
+    light back2 { type: point; at: [1100, 260, -700]; color: "#ff8a3c"; intensity: 1.6 * shine; size: 200 }
+  }
+  layer haze: solid { space: screen; fill: "radial-gradient(ellipse 60% 46% at 50% 50%, #2a1a0c 0%, #0e0906 50%, #020101 100%)"; opacity: shine }
+  # a wide window behind the camera, so the bronze has something to reflect
+  layer window: mesh { shape: "plane"; at: center; w: fit(1950); h: fit(1950); transform: { x: sweep * 0.7; y: -1150; z: -2750 }; material: { base: "#000000"; glow: 1.2 * shine; glowColor: "#ffdcae" } }
+  layer word: text3d { content: "ODYSSEY"; at: center; size: 230; font: "assets/CormorantGaramond-600.ttf"; weight: 600; depth: 0.16; tracking: 0.22; material: letterBronze }
+  # over O, under D, over Y, under S, over S, under E, over Y
+  use Weave(x1: -1500, z1: 0, x2: -560, z2: -90, n: 0) as w1
+  use Weave(x1: -560, z1: -90, x2: -343, z2: 90, n: 1) as w2
+  use Weave(x1: -343, z1: 90, x2: -138, z2: -90, n: 2) as w3
+  use Weave(x1: -138, z1: -90, x2: 43, z2: 90, n: 3) as w4
+  use Weave(x1: 43, z1: 90, x2: 210, z2: -90, n: 4) as w5
+  use Weave(x1: 210, z1: -90, x2: 379, z2: 90, n: 5) as w6
+  use Weave(x1: 379, z1: 90, x2: 565, z2: -90, n: 6) as w7
+  use Weave(x1: 565, z1: -90, x2: 1500, z2: 0, n: 7) as w8
+  layer after: text { space: screen; at: center; transform: { y: 172 }; content: "after Homer"; font: "assets/CormorantGaramond-600.ttf"; size: 30; tracking: 0.18; fill: "#c99a5e"; opacity: keys { 0s: 0; 2.8s: 0; 3.8s: 0.85 ease inOutSine; 6.7s: 0.85; 7.3s: 0 ease inCubic } }
+  layer look: adjustment { filter: [grade(contrast: 1.12, sat: 0.92), glow(36, 0.4, 0.7), vignette(0.35), grain(0.05)] }
+}

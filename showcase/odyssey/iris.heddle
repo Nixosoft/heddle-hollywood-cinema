@@ -1,0 +1,27 @@
+heddle "0.47"
+# The front of the giant's eye, as a picture: a tired white with fine veins, an amber iris, a round pupil.
+# Export: heddle render iris.heddle -o assets/iris.png
+let on = fn(r, a) => [1024 + r * cos(a * pi / 180), 1024 + r * sin(a * pi / 180)]
+scene "Iris" {
+  canvas: 2048x2048
+  fps: 24
+  duration: 1s
+  background: "#7a4030"
+  layer white: shape.circle { at: center; radius: 1010; fill: "radial-gradient(circle, #d8cbb4 50%, #b08a70 78%, #6d3a2c)" }
+  layer veins: group { filter: [turbulentDisplace(46, 90, 3)]
+    for i in range(130) {
+      layer vein: shape.path { at: [0, 0]; w: 2048; h: 2048; stroke: "rgba(140,28,18,0.5)"; stroke_width: 2 + 4 * rand(i * 3.7)
+        d: [on(1010, i * 2.77), on(800 + 90 * rand(i + 5), i * 2.77 + 5 * rand(i + 9)), on(590 + 180 * rand(i + 90), i * 2.77 + 11 * rand(i + 31))] }
+    }
+  }
+  layer ring: shape.circle { at: center; radius: 545; fill: "radial-gradient(circle, #3a1d08 0%, #8a4a10 52%, #c77a1e 70%, #6b4a18 86%, #150b05 98%)"; filter: [blur(6)] }
+  layer fibres: group { filter: [turbulentDisplace(16, 40, 1)]
+    for i in range(420) {
+      layer fibre: shape.path { at: [0, 0]; w: 2048; h: 2048; opacity: 0.25 + 0.6 * rand(i + 400); stroke_width: 2 + 5 * rand(i * 1.3)
+        stroke: ["#f3b350", "#d98a26", "#5a2c0a", "#ffdf9a", "#7d6a2a", "#2a1205"][floor(rand(i + 7) * 6)]
+        d: [on(200, i * 0.857), on(290 + 240 * rand(i + 77), i * 0.857 + 1.5 * rand(i + 3))] }
+    }
+  }
+  layer edge: shape.circle { at: center; radius: 548; fill: "none"; stroke: "#0c0603"; stroke_width: 40; filter: [blur(16)] }
+  layer pupil: shape.circle { at: center; radius: 215; fill: "#020101"; filter: [blur(5)] }
+}

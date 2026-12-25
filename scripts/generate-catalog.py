@@ -108,7 +108,8 @@ def table(rows: list[dict]) -> str:
 def main() -> None:
     projects = scan(PROJECTS)
     components = scan(COMPONENTS)
-    showcase = scan(SHOWCASE)
+    # one row per film: a showcase folder can also hold the scenes that its film is cut from
+    showcase = [r for r in scan(SHOWCASE) if Path(r["path"]).stem == Path(r["path"]).parent.name]
     by_cat: dict[str, list[dict]] = {}
     for row in projects:
         by_cat.setdefault(row["category"], []).append(row)

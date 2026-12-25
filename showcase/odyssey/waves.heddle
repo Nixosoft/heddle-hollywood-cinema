@@ -1,0 +1,27 @@
+heddle "0.47"
+# The height of a stormy sea, as a picture: white is high, black is low.
+# Every wave is one soft stroke. Long strokes make the swell, short ones the chop on top of it.
+# Export: heddle render waves.heddle -o assets/waves.png
+component Crest(i = 0, long = 600, thick = 60, tilt = 14, seed = 0) {
+  let a = (rand(i * 1.7 + seed) - 0.5) * tilt * pi / 180
+  let x = 2300 * rand(i * 3.1 + seed + 2) - 126
+  let y = 2300 * rand(i * 5.3 + seed + 4) - 126
+  let l = long * (0.5 + rand(i + seed + 6))
+  layer stroke: shape.path { at: [0, 0]; w: 2048; h: 2048; stroke_width: thick * (0.5 + rand(i * 2.3 + seed)); stroke: "#ffffff"; opacity: 0.25 + 0.6 * rand(i * 7.7 + seed)
+    d: [[x - l * cos(a), y - l * sin(a)], [x - l * 0.4 * cos(a), y - l * 0.4 * sin(a) - 24], [x + l * 0.4 * cos(a), y + l * 0.4 * sin(a) - 24], [x + l * cos(a), y + l * sin(a)]] }
+}
+scene "Waves" {
+  canvas: 2048x2048
+  fps: 24
+  duration: 1s
+  background: "#000000"
+  layer swell: group { opacity: 0.62; filter: [turbulentDisplace(60, 420, 5), blur(58)]
+    for i in range(46) { use Crest(i: i, long: 520, thick: 90, tilt: 24, seed: 0) }
+  }
+  layer middle: group { opacity: 0.30; blend: "screen"; filter: [turbulentDisplace(30, 120, 9), blur(17)]
+    for i in range(330) { use Crest(i: i, long: 130, thick: 26, tilt: 60, seed: 50) }
+  }
+  layer chop: group { opacity: 0.12; blend: "screen"; filter: [turbulentDisplace(14, 40, 2), blur(7)]
+    for i in range(1500) { use Crest(i: i, long: 42, thick: 9, tilt: 110, seed: 90) }
+  }
+}

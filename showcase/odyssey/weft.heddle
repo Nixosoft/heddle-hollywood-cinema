@@ -1,0 +1,60 @@
+heddle "0.47"
+using "parts.heddle"
+
+# The loose end of a thread: a straight, tight piece that starts at x, y and leaves the picture at the upper right.
+component Pulled(x = 0, y = 0, on = true, tone = goldYarn) {
+  layer end: mesh { shape: "lathe"; detail: 12; at: center; w: fit(600); h: fit(600); material: tone; opacity: on ? 1 : 0
+    transform: { x: x + 580; y: y - 155; z: -30; rotate: 75 }
+    profile: [[0, -1], [0.0156, -1], [0.0156, 1], [0, 1]] }
+}
+
+# Three seconds: at night the gold is pulled out of the cloth again, one row after the other.
+# Change: "left1", "left2" and "left3" say when each row goes.
+scene "Weft" {
+  canvas: 1920x804
+  fps: 24
+  duration: 3.2s
+  background: "#020203"
+  render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
+  cameras { camera main { focalLength: 60; x: -360 + 40 * t; y: -210; z: eye(-1150 + 16 * t); pointAt: [40, 10, 0]; fstop: 1.4; units: 1.2; focusOn: [40, 20, 0] } }
+  let flick = 0.92 + 0.16 * noise(t * 6)
+  lights {
+    light moon { type: spot; at: [-1300, -1200, 700]; pointAt: [0, 0, 0]; cone: 40; color: "#a9bfe0"; intensity: 1.2; size: 90 }
+    light candle { type: point; at: [900, -60, 420]; color: "#ffb06a"; intensity: 3.2 * flick; size: 60 }
+    light back { type: point; at: [900, 60, -1950]; color: "#ff9a48"; intensity: 0.22 * flick; size: 120 }
+  }
+  layer warp: mesh { shape: "lathe"; detail: 12; at: center; w: fit(1551); h: fit(1551); material: { base: "#cbb78f"; bump: yarnPicture; bumps: 1.3; size: 66; turn: 12deg; rough: 0.95; fuzz: 0.7; fuzzColor: "#fff0d8" }
+    profile: [[0, -1], [0.0087, -1], [0.0087, 1], [0, 1]]; array: { count: 33; offset: [0.06586, 0, 0] } }
+  use Row(y: 262, side: -1) as r1
+  use Row(y: 247.4, side: 1) as r2
+  use Row(y: 232.8, side: -1) as r3
+  use Row(y: 218.2, side: 1) as r4
+  use Row(y: 203.6, side: -1) as r5
+  use Row(y: 189, side: 1) as r6
+  use Row(y: 174.4, side: -1) as r7
+  use Row(y: 159.8, side: 1) as r8
+  use Row(y: 145.2, side: -1) as r9
+  use Row(y: 130.6, side: 1) as r10
+  use Row(y: 116, side: -1) as r11
+  use Row(y: 101.4, side: 1) as r12
+  use Row(y: 86.8, side: -1) as r13
+  use Row(y: 72.2, side: 1) as r14
+  use Row(y: 57.6, side: -1) as r15
+  # The gold rows go out one after the other, from the top. "left" is how many half rings of a row are still in the cloth.
+  let left1 = 17 * (1 - smoothstep(0.1, 1.05, t))
+  let left2 = 17 * (1 - smoothstep(1.05, 2.0, t))
+  let left3 = 17 * (1 - smoothstep(2.0, 2.95, t))
+  use Row(y: 43.0, side: 1, tone: goldYarn, n: left3) as g1
+  use Row(y: 28.4, side: -1, tone: goldYarn, n: left2) as g2
+  use Row(y: 13.8, side: 1, tone: goldYarn, n: left1) as g3
+  # the loose end, pulled tight to the upper right by a hand we do not see
+  use Pulled(x: 140 * left1 - 1155, y: 13.8, on: t > 0.1 && t < 1.05) as p1
+  use Pulled(x: 140 * left2 - 1155, y: 28.4, on: t >= 1.05 && t < 2.0) as p2
+  use Pulled(x: 140 * left3 - 1155, y: 43, on: t >= 2.0 && t < 2.95) as p3
+  # a candle far behind, out of focus
+  layer blur1: mesh { shape: "sphere"; detail: 24; at: center; w: fit(64); h: fit(64); transform: { x: 1160; y: 150; z: 2215 }; material: { base: "#000000"; glow: 3.2 * flick; glowColor: "#ff9a40" } }
+  layer blur2: mesh { shape: "sphere"; detail: 24; at: center; w: fit(30); h: fit(30); transform: { x: 110; y: 190; z: 2240 }; material: { base: "#000000"; glow: 1.6 * flick; glowColor: "#ff8a38" } }
+  layer room: mesh { shape: "plane"; at: center; w: 9000; h: 9000; transform: { z: 2300 }; material: { base: "#2a211a"; pattern: "plaster"; rough: 0.9; size: 700 } }
+  layer look: adjustment { filter: [grade(contrast: 1.2, sat: 0.92), glow(40, 0.4, 0.7), vignette(0.45), grain(0.05)] }
+}
