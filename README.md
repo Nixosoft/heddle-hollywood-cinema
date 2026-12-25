@@ -6,9 +6,11 @@ Every picture is a `.heddle` text file. Validate it, then render it with the `he
 
 The library currently holds **140 projects** across nine categories, plus the 5 shared components and two flagship showcases, **The Pale Archive** and **Totality**. The full index lives in [`CATALOG.md`](CATALOG.md).
 
-## A film to open in Studio
+## Films to open in Studio
 
 [Umbra](projects/01-title-sequences/umbra.heddlepack) is a 26-second edit of six Solar Dynamics Observatory clips. Listen for the sound to fall away at the eclipse, then watch the Sun reappear inside the title. The [editable timeline](projects/01-title-sequences/umbra.heddle) and [shot notes and credits](projects/01-title-sequences/umbra-media/README.md) explain the cut. Choose English or Persian in Studio.
+
+[Ember Fire](projects/06-vfx-and-3d-elements/matter-fire-ember.heddlepack) opens on a still of Kīlauea that breaks into hot grains. In the [scene](projects/06-vfx-and-3d-elements/matter-fire-ember.heddle), solo the fire layer to see how the grains drift over the opening angle. The two views and the field recording come from [M. Zoeller, USGS Hawaiian Volcano Observatory](https://www.usgs.gov/media/videos/january-16-2025-kilauea-fountaining). The edited sound bridges the shots.
 
 ## Requirements
 
