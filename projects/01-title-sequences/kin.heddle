@@ -1,0 +1,93 @@
+// @category 01-title-sequences
+// @features video, J-cut, exposure, reframing, hydrophone mix, tr{} localization
+// @description Kin, Silver Bank edition. A calf surfaces alongside a humpback. Natural history title sequence in English and Persian.
+// Field sound recorded separately by the US National Park Service in Glacier Bay.
+// Footage courtesy of NOAA Fisheries. Silver Bank, Dominican Republic.
+// Excerpts of Humpback Whales and Behavior begin at 58, 45 and 13 seconds.
+// See kin-media/README.md for sources and the font license.
+scene "Kin • Silver Bank" {
+  canvas: 1280x600
+  fps: 25
+  duration: 28s
+  background: "#000000"
+  lang: en
+  langs: [en, fa]
+  audio { rate: 48000; channels: 2; master: { loudness: -18, truePeak: -2, limiter: true } }
+
+  // Look for the outline before the flank catches the light.
+  layer depth: video {
+    src: "kin-media/ascent.mp4"; startAt: 0.16s; for: 5.92s; speed: 0.834
+    at: center; w: 1280; h: 720; fit: cover
+    transform: { y: 26, scale: keys{ 0s: 1; 6s: 1.075 ease inOutSine } }
+    filter: [exposure(0.42), saturate(0.77)]
+    opacity: keys{ 0s: 0; 0.4s: 0; 2.4s: 1 ease inOutSine }
+  }
+  layer islands: text {
+    at: center; transform: { x: -386, y: 206 }
+    content: tr{ en: "SILVER BANK"; fa: "سیلور بنک" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }
+    tracking: tr{ en: 4; fa: 0 }; size: tr{ en: 23; fa: 33 }; line: 1.85
+    fill: "#cbe3e1"; weight: 500
+    opacity: keys{ 0s: 0; 1.88s: 0; 2.92s: 1 ease outSine; 4.52s: 1; 5.56s: 0 }
+    mirrorLayout: false
+  }
+
+  // Let the pectoral fin pass across the lens. The contact call leads the cut by a few frames.
+  layer listening: video {
+    from: 5.92s; for: 5.56s; startAt: 0.19s; speed: 0.834
+    src: "kin-media/detail.mp4"; at: center; w: 1280; h: 720; fit: cover
+    transform: { y: keys{ 0s: -42; 5.56s: 49 ease inOutSine } }
+    filter: [exposure(0.12), contrast(1.045), saturate(0.71)]
+  }
+  layer turn: video {
+    from: 11.48s; for: 5.44s; startAt: 10.52s; speed: 0.834
+    src: "kin-media/ascent.mp4"; at: center; w: 1280; h: 720; fit: cover
+    transform: { y: 48 }
+    filter: [exposure(0.52), saturate(0.77)]
+  }
+  // The bright surface enters on the exhalation. Open out to reveal both animals.
+  layer shelter: video {
+    from: 16.92s; for: 11.08s; startAt: 1.36s; speed: 0.834
+    src: "kin-media/pair.mp4"; at: center; w: 1280; h: 720; fit: cover
+    transform: {
+      scale: keys{ 0s: 1.05; 8.2s: 1 ease outSine }
+      y: keys{ 0s: 53; 8.2s: 35 ease outSine }
+    }
+    filter: [exposure(0.34), contrast(1.035), saturate(0.77)]
+    opacity: keys{ 0s: 1; 4.1s: 1; 7.8s: 0.27 ease inOutSine; 10.78s: 0 ease inOutSine }
+  }
+  layer edgeLight: adjustment { filter: [vignette(0.43, 0.78)] }
+  layer name: text {
+    at: center; transform: { y: keys{ 21s: 60; 27s: 30 ease outSine } }
+    content: tr{ en: "KIN"; fa: "خویشاوند" }
+    font: tr{ en: "kin-media/CormorantGaramond.ttf"; fa: "Noto Sans Arabic" }
+    size: tr{ en: 132; fa: 81 }; line: 1.9; weight: 500
+    tracking: tr{ en: keys{ 20.8s: 15; 27.6s: 42 ease outSine }; fa: 0 }
+    fill: "#e0f3ee"
+    filter: [blur(keys{ 21s: 15; 22.8s: 0 ease outCubic })]
+    opacity: keys{ 0s: 0; 21.12s: 0; 23.04s: 1 ease inOutSine; 25.84s: 1; 27.44s: 0 ease inOutSine }
+  }
+  layer shutter: solid {
+    at: center; w: 1280; h: 600; fill: "#000000"
+    opacity: keys{ 0s: 1; 0.24s: 0; 26.6s: 0; 27.68s: 1 }
+  }
+
+  // Leave a pocket for the answer. Perspective changes with the distance to the surface.
+  layer water: audio {
+    src: "kin-media/voices.mp3"; for: 27.92s; startAt: 1.16s
+    fadeIn: 1.3s; fadeOut: 3.8s; gain: -2dB; pan: -0.13
+    fx: [highpass(35), lowpass(2700), compressor(-18dB, 2)]
+  }
+  layer answer: audio {
+    src: "kin-media/contact.mp3"; from: 2.36s; for: 12.4s; startAt: 14s
+    fadeIn: 2s; fadeOut: 2.32s; pan: 0.27; gain: -3dB
+    fx: [highpass(42), lowpass(1400), compressor(-18dB, 2.6)]
+  }
+  layer air: audio {
+    src: "kin-media/breath.mp3"; from: 11.96s; startAt: 44s; for: 14.2s
+    fadeIn: 4.6s; fadeOut: 4s; gain: 1dB; pan: 0.09
+    fx: [highpass(55), lowpass(7100)]
+  }
+
+  layer attribution: text { content: "FOOTAGE COURTESY OF NOAA FISHERIES"; at: center; font: "body"; tracking: 3; size: 17; weight: 500; fill: "#abc3c8"; transform: { y: 174 }; opacity: keys{ 0s: 0; 23.04s: 0; 23.92s: 1; 25.64s: 1; 26.64s: 0 } }
+}

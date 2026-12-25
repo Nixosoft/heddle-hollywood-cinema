@@ -4,13 +4,15 @@ A public library of Hollywood-style motion graphics written in [Heddle](https://
 
 Every picture is a `.heddle` text file. Validate it, then render it with the `heddle` CLI.
 
-The library currently holds **140 projects** across nine categories, plus the 5 shared components and two flagship showcases, **The Pale Archive** and **Totality**. The full index lives in [`CATALOG.md`](CATALOG.md).
+The library currently holds **141 projects** across nine categories, plus the 5 shared components and two flagship showcases, **The Pale Archive** and **Totality**. The full index lives in [`CATALOG.md`](CATALOG.md).
 
 ## Films to open in Studio
 
 [Umbra](projects/01-title-sequences/umbra.heddlepack) is a 26-second edit of six Solar Dynamics Observatory clips. Listen for the sound to fall away at the eclipse, then watch the Sun reappear inside the title. The [editable timeline](projects/01-title-sequences/umbra.heddle) and [shot notes and credits](projects/01-title-sequences/umbra-media/README.md) explain the cut. Choose English or Persian in Studio.
 
 [Ember Fire](projects/06-vfx-and-3d-elements/matter-fire-ember.heddlepack) opens on a still of Kīlauea that breaks into hot grains. In the [scene](projects/06-vfx-and-3d-elements/matter-fire-ember.heddle), solo the fire layer to see how the grains drift over the opening angle. The two views and the field recording come from [M. Zoeller, USGS Hawaiian Volcano Observatory](https://www.usgs.gov/media/videos/january-16-2025-kilauea-fountaining). The edited sound bridges the shots.
+
+[Kin · Silver Bank](projects/01-title-sequences/kin.heddlepack) follows a pair of humpbacks through a 28-second underwater sequence. Compare the [picture cut](projects/01-title-sequences/kin.heddle) with the three overlapping sound clips. [NOAA Fisheries footage and National Park Service audio](projects/01-title-sequences/kin-media/README.md) are credited separately.
 
 ## Requirements
 
@@ -54,7 +56,7 @@ python3 scripts/generate-catalog.py
 
 `heddle live scene.heddle` opens a preview window that reloads on save. Heddle Studio can also open any `.heddle` file for live preview and editing.
 
-All 140 projects, the components, and both showcases pass `heddle validate` with 0 errors and 0 warnings on Heddle 0.49.0.
+All 141 projects, the components, and both showcases pass `heddle validate` with 0 errors and 0 warnings on Heddle 0.49.0.
 
 In [Equinox](projects/02-studio-idents/equinox.heddle), a camera pulls back from three brass hoops. Follow the `profile` points to see how the lathe cuts the bevels, then compare the keyframes on each hoop. The title stays fixed on screen while the camera moves. Use `--lang fa` to see how line height and spacing change for Persian.
 
