@@ -8,6 +8,7 @@ scene "CutEye" {
   duration: 1s
   background: "#020202"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   let look = keys { 0s: -0.9; 0.12s: -0.9; 0.2s: 0.9 ease outCubic; 1s: 0.9 }
   cameras { camera main { focalLength: 85; x: -240; y: 60; z: eye(-2350 + 260 * t); pointAt: [-20, -10, -200]; fstop: 2; units: 2; focusOn: [-20, 0, -330] } }
   lights {

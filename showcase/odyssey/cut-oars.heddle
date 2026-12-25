@@ -8,6 +8,7 @@ scene "CutOars" {
   duration: 1s
   background: "#05070a"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   cameras { camera main { focalLength: 35; x: -420 + 60 * t; y: 30; z: eye(-560); pointAt: [40, -20, 80]; roll: -6 + 5 * t; fstop: 4; units: 3; focusOn: [0, 0, -100] } }
   lights {
     light flash { type: spot; at: [1800, -2200, -4500]; pointAt: [0, 0, 0]; cone: 60; color: "#b8d2f0"; intensity: 3; size: 300 }

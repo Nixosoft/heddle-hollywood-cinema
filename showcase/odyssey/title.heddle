@@ -9,6 +9,7 @@ scene "Title" {
   duration: 8s
   background: "#010101"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   cameras { camera main { focalLength: 50; x: -80 + 14 * t; y: -40; z: eye(-2560 + 40 * t); pointAt: [0, -8, 0]; fstop: 4; units: 2; focusOn: [0, 0, 0] } }
   # one lamp travels along the word, like the sun coming up behind it, and goes out at the end
   let sweep = keys { 0s: -1500; 3.4s: 150 ease outCubic; 8s: 320 }

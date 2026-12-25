@@ -9,6 +9,7 @@ scene "Archer" {
   duration: 3s
   background: "#050403"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   fog: { density: 0.06; forward: 0.7; color: "#a9a39a" }
   # the camera comes closer while he draws, slowly at first
   let closer = keys { 0s: 0; 3s: 90 ease inCubic }

@@ -26,8 +26,9 @@ heddle export deck.heddle -o deck.mp4                        # one shot, two sec
 heddle export odyssey.heddle -o odyssey.mp4 --chunk 4s       # the film; it can be stopped and started again
 ```
 
-The materials and the fog need a Heddle newer than 0.48.0. Every frame is path traced on the processor, so the whole film takes
-hours on a small computer. For a quick look, write `samples: 1` under `render: realtime` in a shot.
+The materials and the fog need a Heddle newer than 0.48.0. Every frame is path traced. With a graphics card, build Heddle with
+`--features gpu` and set `HEDDLE_BACKEND=gpu`; on the processor alone the whole film takes many hours. For a quick look, change
+`samples: 24` to `samples: 1` in a shot.
 
 The film plays finished pictures and sounds. After a change in a drawing or in a sound file, make it again:
 

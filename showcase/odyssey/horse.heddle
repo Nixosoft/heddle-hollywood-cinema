@@ -9,6 +9,7 @@ scene "Horse" {
   duration: 6s
   background: "#0a0503"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   fog: { density: 0.014; from: 3000; color: "#c08a66" }
   cameras { camera main { focalLength: 24; x: -760 + 40 * t; y: 800; z: eye(-2600); pointAt: [180, 130, 0] } }
   lights {

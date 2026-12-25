@@ -8,6 +8,7 @@ scene "CutGod" {
   duration: 1s
   background: "#05070a"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   let bolt = exp(0 - t * 4) * (0.7 + 0.3 * sin(t * 60))
   cameras { camera main { focalLength: 60; x: -70 + 12 * t; y: -86; z: eye(-300 + 30 * t); pointAt: [-14, -99, 20]; fstop: 2.8; units: 1.4; focusOn: [-6, -104, 14] } }
   lights {

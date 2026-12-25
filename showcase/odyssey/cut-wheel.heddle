@@ -8,6 +8,7 @@ scene "CutWheel" {
   duration: 1s
   background: "#0a0503"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   fog: { density: 0.03; from: 900; color: "#c08a66" }
   let pull = 300 * t
   cameras { camera main { focalLength: 28; x: 1010; y: 905; z: eye(-900 + 30 * t); pointAt: [330 + 60 * t, 720, -200]; roll: 2; shutter: 180; fstop: 4; units: 3; focusOn: [420, 820, -260] } }

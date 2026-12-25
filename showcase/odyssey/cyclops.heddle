@@ -9,6 +9,7 @@ scene "Cyclops" {
   duration: 6s
   background: "#020202"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   fog: { density: 0.003; forward: 0.5 }
 
   # 0 is shut, 1 is wide open: a slow waking, then a snap.

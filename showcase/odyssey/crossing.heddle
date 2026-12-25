@@ -9,6 +9,7 @@ scene "Crossing" {
   duration: 7s
   background: "#12060c"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   let sunX = 1320 - 21 * t      # it stands still in the world, so it moves over the picture while the camera turns
   let sunY = 398
   cameras { camera main { focalLength: 50; x: 60 - 26 * t; y: -250; z: eye(-3000 + 70 * t); pointAt: [90, -205, 0] } }

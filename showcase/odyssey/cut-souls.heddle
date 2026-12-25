@@ -8,6 +8,7 @@ scene "CutSouls" {
   duration: 1s
   background: "#010203"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   fog: { density: 0.06; forward: 0.5; color: "#a9bccb" }
   cameras { camera main { focalLength: 50; x: 40 + 60 * t; y: 150; z: eye(-560 + 90 * t); pointAt: [80, 105, 300]; fstop: 2; units: 3; focusOn: [-60, 110, 120] } }
   lights {

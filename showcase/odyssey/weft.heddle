@@ -16,6 +16,7 @@ scene "Weft" {
   duration: 3.2s
   background: "#020203"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   cameras { camera main { focalLength: 60; x: -360 + 40 * t; y: -210; z: eye(-1150 + 16 * t); pointAt: [40, 10, 0]; fstop: 1.4; units: 1.2; focusOn: [40, 20, 0] } }
   let flick = 0.92 + 0.16 * noise(t * 6)
   lights {

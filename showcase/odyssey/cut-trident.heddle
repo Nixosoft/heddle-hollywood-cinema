@@ -8,6 +8,7 @@ scene "CutTrident" {
   duration: 1s
   background: "#05070a"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   # it lifts a little, and then it comes: the points reach the ship exactly on the cut to black
   let fall = keys { 0s: -1700; 0.35s: -1740 ease outQuad; 1s: -827 ease inQuart }
   let bolt = exp(0 - t * 5)

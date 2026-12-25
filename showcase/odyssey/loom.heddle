@@ -9,6 +9,7 @@ scene "Loom" {
   duration: 5s
   background: "#040302"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   fog: { density: 0.035; forward: 0.5; color: "#d8c0a0" }
   cameras {
     camera main { focalLength: 50; x: -640 + 20 * t; y: -250; z: eye(-1080 + 24 * t); pointAt: [20, -60, 200]; fstop: 2; units: 3; focusOn: [-60, -60, 220] }

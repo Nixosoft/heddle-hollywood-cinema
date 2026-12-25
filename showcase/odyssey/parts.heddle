@@ -298,7 +298,7 @@ component Poseidon(wetHairLook = wetHair, seaBronzeLook = seaBronze, long = lock
   layer crown: mesh { shape: "lathe"; detail: 9; at: center; w: fit(14.5); h: fit(14.5); transform: { x: -6; y: -121; z: 27; rotateX: 10 }; material: seaBronzeLook; profile: [[0.8, -0.3], [1, 0.5], [0.92, 0.5], [0.74, -0.3]] }
   layer spikes: mesh { shape: "lathe"; detail: 8; at: center; w: fit(18.5); h: fit(18.5); transform: { x: -6; y: -127; z: 26; rotateX: 10 }; material: seaBronzeLook; profile: [[0, -1], [0.14, -0.9], [0.1, 0], [0, 1]]
     modifiers: [{ op: "radial"; count: 11; radius: 1.0; axis: "y"; align: false }] }
-  layer trident: group3d { transform: { x: -84; y: -70; z: -14; rotate: -7 } use Trident() as t }
+  layer trident: group3d { transform: { x: -77; y: -70; z: -24; rotate: -7 } use Trident() as t }
 }
 
 # One bronze double axe, with a ring in the middle for the arrow to fly through.
@@ -420,6 +420,7 @@ scene "Component preview · the cast of Odyssey" {
   duration: 8s
   background: "#0b0a0a"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   cameras { camera main { focalLength: 32; x: 0; y: -160; z: eye(-1800); pointAt: [0, 0, 0] } }
   lights {
     light key { type: spot; at: [-1300, -1500, 1300]; pointAt: [0, 100, 0]; cone: 50; color: "#ffd9b0"; intensity: 3; size: 200 }

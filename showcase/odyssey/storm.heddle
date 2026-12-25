@@ -9,6 +9,7 @@ scene "Storm" {
   duration: 10s
   background: "#05070a"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   fog: { density: 0.007; from: 6500; color: "#8fa0ae" }
   cameras { camera main { focalLength: 40; x: -60 + 12 * t; y: -160 - 24 * climb; z: eye(-2160 - 330 * tilt); pointAt: [40 * tilt, -230 - 118 * tilt, 0]; roll: 1.4 * sin(t * 0.8) } }
   # ---- the beats of the shot, in seconds: four strikes of lightning ----

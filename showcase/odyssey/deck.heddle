@@ -8,6 +8,7 @@ scene "Deck" {
   duration: 2s
   background: "#05070a"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   let strike = fn(at) => (t < at ? 0 : exp((at - t) * 5) * (0.75 + 0.25 * sin((t - at) * 60)))
   let bolt = strike(0) + strike(1.35) * 0.9
   cameras { camera main { focalLength: 28; x: 40 + 5 * sin(t * 2.3); y: -104 - 6 * t; z: eye(-455 + 14 * t); pointAt: [420, -176 - 56 * t, 900]; roll: 5 * cos(t * 1.7); fstop: 8; units: 3; focusOn: [1680, -540, 3000]; shutter: 180 } }

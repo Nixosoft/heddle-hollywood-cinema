@@ -15,6 +15,7 @@ scene "Cards" {
   duration: 8s
   background: "#020101"
   render: realtime
+  samples: 24      # how smooth the picture is: 1 for a quick look, 24 for the finished film
   let n = floor(t + 0.001)
   let u = t - n
   # the words fall the last bit onto the cloth, and land on the drum
