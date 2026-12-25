@@ -1,0 +1,103 @@
+// @category 01-title-sequences
+// @features NASA footage, video trims, retiming, text track matte, split edits, mastering, tr{} localization
+// @description A solar eruption cuts to an eclipse. Light returns inside the letters of Umbra.
+// SDO Video Toolkit. NASA Goddard / Scott Wiessinger and Tom Bridgman.
+// SOHO/MDI consortium, ESA and NASA. Sonification by A. Kosovichev, Stanford.
+// Field recording by M. Zoeller, USGS Hawaiian Volcano Observatory. See umbra-media/README.md.
+scene "Umbra" {
+  canvas: 1920x804
+  fps: 24
+  duration: 26s
+  lang: en
+  langs: [en, fa]
+  background: "#000000"
+  audio { rate: 48000; channels: 2; master: { loudness: -17, truePeak: -2, limiter: true } }
+
+  // Start with a single arch against the black. Hold the horizon as the scale changes.
+  layer arch: video {
+    src: "umbra-media/arc.mp4"; startAt: 1.24s; for: 114f
+    at: center; fit: cover; w: 1920; h: 1080
+    transform: { y: 117, scale: keys{ 0s: 1.02; 4.75s: 1.13 ease inOutSine } }
+    filter: [saturate(0.78), exposure(-0.29)]
+    opacity: keys{ 0s: 0; 0.5s: 0; 2.44s: 1 ease inOutSine }
+  }
+  layer limb: video {
+    from: 114f; for: 84f; startAt: 0.5s; speed: 1.8
+    src: "umbra-media/ballet.mp4"; at: center; fit: cover; w: 1920; h: 1080
+    transform: { y: 50 }
+    filter: [saturate(0.74), exposure(-0.24)]
+  }
+  layer inversion: video {
+    from: 198f; for: 66f; startAt: 1s; speed: 1.8
+    src: "umbra-media/rain.mp4"; at: center; fit: cover; w: 1920; h: 1080
+    transform: { y: -103 }
+    filter: [saturate(0.67), contrast(1.06)]
+  }
+  // Reverse the palette for 48 frames just before the ejection.
+  layer flux: video {
+    from: 264f; for: 48f; startAt: 0.5s; speed: 2.42
+    src: "umbra-media/flux.mp4"; at: center; fit: cover; w: 1920; h: 1080
+    transform: { y: 84, scale: keys{ 0s: 1; 2s: 1.115 ease inSine } }
+    filter: [saturate(0.76)]
+  }
+  layer ejection: video {
+    from: 312f; for: 84f; startAt: 0.38s; speed: 1.27
+    src: "umbra-media/trebuchet.mp4"; at: center; fit: cover; w: 1920; h: 1080
+    transform: { y: 130 }
+    filter: [saturate(0.76), exposure(-0.18)]
+  }
+  // The observatory footage itself makes the wipe. The cut to type is hidden inside totality.
+  layer ingress: video {
+    from: 396f; for: 60f; startAt: 0.5s
+    src: "umbra-media/transit.mp4"; at: center; fit: cover; w: 1920; h: 1080
+    filter: [saturate(0.78), contrast(1.07)]
+  }
+  layer stencil: text {
+    at: center; content: tr{ en: "UMBRA"; fa: "سایه" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }
+    size: tr{ en: 300; fa: 264 }; weight: 900; line: 1.86
+    tracking: tr{ en: keys{ 19s: 6; 25.6s: 33 ease outSine }; fa: 0 }
+    transform: { y: tr{ en: 15; fa: 5 } }; fill: "#ffffff"
+  }
+  layer egress: video {
+    from: 456f; for: 168f; startAt: 3s; matte: stencil
+    src: "umbra-media/transit.mp4"; at: center; fit: cover; w: 2820; h: 1586
+    filter: [saturate(0.68), exposure(0.43)]
+    opacity: keys{ 0s: 1; 5.54s: 1; 6.84s: 0 ease inOutSine }
+  }
+  layer optics: adjustment { filter: [vignette(0.38, 0.74)] }
+  layer credit: text {
+    at: center; transform: { y: 208 }
+    content: tr{ en: "SOLAR DYNAMICS OBSERVATORY"; fa: "رصدخانهٔ پویایی‌شناسی خورشید" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }; line: 1.94
+    size: tr{ en: 23; fa: 38 }; weight: 500
+    tracking: tr{ en: 8; fa: 0 }; fill: "#f7cfaa"
+    opacity: keys{ 0s: 0; 21.44s: 0; 22.44s: 1 ease outSine; 24.46s: 1; 25.28s: 0 ease inOutSine }
+  }
+  layer shutter: solid {
+    at: center; w: 1920; h: 804; fill: "#000000"
+    opacity: keys{ 0s: 1; 0.44s: 0; 24.96s: 0; 25.76s: 1 ease inOutSine }
+  }
+
+  // The first rumble leads the picture. The second perspective follows the blue flare.
+  layer solarWaves: audio {
+    src: "umbra-media/soho.flac"; startAt: 1s; for: 18.16s
+    gain: -7dB; fadeIn: 2.4s; fadeOut: 0.35s; pan: -0.1
+  }
+  layer westRim: audio {
+    src: "umbra-media/rim.flac"; from: 2.96s; for: 15.2s; startAt: 0.4s
+    gain: keys{ 0s: -16dB; 5s: -7dB; 10s: -2dB; 14.7s: 0dB }
+    pan: 0.14; fadeIn: 2.47s; fadeOut: 0.31s
+    fx: [highpass(37), lowpass(2200), compressor(-16dB, 2.6)]
+  }
+  layer rush: audio {
+    src: "umbra-media/rim.flac"; from: 10.76s; for: 7.38s; startAt: 6s
+    fadeIn: 2.28s; fadeOut: 0.19s; gain: -3dB; pan: -0.34
+    fx: [highpass(155), eq(high: 3dB)]
+  }
+  layer after: audio {
+    src: "umbra-media/soho.flac"; from: 19.48s; for: 6.48s; startAt: 23s
+    fadeIn: 1.31s; fadeOut: 2.5s; gain: -9dB
+    fx: [reverb(size: 0.84, damping: 0.61, mix: 0.21)]
+  }
+}
