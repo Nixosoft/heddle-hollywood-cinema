@@ -15,7 +15,7 @@ people, and the flat grid that the waves lift.
 | `cut-*.heddle` | the fast shots before the arrow: half a second each, the trident one second |
 | `cards.heddle` | the captions; the words are a list at the top |
 | `score.heddle`, `world.heddle`, `hits.heddle` | the music, the sounds of the places, the hits |
-| `tapestry`, `sail`, `folds`, `waves`, `iris`, `ply` | drawings that are laid on the 3D shapes: the cloth, the sail, the folds of the dresses, the waves, the eye, the yarn |
+| `tapestry`, `sail`, `folds`, `waves`, `iris`, `ply`, `crew` | drawings that are laid on the 3D shapes: the cloth, the sail, the folds of the dresses, the waves, the eye, the yarn, the hair and clothes of the rowers |
 | `assets/sheet.obj` | a flat sheet with very many points; `waves.png` lifts it into a sea |
 
 ## Look and render

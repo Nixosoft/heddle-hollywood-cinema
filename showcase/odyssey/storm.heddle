@@ -43,7 +43,7 @@ scene "Storm" {
     transform: { y: 420; z: 1500 - 260 * t }
     material: { base: "#04090c"; rough: 0.12; specular: 1; pattern: "water"; bumps: 0.5; size: 420 } }
   layer boat: group3d { transform: { x: -560 + 20 * t; y: 90 - 60 * climb; z: 1100; rotateY: 28; rotate: 9 * cos(t * 1.15) ; rotateX: 5 + 5 * sin(t * 0.9) } use Ship(row: t * 3) as s
-    layer lamp: mesh { shape: "sphere"; detail: 16; at: center; w: fit(9); h: fit(9); material: { base: "#000000"; glow: 3; glowColor: lamp }; transform: { x: -150; y: -80; z: -10 } } }
+    layer lantern: group3d { transform: { x: -150; y: -80; z: -10 } use Lantern(size: 13) as l } }
   layer god: group3d { transform: { x: 2700; y: rise; z: 12500; scale: 18.5; rotateY: 16 } use Poseidon() as p }
   # rain: long thin drops, driven by the wind
   layer rain: particles { space: screen; seed: 3; blend: add; sprite: disc; emit: { shape: box, at: [1100, -120], w: 2700, h: 200, rate: 1500 }

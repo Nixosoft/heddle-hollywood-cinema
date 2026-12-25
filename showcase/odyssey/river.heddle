@@ -77,7 +77,7 @@ scene "River" {
       transform: { x: -190; y: -120; rotate: 5 } }
     layer odysseus: group3d { transform: { x: 30; y: -128; rotateY: -140 } use Hero() as hero }
     layer post: mesh { shape: "lathe"; detail: 12; at: center; w: fit(60); h: fit(60); material: "walnut"; profile: [[0, -1], [0.05, -1], [0.04, 1], [0, 1]]; transform: { x: 296; y: -98; rotate: 8 } }
-    layer lamp: mesh { shape: "sphere"; detail: 16; at: center; w: fit(9); h: fit(9); material: { base: "#000000"; glow: 2.6; glowColor: lamp }; transform: { x: 304; y: -160 } }
+    layer lantern: group3d { transform: { x: 304; y: -160 } use Lantern(size: 12) as l }
     layer pole: mesh { shape: "lathe"; detail: 12; at: center; w: fit(300); h: fit(300); material: "walnut"; profile: [[0, -1], [0.012, -1], [0.012, 1], [0, 1]]
       transform: { x: -235; y: -120; z: -40; rotate: 12 } }
   }
