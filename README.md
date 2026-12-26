@@ -8,6 +8,8 @@ The library currently holds **141 projects** across nine categories, plus the 5 
 
 ## Films to open in Studio
 
+[Afterlight](projects/04-scifi-huds-and-fui/biometric-scanner.heddlepack) follows a rescue monitor as it recovers a lost signal. Watch the scan pass over the pilot’s eyes, then listen for the first heartbeat. Open the [timeline](projects/04-scifi-huds-and-fui/biometric-scanner.heddle) or follow the [shot guide and credits](projects/04-scifi-huds-and-fui/afterlight-media/README.md). The monitor and title are available in English and Persian.
+
 [Umbra](projects/01-title-sequences/umbra.heddlepack) is a 26-second edit of six Solar Dynamics Observatory clips. Listen for the sound to fall away at the eclipse, then watch the Sun reappear inside the title. The [editable timeline](projects/01-title-sequences/umbra.heddle) and [shot notes and credits](projects/01-title-sequences/umbra-media/README.md) explain the cut. Choose English or Persian in Studio.
 
 [Ember Fire](projects/06-vfx-and-3d-elements/matter-fire-ember.heddlepack) opens on a still of Kīlauea that breaks into hot grains. In the [scene](projects/06-vfx-and-3d-elements/matter-fire-ember.heddle), solo the fire layer to see how the grains drift over the opening angle. The two views and the field recording come from [M. Zoeller, USGS Hawaiian Volcano Observatory](https://www.usgs.gov/media/videos/january-16-2025-kilauea-fountaining). The edited sound bridges the shots.

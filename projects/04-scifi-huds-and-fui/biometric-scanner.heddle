@@ -1,18 +1,194 @@
 // @category 04-scifi-huds-and-fui
-// @features HUD, matter, expressions
-// @description Biometric scanner sweeps a portrait plate and prints vitals.
-heddle "0.47"
+// @features HUD, matter, point tracking, track mattes, video, waveform, foley, tr{} localization
+// @description Afterlight. A rescue monitor rebuilds a lost pilot's portrait and catches a pulse.
+// Orbital photography by the Earth Science and Remote Sensing Unit, NASA Johnson Space Center.
+// Field sound by M. Zoeller, USGS Hawaiian Volcano Observatory. See afterlight-media/README.md.
+scene "Afterlight" {
+  canvas: 1920x804
+  fps: 24
+  duration: 20s
+  seed: 19
+  lang: en
+  langs: [en, fa]
+  background: "#020608"
+  audio { rate: 48000; channels: 2; master: { loudness: -17, truePeak: -2, limiter: true } }
 
-scene "Biometric Scanner" {
-  canvas: 1920x1080
-  fps: 30
-  duration: 6s
-  background: "#071014"
-  layer plate: matter { src: "@/assets/plates/portrait.png"; look: "points"; relief: 0.3; opacity: 0.9 }
-  layer scan: shape.rect { at: [0, 0]; w: 1920; h: 6; fill: "#5dffd2"; opacity: 0.7; transform: { y: 1080 * fract(t / 2.4) }; blend: add }
-  layer name: text { content: "SUBJECT  A-19"; font: mono; size: 26; fill: "#9dffe8"; at: [120, 80] }
-  layer hr: text { content: "HR   78"; font: mono; size: 32; fill: "#e8fff8"; at: [1400, 240] }
-  layer ox: text { content: "SPO2 98"; font: mono; size: 32; fill: "#e8fff8"; at: [1400, 300] }
-  layer st: text { content: "MATCH  0.992"; font: mono; size: 32; fill: "#f0c36a"; at: [1400, 360] }
-  layer box: shape.rect { at: [760, 220]; w: 400; h: 560; fill: "transparent"; stroke: "#5dffd2"; strokeWidth: 2 }
+  // At 80% speed, one 30 fps source frame advances per 24 fps film frame.
+  layer orbit: video {
+    src: "afterlight-media/aurora.mp4"; for: 96f; speed: 0.8
+    at: center; w: 1920; h: 1080; fit: cover
+    transform: { y: 78, scale: keys{ 0s: 1.18; 4s: 1.06 ease outSine } }
+    filter: [saturate(0.76), exposure(-0.32)]
+    opacity: keys { 0s: 0; 0.32s: 0; 1.96s: 1 ease inOutSine; 3.96s: 1; 4s: 0 }
+  }
+  layer lost: text {
+    at: center; transform: { y: 228 }
+    content: tr{ en: "SIGNAL LOST"; fa: "ارتباط قطع شد" }
+    size: tr{ en: 30; fa: 38 }; weight: 500; line: 1.92
+    font: tr{ en: "mono"; fa: "Noto Sans Arabic" }
+    tracking: tr{ en: 6; fa: 0 }; fill: "#ffe0b3"
+    opacity: keys{ 0s: 0; 1s: 0; 1.32s: 1; 3.32s: 1; 3.81s: 0 }
+  }
+
+  // The depth scanner searches the relief before the line crosses the eyes.
+  layer search: matter {
+    from: 96f; for: 123f; at: center; w: 2060; h: 1159
+    src: "afterlight-media/pilot.png"; look: "points"; grain: 3
+    seed: 19; saturation: 0.14; ambient: 0.96; relief: 0.58
+    turn: keys{ 0s: -29; 2.46s: 0 ease outCubic }
+    tilt: keys{ 0s: 5; 2.1s: 0 ease outCubic }
+    keyLight: { color: "#73ebff", intensity: 1.8, angle: 55, height: 0.48 }
+    scan: { at: keys{ 0s: 0; 2.9s: 1 ease inOutSine }, color: "#a3fff5" }
+    trackers: { count: 6, size: 24, links: true, color: "#edfffa" }
+    opacity: keys{ 0s: 0.25; 0.52s: 1; 4.42s: 1; 5s: 0 }
+    filter: [ exposure(1.46), duotone("#000307", "#80f5ed"), gamma(1.32), vignette(0.48, 0.69) ]
+  }
+  // The lower edge of the alpha matte follows the read head down the visor.
+  layer recovery: shape.rect {
+    at: center; w: 2000; h: 1040; fill: "#ffffff"
+    transform: { y: keys{ 0s: -1000; 6s: -1000; 8.8s: -40 ease inOutSine } }
+    filter: [blur(22)]
+  }
+  layer pilot: image {
+    from: 144f; for: 144f; src: "afterlight-media/pilot.png"
+    at: center; w: 2060; h: 1159; fit: cover; matte: recovery
+    transform: { scale: keys{ 0s: 1; 2.8s: 1; 6s: 1.055 ease inOutSine } }
+    filter: [exposure(-0.28), saturate(0.74)]
+  }
+  layer head: shape.rect {
+    at: center; w: 1260; h: 2; fill: "#d0fbff"
+    transform: { y: keys{ 0s: -480; 6s: -480; 8.8s: 480 ease inOutSine } }
+    opacity: keys{ 0s: 0; 6s: 0; 6.69s: 0.7; 8.1s: 0.7; 8.72s: 0 }
+    blend: add; filter: [glow(9, 0.46, 0.4)]
+  }
+
+  // The second camera finds the eyes. The next shot is already moving across the glass.
+  layer eyes: image {
+    src: "afterlight-media/pilot.png"; from: 288f; for: 60f
+    at: center; w: 1920; h: 1080; fit: cover
+    transform: { y: 362, x: -44, scale: keys{ 0s: 2.06; 2.5s: 2.25 ease outSine } }
+    filter: [exposure(-0.17), saturate(0.69)]
+    mirrorLayout: false
+  }
+  layer dome: shape.circle {
+    at: center; radius: 595; fill: "#ffffff"; filter: [blur(72)]
+    transform: { scale: keys{ 0s: 1; 11.96s: 1; 12s: 2.1 } }
+  }
+  layer reflection: video {
+    src: "afterlight-media/aurora.mp4"; from: 210f; for: 138f; startAt: 5.2s; speed: 0.8
+    at: center; w: 1920; h: 1080; fit: cover; matte: dome; blend: screen
+    transform: { y: keys{ 0s: -128; 3.208s: -76; 3.25s: 70; 5.75s: -61 }, rotate: -8deg, scale: 1.26 }
+    opacity: keys{ 0s: 0; 1.9s: 0.18; 3.208s: 0.18; 3.25s: 0.3; 5.75s: 0.68 ease inSine }
+    filter: [blur(6), saturate(0.66)]
+    mirrorLayout: false
+  }
+  layer home: video {
+    src: "afterlight-media/aurora.mp4"; from: 348f; for: 132f; startAt: 9.8s; speed: 0.8
+    at: center; w: 1920; h: 1080; fit: cover
+    transform: { y: -92, scale: keys{ 0s: 1.08; 5.5s: 1 ease outSine } }
+    filter: [saturate(0.77), contrast(1.13)]
+  }
+  layer optics: adjustment { filter: [ vignette(0.46, 0.82), halation(10, 0.21, 0.62) ] }
+
+  // The audio monitor reads only the patient's channel, even under cabin noise.
+  layer identity: text {
+    at: center; transform: { x: -748, y: -110 }
+    content: tr{ en: "PILOT"; fa: "خلبان" }
+    font: tr{ en: "mono"; fa: "Noto Sans Arabic" }; line: 1.95
+    size: tr{ en: 22; fa: 30 }; tracking: tr{ en: 5; fa: 0 }; fill: "#9ebfbe"
+    opacity: keys{ 0s: 0; 4.38s: 0; 4.67s: 1; 11.44s: 1; 11.92s: 0 }
+  }
+  layer badge: text {
+    at: center; transform: { x: -748, y: -38 }
+    content: "A–19"; font: "body"; weight: 400; tracking: 3; size: 58; fill: "#ecf6ed"
+    opacity: keys{ 0s: 0; 4.77s: 0; 5.06s: 1; 11.44s: 1; 11.92s: 0 }
+  }
+  layer readout: waveform {
+    at: center; transform: { x: -748, y: 72 }
+    source: "pulse"; w: 190; h: 96; color: "#8fe9d0"; thickness: 2; gain: 2.4
+    opacity: keys{ 0s: 0; 5.17s: 0; 5.56s: 1; 11.46s: 1; 11.92s: 0 }
+  }
+  layer signal: text {
+    at: center; transform: { x: 748, y: -110 }
+    content: tr{ en: "PULSE"; fa: "نبض" }
+    font: tr{ en: "mono"; fa: "Noto Sans Arabic" }; line: 1.95
+    size: tr{ en: 22; fa: 30 }; tracking: tr{ en: 5; fa: 0 }; fill: "#9ebfbe"
+    opacity: keys{ 0s: 0; 5.57s: 0; 5.85s: 1; 11.44s: 1; 11.92s: 0 }
+  }
+  layer waiting: text {
+    at: center; transform: { x: 748, y: -38 }
+    content: "—"; font: "body"; size: 50; fill: "#ffb16c"
+    opacity: keys{ 0s: 0; 5.85s: 0; 6.09s: 1; 8.46s: 1; 8.58s: 0 }
+  }
+  layer vitals: text {
+    at: center; transform: { x: 748, y: -38 }
+    content: tr{ en: "75"; fa: "۷۵" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }
+    size: 62; weight: 500; line: 1.93; fill: "#96f3cf"
+    opacity: keys{ 0s: 0; 8.6s: 0; 8.82s: 1; 11.44s: 1; 11.92s: 0 }
+  }
+  layer oxygen: text {
+    at: center; transform: { x: 748, y: 72 }
+    content: tr{ en: "O₂   98%"; fa: "اکسیژن  ۹۸٪" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }; line: 1.92
+    size: tr{ en: 26; fa: 30 }; tracking: tr{ en: 2; fa: 0 }; fill: "#dcefe9"
+    opacity: keys{ 0s: 0; 9.13s: 0; 9.39s: 1; 11.44s: 1; 11.92s: 0 }
+  }
+
+  // Hold the horizon above the type, lower the highlights behind the wordmark.
+  layer shade: solid {
+    at: center; w: 1920; h: 804; fill: "linear-gradient(180deg, #03050900 35%, #020307e8 93%)"
+    opacity: keys{ 0s: 0; 14.46s: 0; 14.5s: 1 }
+  }
+  layer title: text {
+    at: center; transform: { y: 148 }
+    content: tr{ en: "AFTERLIGHT"; fa: "پس‌تاب" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }
+    size: tr{ en: 86; fa: 101 }; line: 1.91; weight: 400
+    tracking: tr{ en: keys{ 15s: 13; 19.85s: 32 ease outSine }; fa: 0 }
+    fill: "#fcf8e8"
+    filter: [blur(keys{ 15s: 13; 16.22s: 0 ease outCubic })]
+    opacity: keys{ 0s: 0; 15.08s: 0; 16.32s: 1 ease inOutSine }
+  }
+  layer black: solid {
+    at: center; w: 1920; h: 804; fill: "#000000"
+    opacity: keys{ 0s: 1; 0.33s: 0; 18.52s: 0; 19.83s: 1 ease inOutSine }
+  }
+
+  // A short burst of radio noise leads the cut. The monitor tone follows the first beat.
+  layer cabin: audio {
+    src: "afterlight-media/cabin.flac"; for: 19.92s
+    gain: keys{ 0s: -12dB; 3.98s: -6dB; 4.12s: -15dB; 8.5s: -19dB; 12s: -9dB; 14.5s: -4dB; 17s: -9dB }
+    fadeIn: 1.9s; fadeOut: 2.7s; fx: [highpass(40), lowpass(840)]
+  }
+  layer motor: audio {
+    foley: { follow: "head", air: 0.64, hit: none }
+    gain: 2dB; fx: [highpass(155), lowpass(2800)]
+  }
+  // Each valve closure follows the primary pulse by 180 milliseconds.
+  layer pulse: audio {
+    from: 8.6s; for: 6s; fadeOut: 0.97s
+    sequence: { bpm: 75, lanes: { kick: "X...X...X...X..." } }
+    gain: -6dB; fx: [lowpass(145), compressor(-10dB, 2)]
+  }
+
+  layer receiver: audio {
+    from: 3.92s; for: 0.32s; src: "afterlight-media/cabin.flac"; startAt: 11.4s;
+    pan: -0.28; fadeIn: 0.01s; fadeOut: 0.26s; gain: -5dB; fx: [highpass(1400), lowpass(6400)]
+  }
+
+  layer valve: audio {
+    from: 8.78s; for: 5.68s; fadeOut: 0.84s; sequence: { bpm: 75, lanes: { kick: "X...X...X...X..." } };
+    gain: -12dB; fx: [highpass(65), lowpass(210)]
+  }
+
+  layer lockTone: audio {
+    from: 8.62s; for: 0.66s; sequence: note("b5").s("sine");
+    gain: -25dB; pan: 0.21; fadeIn: 0.008s; fadeOut: 0.59s; fx: [reverb(size: 0.28, mix: 0.26)]
+  }
+
+  layer contact: audio {
+    from: 11.98s; for: 1.8s; src: "afterlight-media/cabin.flac"; startAt: 4s;
+    gain: -4dB; fadeIn: 0.27s; fadeOut: 1.48s; fx: [highpass(900), lowpass(3800)]
+  }
 }
