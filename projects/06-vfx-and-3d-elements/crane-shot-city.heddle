@@ -1,19 +1,242 @@
 // @category 06-vfx-and-3d-elements
-// @features camera, 3D, matter
-// @description Crane-style rise over a night skyline plate with a slow camera lift.
-heddle "0.47"
-using "@/components/film-look.heddle"
-
-scene "Crane Shot City" {
+// @features 3D crane, rack focus, matter relief, archival film, sound bridges, tr{} localization
+// @description Across the Bay. A crane rises from the people on the Oakland landing to a city seen from a kite.
+// Archival cinematography and a photograph by George R. Lawrence. Sound design recorded separately.
+// See market-media/README.md for exact sources and the camera exercise.
+scene "Across the Bay" {
   canvas: 1920x804
   fps: 24
-  duration: 6s
-  background: "#070b14"
+  duration: 36s
+  background: "#0b0b0a"
+  seed: 1906
+  lang: en
+  langs: [en, fa]
+  audio { rate: 48000; channels: 2; master: { loudness: -18, truePeak: -2, limiter: true } }
+
+  // The second lens picks up the gate framing, then backs away before it climbs.
   cameras {
-    camera crane { y: 40 -> -30 over 5s ease inOutSine; z: 0 }
-    shots { shot crane { for: 6s } }
+    camera gate { perspective: 1450; z: 0 }
+    camera lift {
+      perspective: 1450
+      x: keys{ 24s: 0; 30.5s: 88 ease inOutSine; 36s: 105 ease outSine }
+      y: keys{ 25.62s: 0; 30.92s: -1760 ease inOutSine; 36s: -1840 ease outSine }
+      z: keys{ 23.63s: 0; 27.5s: -1020 ease inOutSine; 36s: -1130 ease outSine }
+      focusOn: [landing, bay]; rack: keys{ 26.65s: 0; 28.9s: 1 ease inOutSine }
+      aperture: keys{ 23s: 0; 26s: 2; 28s: 3; 30s: 0 }
+    }
+    shots {
+      shot archive: gate { for: 22.5s }
+      shot rise: lift { for: 13.5s }
+    }
   }
-  layer city: matter { src: "@/assets/plates/skyline.png"; look: "points"; relief: 0.45; turn: 8 * sin(t * 0.3) }
-  layer title: text { content: "NIGHT UNIT"; font: display; size: 48; fill: "#f0c36a"; at: [120, 80]; space: screen; tracking: 8 }
-  use FilmLook(grainAmt: 0.18, vig: 0.4)
+
+  // The streetcar passes on the left. Keep all photographs facing their original direction.
+  layer street: video {
+    src: "market-media/rails.mp4"; startAt: 1.95s; for: 5.5s
+    at: center; w: 1400; h: 1029; fit: cover; space: screen; mirrorLayout: false
+    transform: { x: 285, y: 44 }
+    opacity: keys{ 0s: 1; 5.46s: 1; 5.5s: 0 }
+    filter: [tritone("#0d0c0b", "#918271", "#fff1d5")]
+  }
+  layer address: text {
+    at: center; transform: { x: -686, y: -55 }; space: screen; mirrorLayout: false
+    content: tr{ en: "San Francisco"; fa: "سان‌فرانسیسکو" }
+    font: tr{ en: "market-media/CormorantGaramond.ttf"; fa: "Noto Sans Arabic" }
+    weight: 500; size: tr{ en: 67; fa: 53 }; line: 1.95; fill: "#f3dfbd"
+    opacity: keys{ 0s: 0; 0.66s: 0; 1.56s: 1 ease inOutSine; 4.54s: 1; 5.29s: 0 }
+  }
+  layer location: text {
+    at: center; transform: { x: -686, y: 34 }; space: screen; mirrorLayout: false
+    content: tr{ en: "MARKET STREET"; fa: "خیابان مارکت" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }; line: 1.92; weight: 500
+    tracking: tr{ en: 6; fa: 0 }; size: tr{ en: 21; fa: 31 }; fill: "#cbab7b"
+    opacity: keys{ 0s: 0; 1.09s: 0; 1.92s: 1 ease inOutSine; 4.54s: 1; 5.29s: 0 }
+  }
+  layer approach: video {
+    src: "market-media/clock.mp4"; from: 5.5s; for: 3.75s; startAt: 2.13s
+    at: center; w: 1920; h: 1412; fit: cover; space: screen; mirrorLayout: false
+    transform: { y: 46 }
+    opacity: keys{ 0s: 1; 3.71s: 1; 3.75s: 0 }
+    filter: [tritone("#0d0c0b", "#988875", "#fff1d5")]
+  }
+
+  // Stop the sound and picture as the wagon passes. The fire is heard before it is seen.
+  layer morning: text {
+    content: tr{ en: "April 18, 1906"; fa: "۱۸ آوریل ۱۹۰۶" }
+    font: tr{ en: "market-media/CormorantGaramond.ttf"; fa: "Noto Sans Arabic" }
+    size: tr{ en: 104; fa: 84 }; weight: 500; line: 1.94; fill: "#f3dfbd"
+    at: center; transform: { y: -41 }; space: screen
+    opacity: keys{ 0s: 0; 9.55s: 0; 9.97s: 1; 11.75s: 1; 12.28s: 0 }
+  }
+  layer time: text {
+    content: tr{ en: "THE EARTHQUAKE    /    5:12 A.M."; fa: "زمین‌لرزه در ساعت ۵:۱۲ صبح" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }; tracking: tr{ en: 6; fa: 0 }
+    size: tr{ en: 24; fa: 36 }; weight: 500; line: 1.9; fill: "#d4b17e"
+    at: center; transform: { y: 70 }; space: screen
+    opacity: keys{ 0s: 0; 9.73s: 0; 10.14s: 1; 11.75s: 1; 12.28s: 0 }
+  }
+  layer cinders: video {
+    src: "market-media/smoke.mp4"; from: 11.75s; for: 4s; startAt: 2.5s
+    at: center; w: 1920; h: 1412; fit: cover; space: screen; mirrorLayout: false
+    transform: { y: 0 }
+    opacity: keys{ 0s: 0; 0.87s: 1 ease inOutSine; 3.96s: 1; 4s: 0 }
+    filter: [tritone("#070909", "#7d7770", "#f7e7d1")]
+  }
+  // Return to the ferry arches as another wagon crosses the picture.
+  layer quay: video {
+    src: "market-media/horses.mp4"; from: 15.75s; for: 3s; startAt: 2.08s
+    at: center; w: 1920; h: 1412; fit: cover; space: screen; mirrorLayout: false
+    transform: { y: 76 }
+    opacity: keys{ 0s: 1; 2.96s: 1; 3s: 0 }
+    filter: [tritone("#080a0b", "#747575", "#eee7d9")]
+  }
+  layer departure: video {
+    src: "market-media/ferry.mp4"; from: 18.75s; for: 3.75s; startAt: 1.54s
+    at: center; w: 1920; h: 1412; fit: cover; space: screen; mirrorLayout: false
+    transform: { y: -112 }
+    opacity: keys{ 0s: 1; 3.71s: 1; 3.75s: 0 }
+    filter: [tritone("#0c1114", "#71777a", "#eae8df")]
+  }
+
+  // Three depths of film. The perforations and border travel with the center print.
+  layer survey: matter {
+    src: "market-media/waterfront.jpg"; from: 25.46s; for: 5s
+    at: center; w: 3800; h: 1492; transform: { x: 305, y: -1525, z: 1250, scale: 2 }
+    mirrorLayout: false; look: points; grain: 4; relief: 0.26; ambient: 1.9; seed: 6
+    turn: keys{ 0s: -5; 6s: 0 ease outSine }
+    filter: [exposure(2.56), gamma(1.55), duotone("#07090e", "#ffda89")]
+    opacity: keys{ 0s: 0; 1.16s: 1; 2.72s: 1; 4.04s: 0 }
+  }
+  layer bay: image {
+    src: "market-media/waterfront.jpg"; from: 26s; for: 10s
+    at: center; w: 3800; h: 1492; fit: cover; mirrorLayout: false
+    transform: { x: 305, y: -1525, z: 1250, scale: 2 }
+    filter: [tritone("#060b10", "#86827e", "#fff3da")]
+    opacity: keys{ 0s: 0; 0.67s: 0; 3.54s: 1 ease inOutSine }
+  }
+  layer streetPrint: video {
+    from: 24s; for: 6s; startAt: 0.5s; src: "market-media/rails.mp4"
+    at: center; w: 1520; h: 1118; fit: cover; mirrorLayout: false
+    transform: { x: -1960, y: -90, z: 285, rotateY: -13 }
+    filter: [tritone("#100f0d", "#887967", "#ffe5bf")]
+  }
+  layer deckPrint: video {
+    from: 24s; for: 6s; startAt: 0.7s; src: "market-media/ferry.mp4"
+    at: center; w: 1560; h: 1147; fit: cover; mirrorLayout: false
+    transform: { x: 2010, y: 0, z: 425, rotateY: 16 }
+    filter: [tritone("#0c1114", "#71777a", "#eae8df")]
+  }
+  layer border: shape.rect {
+    from: 22.5s; for: 7.6s; at: center; w: 2200; h: 1490
+    transform: { z: 2 }; fill: "linear-gradient(100deg, #513622, #140f0d 18%, #110e0a 87%, #59311b)"
+  }
+  for hole in range(8) {
+    layer leftPerf: shape.rect {
+      from: 22.5s; for: 8s; at: center; transform: { x: -1032, y: -628 + hole * 179, z: 1 }
+      w: 77; h: 56; radius: 10; fill: "#cba46c"; opacity: 0.79
+    }
+    layer rightPerf: shape.rect {
+      from: 22.5s; for: 8s; at: center; transform: { x: 1032, y: -628 + hole * 179, z: 1 }
+      w: 77; h: 56; radius: 10; fill: "#f3d69c"; opacity: 0.76
+    }
+  }
+  layer landing: video {
+    src: "market-media/landing.mp4"; from: 22.5s; for: 8s; startAt: 2.1s
+    at: center; w: 1930; h: 1419; fit: cover; mirrorLayout: false
+    transform: { y: 0, z: 0 }
+    filter: [tritone("#060d0f", "#65696a", "#ede7de")]
+  }
+  layer glass: adjustment { filter: [vignette(0.42, 0.69)] }
+
+  // The landing is on the opposite shore. Its caption stays with the projected frame.
+  layer veil: solid {
+    from: 22.5s; for: 3.5s; space: screen; w: 1920; h: 804; at: center
+    fill: "linear-gradient(180deg, #00000000 47%, #020406dd 100%)"
+    opacity: keys{ 0s: 0; 0.25s: 0.89; 2.35s: 0.89; 3s: 0 }
+  }
+  layer arrival: text {
+    at: center; transform: { y: 243 }; space: screen
+    content: tr{ en: "OAKLAND"; fa: "اوکلند" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }; tracking: tr{ en: 8; fa: 0 }
+    size: tr{ en: 31; fa: 48 }; line: 1.94; weight: 600; fill: "#fff0d6"
+    opacity: keys{ 0s: 0; 22.62s: 0; 23.15s: 1; 24.71s: 1; 25.34s: 0 }
+  }
+
+  layer shade: solid {
+    at: center; space: screen; w: 1920; h: 804
+    fill: "linear-gradient(180deg, #06080a00 19%, #03050ac7 69%, #020407f0 99%)"
+    opacity: keys{ 0s: 0; 28.8s: 0; 30.5s: 1 }
+  }
+  layer title: text {
+    at: center; space: screen; transform: { y: 157 }
+    content: tr{ en: "ACROSS THE BAY"; fa: "آن سوی خلیج" }
+    font: tr{ en: "market-media/CormorantGaramond.ttf"; fa: "Noto Sans Arabic" }
+    size: tr{ en: 116; fa: 101 }; line: 1.96; weight: 500
+    tracking: tr{ en: keys{ 29s: 4; 35.5s: 18 ease outSine }; fa: 0 }
+    fill: "#fff1d7"
+    opacity: keys { 0s: 0; 30.1s: 0; 30.75s: 0.56 ease inOutSine; 31.33s: 1 ease inOutSine }
+  }
+  layer black: solid {
+    at: center; space: screen; w: 1920; h: 804; fill: "#000000"
+    opacity: keys{ 0s: 1; 0.79s: 0; 33.71s: 0; 35.62s: 1 ease inOutSine }
+  }
+
+  // All the sound was built for this edit. Each source and in-point is listed in the guide.
+  layer cable: audio {
+    src: "market-media/steam.flac"; startAt: 7.3s; for: 9.25s
+    gain: keys{ 0s: -21dB; 3.8s: -13dB; 5.46s: -17dB; 6.9s: -14dB; 9.21s: -12dB }
+    fadeIn: 0.7s; fadeOut: 0.067s; fx: [highpass(63), lowpass(680)]
+  }
+  layer wheels: audio {
+    src: "market-media/wagon.flac"; startAt: 2s; for: 9.25s
+    gain: 9dB; fadeIn: 0.5s; fadeOut: 0.046s
+    pan: keys{ 0s: -0.28; 4.7s: -0.11; 6.5s: 0.26; 9.2s: -0.22 }
+    fx: [highpass(90), compressor(-27dB, 4)]
+  }
+  layer rush: audio {
+    from: 7.98s; for: 1.27s; src: "market-media/steam.flac"; startAt: 1.7s
+    gain: -12dB; pan: 0.72 -> -0.3 over 1.27s
+    fadeIn: 0.86s; fadeOut: 0.046s; fx: [highpass(205), lowpass(4800)]
+  }
+  layer fracture: audio {
+    from: 9.22s; for: 5.42s; src: "market-media/ice.flac"; startAt: 1.18s
+    gain: 3dB; fadeIn: 0.08s; fadeOut: 1.9s
+    fx: [highpass(39), lowpass(1100), reverb(size: 0.84, mix: 0.43)]
+  }
+  layer ash: audio {
+    from: 10.85s; for: 6.8s; src: "market-media/embers.flac"; startAt: 0.5s
+    fadeIn: 1.6s; fadeOut: 2.3s; pan: -0.12; gain: -2dB
+    fx: [highpass(60), compressor(-20dB, 3)]
+  }
+  layer carriage: audio {
+    from: 15.02s; for: 4.6s; src: "market-media/wagon.flac"; startAt: 6.69s
+    gain: 9dB; fadeIn: 1.12s; fadeOut: 2.1s
+    pan: 0.4 -> -0.54 over 2.5s ease inOutSine
+    fx: [highpass(135), compressor(-24dB, 3)]
+  }
+  layer pier: audio {
+    from: 14.25s; for: 21.06s; src: "market-media/steam.flac"; startAt: 0.35s
+    gain: keys{ 0s: -26dB; 4s: -17dB; 6.7s: -12dB; 10.9s: -18dB; 15.22s: -9dB; 18s: -17dB }
+    fadeIn: 2.5s; fadeOut: 3.6s; fx: [highpass(32), lowpass(410)]
+  }
+  layer crossing: audio {
+    from: 18.52s; for: 8.47s; src: "market-media/horn.flac"
+    gain: -13dB; fadeIn: 0.22s; fadeOut: 1.5s; pan: 0.16
+    fx: [highpass(131), lowpass(1800), reverb(size: 0.66, mix: 0.28)]
+  }
+  layer footfall: audio {
+    from: 22.04s; for: 6.9s; src: "market-media/wagon.flac"; startAt: 9.4s
+    gain: 6dB; fadeIn: 0.62s; fadeOut: 3.72s; pan: -0.09
+    fx: [highpass(154), lowpass(3300), compressor(-24dB, 3)]
+  }
+  layer current: audio {
+    from: 25.2s; for: 8.8s; src: "market-media/ice.flac"; startAt: 0.32s
+    gain: 2dB; fadeIn: 3.2s; fadeOut: 2.6s
+    fx: [highpass(50), reverb(size: 0.46, mix: 0.37)]
+  }
+  layer echo: audio {
+    from: 29.17s; for: 5.47s; src: "market-media/horn.flac"; startAt: 0s
+    gain: -17dB; fadeIn: 1.22s; fadeOut: 2.58s; pan: -0.2
+    fx: [highpass(170), lowpass(735), reverb(size: 0.32, mix: 0.42)]
+  }
 }
