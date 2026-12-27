@@ -8,6 +8,8 @@ The library currently holds **141 projects** across nine categories, plus the 5 
 
 ## Films to open in Studio
 
+[Across the Bay](projects/06-vfx-and-3d-elements/crane-shot-city.heddlepack) follows a crossing from San Francisco to Oakland after the 1906 earthquake. As the camera lifts, three moving film prints give way to a view from a kite. Study the [camera and sound edit](projects/06-vfx-and-3d-elements/crane-shot-city.heddle) or open the [shot guide and credits](projects/06-vfx-and-3d-elements/market-media/README.md). The 36-second film has English and Persian editions.
+
 [Afterlight](projects/04-scifi-huds-and-fui/biometric-scanner.heddlepack) follows a rescue monitor as it recovers a lost signal. Watch the scan pass over the pilot’s eyes, then listen for the first heartbeat. Open the [timeline](projects/04-scifi-huds-and-fui/biometric-scanner.heddle) or follow the [shot guide and credits](projects/04-scifi-huds-and-fui/afterlight-media/README.md). The monitor and title are available in English and Persian.
 
 [Umbra](projects/01-title-sequences/umbra.heddlepack) is a 26-second edit of six Solar Dynamics Observatory clips. Listen for the sound to fall away at the eclipse, then watch the Sun reappear inside the title. The [editable timeline](projects/01-title-sequences/umbra.heddle) and [shot notes and credits](projects/01-title-sequences/umbra-media/README.md) explain the cut. Choose English or Persian in Studio.
