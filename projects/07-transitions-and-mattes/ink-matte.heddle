@@ -1,12 +1,202 @@
 // @category 07-transitions-and-mattes
-// @features matter, ink, matte
-// @description Ink bloom used as a living matte over a title.
-heddle "0.47"
-scene "Ink Matte" {
-  canvas: 1920x1080
+// @features ink, gradient wipe, track matte, particles, camera, field sound, tr{} localization
+// @description The Stain. An ink wash reveals a title and a memory of the bridge.
+// The three prints and modern field recordings are credited in stain-media/README.md.
+scene "The Stain" {
+  canvas: 1920x804
   fps: 24
-  duration: 5s
-  background: "#f2ead8"
-  layer ink: matter { src: "@/assets/plates/portrait.png"; look: "ink"; paper: true; ink: 0.8 }
-  layer title: text { content: "THE STAIN"; font: display; size: 72; fill: "#1a120c"; at: center; transform: { y: 360 } }
+  duration: 21s
+  seed: 1857
+  lang: en
+  langs: [en, fa]
+  background: "#06090e"
+  audio { rate: 48000; channels: 2; master: { loudness: -18, truePeak: -2, limiter: true } }
+
+  // Start on the raft. Tilt down to find the runners before the thunder rolls.
+  cameras {
+    camera river {
+      perspective: 1500
+      x: keys{ 0s: -50; 4.5s: 33 ease inOutSine }
+      y: keys{ 0s: -325; 4.5s: 68 ease inOutSine }
+      z: keys{ 0s: -80; 4.5s: 90 ease inOutSine }
+    }
+    camera room { perspective: 1500 }
+    shots {
+      shot rain: river { for: 4.5s }
+      shot inside: room { for: 16.5s }
+    }
+  }
+  layer bridge: image {
+    at: center; for: 4.5s; src: "stain-media/bridge.jpg"
+    w: 2530; h: 3758; fit: cover; mirrorLayout: false
+    transform: { y: -514 }
+    filter: [levels(0.08, 0.91, 0.81), tritone("#050e18", "#355666", "#efc785")]
+    opacity: keys{ 0s: 1; 107f: 1; 108f: 0 }
+  }
+  layer drizzle: particles {
+    for: 4.5s; seed: 1798
+    emit: { shape: box, at: [1090, 368], w: 2480, h: 1130, rate: 5900 }
+    init: { angle: -102, speed: 970, speedSpread: 120, size: 2.7, sizeSpread: 0.65, life: 1.35, color: "#cbe7ef" }
+    sprite: disc; filter: [dirblur(14, 102)]
+    opacity: keys{ 0s: 0.67; 107f: 0.67; 108f: 0 }
+  }
+  layer gust: particles {
+    for: 4.5s; seed: 304; space: screen
+    emit: { shape: line, at: [1120, -30], length: 2430, rate: 2410 }
+    init: { angle: -105, speed: 1620, speedSpread: 264, size: 5.8, sizeSpread: 1.4, life: 1.08, color: "#e9f6ff" }
+    sprite: disc; filter: [dirblur(29, 105)]
+    opacity: keys{ 0s: 0; 0.6s: 0.6; 2.7s: 0.91; 107f: 0.65; 108f: 0 }
+  }
+  layer lightning: solid {
+    at: center; space: screen; w: 1920; h: 804; fill: "#bedcea"; for: 3.5s
+    opacity: keys{ 0s: 0; 66f: 0; 68f: 0.29; 70f: 0.06; 72f: 0.14; 80f: 0 }
+    blend: screen
+  }
+
+  // Light falls through the net. Only the face is close to the lantern.
+  layer reader: image {
+    from: 4.5s; for: 4.5s
+    at: center; w: 2240; h: 3354; src: "stain-media/lantern.jpg"; mirrorLayout: false
+    transform: { x: keys{ 0s: 84; 4.5s: 143 ease outSine }, y: keys{ 0s: -56; 4.5s: 41 ease inOutSine }, scale: 1 -> 1.12 over 4.5s }
+    filter: [levels(0.17, 0.94, 0.97)]
+    opacity: keys{ 0s: 1; 107f: 1; 108f: 0 }
+  }
+  layer lantern: solid {
+    from: 4.5s; for: 4.5s; at: center; w: 1920; h: 804; mirrorLayout: false
+    fill: "radial-gradient(at 28% 49%, #f9943000 9%, #100e0e43 37%, #050e17e8 77%)"
+    opacity: keys{ 0s: 1; 107f: 1; 108f: 0 }
+  }
+  layer veil: solid {
+    from: 4.5s; for: 4.5s; at: center; w: 2310; h: 970; mirrorLayout: false
+    fill: "linear-gradient(90deg, #10110e00 16%, #0f161d00 40%, #070d14b4 59%, #040911ea 87%)"
+    transform: { x: 118 -> -110 over 4.5s }
+    opacity: keys{ 0s: 1; 107f: 1; 108f: 0 }
+  }
+  layer promise: text {
+    from: 4.5s; for: 4.5s; at: center; mirrorLayout: false
+    transform: { x: 443, y: tr{ en: 18; fa: 7 } }
+    content: tr{ en: "You said the rain would erase it."; fa: "گفتی باران پاکش می‌کند." }
+    font: tr{ en: "stain-media/CormorantGaramond.ttf"; fa: "Noto Sans Arabic" }
+    line: 1.92; size: tr{ en: 53; fa: 46 }; weight: 500; fill: "#ffe9bc"
+    opacity: keys{ 0s: 0; 0.5s: 0; 1.12s: 1 ease inOutSine; 3.86s: 1; 4.46s: 0 }
+  }
+
+  // On the paper crease, cut from the act of reading to the words.
+  layer page: image {
+    from: 9s; for: 3s; at: center; mirrorLayout: false
+    w: 5180; h: 7630; src: "stain-media/letter.jpg"; fit: cover
+    transform: { x: 172 -> 28 over 3s, y: -2498 -> -1994 over 3s }
+    filter: [tritone("#29150e", "#9e5836", "#ffedc5"), tiltShift(7, 0.53, 0.33)]
+    opacity: keys{ 0s: 1; 71f: 1; 72f: 0 }
+  }
+  layer seep: image {
+    from: 9s; for: 3s; at: center; mirrorLayout: false
+    w: 2020; h: 1010; src: "stain-media/flood.png"
+    filter: [gradientWipe(keys{ 0s: 0; 1.08s: 0; 1.6s: 0.09; 3s: 0.65 ease inSine }, 0.22, true), tritone("#450607", "#ae2310", "#ffcf97")]
+    blend: multiply
+    opacity: keys{ 0s: 0.87; 71f: 0.87; 72f: 0 }
+  }
+  layer gaze: image {
+    from: 12s; for: 9s; at: center; mirrorLayout: false
+    src: "stain-media/letter.jpg"; w: 4220; h: 6216; fit: cover
+    transform: { x: keys{ 0s: -130; 5s: 195 ease inOutSine }, y: -157 -> -41 over 5s, scale: 1 -> 1.13 over 9s }
+    filter: [tritone("#080b13", "#c8825c", "#fff0c8")]
+  }
+
+  // Recover the ink drawing of the bridge behind the reader.
+  layer crossing: image {
+    from: 12s; for: 9s; at: center; mirrorLayout: false
+    src: "stain-media/bridge.jpg"; w: 2300; h: 3416
+    transform: { y: -447, x: keys{ 0s: 108; 9s: -108 } }
+    filter: [levels(0.14, 0.72, 1.35), duotone("#10121c", "#fff4dc")]
+    opacity: keys{ 0s: 0; 0.58s: 0; 2.1s: 0.73 ease inOutSine; 4.77s: 0.51; 6.8s: 0.17 }
+    blend: multiply
+  }
+  layer memory: matter {
+    from: 12s; for: 9s; at: center; mirrorLayout: false
+    src: "stain-media/bridge.jpg"; look: "ink"; paper: true; ink: "#0c1524"
+    w: 2300; h: 3416; grain: 5; relief: 0.07; depthMap: "luma"
+    transform: { y: -447, x: keys{ 0s: 108; 9s: -108 } }
+    filter: [tritone("#121c23", "#81503d", "#f7deb1")]
+    blend: multiply
+    opacity: keys{ 0s: 0; 0.55s: 0; 2.13s: 0.54 ease inOutSine; 5.48s: 0.26; 7.5s: 0 }
+  }
+
+  // One absorbent sheet drives both the dark ground and the type.
+  // Open the matte layer to see the pigment enter the darkest fibers first.
+  layer wash: image {
+    from: 12s; for: 9s; at: center; mirrorLayout: false
+    src: "stain-media/flood.png"; w: 2056; h: 1028
+    filter: [gradientWipe(keys{ 0s: 0; 1.55s: 0; 2.29s: 0.17; 3.2s: 0.41; 4.56s: 0.77 ease outSine; 7.5s: 0.89 }, 0.15, true)]
+  }
+  layer pigment: image {
+    from: 12s; for: 9s; at: center; mirrorLayout: false; matte: wash
+    src: "stain-media/flood.png"; w: 2056; h: 1028
+    filter: [tritone("#050b13", "#141417", "#90250e")]
+  }
+  layer title: text {
+    from: 12s; for: 9s; at: center; mirrorLayout: false; matte: wash
+    content: tr{ en: "THE STAIN"; fa: "لکه" }
+    transform: { y: tr{ en: 44; fa: 31 } }
+    font: tr{ en: "stain-media/CormorantGaramond.ttf"; fa: "Noto Sans Arabic" }
+    size: tr{ en: 147; fa: 140 }; weight: 500; line: 1.92
+    fill: "#ffeac3"; tracking: tr{ en: keys{ 0s: 5; 2.5s: 5; 8.2s: 24 ease outSine }; fa: 0 }
+  }
+  layer lens: adjustment { filter: [vignette(0.47), grain(0.12, 1.25, 0.06)] }
+  layer black: solid {
+    at: center; space: screen; w: 1920; h: 804; fill: "#000000"
+    opacity: keys { 0s: 1; 0.89s: 0 ease outSine; 18.87s: 0; 20.66s: 1 ease inOutSine }
+  }
+
+  // The air outside cuts off at the door. Its low frequencies continue inside.
+  layer eaves: audio {
+    src: "stain-media/rain.flac"; for: 4.61s
+    fadeIn: 0.24s; fadeOut: 0.18s; gain: -3dB
+    pan: -0.33 -> 0.12 over 4.5s; fx: [highpass(70), lowpass(8600)]
+  }
+  layer road: audio {
+    src: "stain-media/rain.flac"; startAt: 6.4s; for: 4.5s; gain: -8dB
+    fadeIn: 1.27s; fadeOut: 0.16s; pan: 0.76; fx: [highpass(330), lowpass(3000)]
+  }
+  layer peal: audio {
+    src: "stain-media/roll.flac"; startAt: 0.6s; for: 9.12s
+    fadeIn: 0.8s; fadeOut: 2.88s; pan: 0.2 -> -0.19 over 7s
+    gain: keys{ 0s: -9dB; 3.04s: 0dB; 3.61s: 0dB; 4.54s: -6dB; 6.4s: -3dB }
+    fx: [highpass(38), lowpass(366)]
+  }
+  layer shutters: audio {
+    from: 4.14s; for: 7.9s; src: "stain-media/rain.flac"; startAt: 4.14s
+    gain: -7dB; fadeIn: 0.42s; fadeOut: 1.46s; pan: -0.47
+    fx: [highpass(120), lowpass(1280), reverb(size: 0.23, mix: 0.18)]
+  }
+  layer lamp: audio {
+    from: 4.47s; for: 4.57s; src: "stain-media/wick.flac"
+    gain: -18dB; fadeIn: 0.12s; fadeOut: 1.12s; pan: -0.59
+    fx: [highpass(900), lowpass(6950)]
+  }
+  layer crease: audio {
+    from: 8.81s; for: 0.76s; src: "stain-media/wick.flac"; startAt: 0.057s
+    gain: -6dB; fadeIn: 0.073s; fadeOut: 0.53s; pan: 0.03 -> 0.47 over 0.64s
+    fx: [highpass(330), lowpass(8800)]
+  }
+  layer drop: audio {
+    from: 9.86s; for: 4.8s; src: "stain-media/stress.flac"; startAt: 4.26s
+    gain: 5dB; fadeIn: 0.08s; fadeOut: 1.21s; pan: -0.42
+    fx: [highpass(75), reverb(size: 0.46, mix: 0.43)]
+  }
+  layer pressure: audio {
+    from: 10.14s; for: 9.95s; src: "stain-media/stress.flac"
+    gain: 3dB; fadeIn: 0.78s; fadeOut: 1.96s; pan: -0.11 -> 0.33 over 7s
+    fx: [highpass(40), lowpass(1580), reverb(size: 0.38, mix: 0.32)]
+  }
+  layer undertone: audio {
+    from: 11.62s; for: 9.09s; src: "stain-media/roll.flac"; startAt: 0.93s
+    gain: 1dB; fadeIn: 2.32s; fadeOut: 2.59s; pan: -0.34
+    fx: [highpass(34), lowpass(151)]
+  }
+  layer return: audio {
+    from: 13.5s; for: 7.18s; src: "stain-media/rain.flac"; startAt: 10.02s
+    gain: -11dB; fadeIn: 2.56s; fadeOut: 2.87s; pan: 0.5
+    fx: [highpass(220), lowpass(5100)]
+  }
 }

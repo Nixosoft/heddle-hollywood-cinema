@@ -8,6 +8,8 @@ The library currently holds **141 projects** across nine categories, plus the 5 
 
 ## Films to open in Studio
 
+[The Stain](projects/07-transitions-and-mattes/ink-matte.heddlepack) follows a letter from a rainy crossing to a reader in lamplight. Watch the ink run through the handwriting and expose the title. Open the [English and Persian timeline](projects/07-transitions-and-mattes/ink-matte.heddle) or follow the [matte exercise and credits](projects/07-transitions-and-mattes/stain-media/README.md). The cut runs 21 seconds with stereo field sound.
+
 [Across the Bay](projects/06-vfx-and-3d-elements/crane-shot-city.heddlepack) follows a crossing from San Francisco to Oakland after the 1906 earthquake. As the camera lifts, three moving film prints give way to a view from a kite. Study the [camera and sound edit](projects/06-vfx-and-3d-elements/crane-shot-city.heddle) or open the [shot guide and credits](projects/06-vfx-and-3d-elements/market-media/README.md). The 36-second film has English and Persian editions.
 
 [Afterlight](projects/04-scifi-huds-and-fui/biometric-scanner.heddlepack) follows a rescue monitor as it recovers a lost signal. Watch the scan pass over the pilot’s eyes, then listen for the first heartbeat. Open the [timeline](projects/04-scifi-huds-and-fui/biometric-scanner.heddle) or follow the [shot guide and credits](projects/04-scifi-huds-and-fui/afterlight-media/README.md). The monitor and title are available in English and Persian.
