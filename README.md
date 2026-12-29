@@ -4,7 +4,7 @@ A public library of Hollywood-style motion graphics written in [Heddle](https://
 
 Every picture is a `.heddle` text file. Validate it, then render it with the `heddle` CLI.
 
-The library currently holds **141 projects** across nine categories, plus the 5 shared components and two flagship showcases, **The Pale Archive** and **Totality**. The full index lives in [`CATALOG.md`](CATALOG.md).
+The library holds **141 scenes** across nine categories, a standalone score, five shared components and two flagship showcases, **The Pale Archive** and **Totality**. The full index lives in [`CATALOG.md`](CATALOG.md).
 
 ## Films to open in Studio
 
@@ -19,6 +19,10 @@ The library currently holds **141 projects** across nine categories, plus the 5 
 [Ember Fire](projects/06-vfx-and-3d-elements/matter-fire-ember.heddlepack) opens on a still of Kīlauea that breaks into hot grains. In the [scene](projects/06-vfx-and-3d-elements/matter-fire-ember.heddle), solo the fire layer to see how the grains drift over the opening angle. The two views and the field recording come from [M. Zoeller, USGS Hawaiian Volcano Observatory](https://www.usgs.gov/media/videos/january-16-2025-kilauea-fountaining). The edited sound bridges the shots.
 
 [Kin · Silver Bank](projects/01-title-sequences/kin.heddlepack) follows a pair of humpbacks through a 28-second underwater sequence. Compare the [picture cut](projects/01-title-sequences/kin.heddle) with the three overlapping sound clips. [NOAA Fisheries footage and National Park Service audio](projects/01-title-sequences/kin-media/README.md) are credited separately.
+
+## Music to open in Studio
+
+[The Last Ford](projects/09-sound-and-beat-sync/the-last-ford/The-Last-Ford.heddlepack?raw=true) is an original 87-second Western score. A four-note call passes from guitar to harmonica to brass. [Read the score and cue guide](projects/09-sound-and-beat-sync/the-last-ford/). This standalone Heddle 0.52.0 pack includes the sixteen sampled instruments it uses and is separate from the scenes in the catalog.
 
 ## Requirements
 
@@ -62,7 +66,7 @@ python3 scripts/generate-catalog.py
 
 `heddle live scene.heddle` opens a preview window that reloads on save. Heddle Studio can also open any `.heddle` file for live preview and editing.
 
-All 141 projects, the components, and both showcases pass `heddle validate` with 0 errors and 0 warnings on Heddle 0.49.0.
+All 141 scenes, the components, both showcases and the standalone score pack pass `heddle validate` without errors or warnings on Heddle 0.52.0.
 
 In [Equinox](projects/02-studio-idents/equinox.heddle), a camera pulls back from three brass hoops. Follow the `profile` points to see how the lathe cuts the bevels, then compare the keyframes on each hoop. The title stays fixed on screen while the camera moves. Use `--lang fa` to see how line height and spacing change for Persian.
 
@@ -78,7 +82,7 @@ In [Equinox](projects/02-studio-idents/equinox.heddle), a camera pulls back from
 | `projects/06-vfx-and-3d-elements/` | Camera moves, lighting, `matter`, voxels, path-traced glass, rigs |
 | `projects/07-transitions-and-mattes/` | Glitch cuts, track mattes, anamorphic wipes, shutter flashes, light leaks |
 | `projects/08-end-credits-and-crawls/` | Vertical crawls, split cast cards, stylized closers |
-| `projects/09-sound-and-beat-sync/` | Procedural stingers, risers, sub-drops, beat-reactive pictures |
+| `projects/09-sound-and-beat-sync/` | Film scores, stingers, risers, sub-drops, beat-reactive pictures |
 | `showcase/` | Flagship contemporary Hollywood cinema pieces, one folder per project |
 | `components/` | Reusable parameterized components (`FilmLook`, `ScopeMask`, `TitleCard`, `StageLights`, `CinemaLower`) |
 | `assets/plates/` | Procedural stills used by `matter` shots |
