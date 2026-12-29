@@ -22,7 +22,7 @@ The library holds **141 scenes** across nine categories, a standalone score, fiv
 
 ## Music to open in Studio
 
-[The Last Ford](projects/09-sound-and-beat-sync/the-last-ford/The-Last-Ford.heddlepack?raw=true) is an original 87-second Western score. A four-note call passes from guitar to harmonica to brass. [Read the score and cue guide](projects/09-sound-and-beat-sync/the-last-ford/). This standalone Heddle 0.52.0 pack includes the sixteen sampled instruments it uses and is separate from the scenes in the catalog.
+[The Last Ford · The Far Bank](projects/09-sound-and-beat-sync/the-last-ford/The-Last-Ford.heddlepack?raw=true) is an 85-second Western score. A grand piano carries a single melody over a classical guitar in 6/8. Strings rise at the crossing and a harp plays the last three notes. [Read the score or download the seven-track MIDI](projects/09-sound-and-beat-sync/the-last-ford/). The standalone Heddle 0.52.0 pack contains all seven instruments and is separate from the scenes in the catalog.
 
 ## Requirements
 
