@@ -1,56 +1,141 @@
-# TRAILER SLATE — beat-synced "ONLY IN THEATERS". Hard cuts on the kick: date stamp, format badges
-# (shot on film / IMAX), then the slate slams in on the downbeat with a sub drop, letters punching
-# with an ADSR envelope driven by the kick. 120 BPM trailer percussion written as patterns.
-scene "Only In Theaters — Beat-Synced Trailer Slate" {
+// @category 03-trailer-cards
+// @features kick envelope, beat cuts, live-action text matte, stereo mix, tr{} localization
+// @description Rift. Two vents at Kīlauea become a burning wordmark and an Only in Theaters card.
+// A fictional theatrical release. Video and field recording by M. Zoeller, USGS Hawaiian Volcano Observatory.
+// https://www.usgs.gov/media/videos/january-16-2025-kilauea-fountaining
+scene "Rift · Only in Theaters" {
   canvas: 1920x804
   fps: 24
   duration: 8s
-  lang: en
   background: "#000000"
+  seed: 18
+  lang: en
+  langs: [en, fa]
 
-  let kickEnv = adsr(audio.kick, attack: 0.004, decay: 0.18, sustain: 0, release: 0.15)
-
+  // A quarter note lasts 12 frames. The change in the drums opens the title.
+  mark vent at 0s
+  mark rim at 2s
+  mark title at 4s
+  mark release at 5s
+  audio {
+    rate: 48000; channels: 2
+    master { loudness: -17LUFS; truePeak: -2.5dBTP; limiter: true }
+  }
+  // Versilian Studios, CC0. Keep the quarter-note kick beneath the acoustic drums.
   layer drums: audio {
+    sounds: {
+      skin: "rift-media/orchestral-bass-drum.hsignal"
+      tom: "rift-media/low-tom.hsignal"
+      bass: "rift-media/double-bass-bowed.hsignal"
+    }
     sequence: arrange(
-      [4, stack(s("bd ~ bd ~").gain(1.0), s("~ ~ cp ~").room(0.3), note("d1").s("sawtooth").lpf(300).gain(0.5))],
-      [4, stack(s("bd*4").gain(1.1), s("~ cp ~ cp").room(0.3), s("hh*8").gain(0.25), note("<d1 d1 bb0 c1>").s("sawtooth").lpf(400).gain(0.6))]
+      [2, stack(
+        s("bd ~ bd ~").gain(1.0),
+        s("~ ~ skin ~").room(0.25).gain(1.6),
+        note("d2").s("bass").velocity(0.66).gain(2.15)
+      )],
+      [2, stack(
+        s("bd*4").gain(1.1),
+        s("<[skin skin ~ skin] [~ skin ~ skin]>").room(0.28).gain(1.75),
+        s("tom*8").velocity("0.67 0.29 0.5 0.33").gain(1.31),
+        note("<bb1 c2>").s("bass").velocity(0.8).gain(3.2)
+      )]
     ).bpm(120)
-    fadeOut: 0.6s
+    gain: keys{ 0s: -6dB; 2s: -5dB; 3.35s: -5dB; 3.84s: -29dB; 4s: -4dB; 6.5s: -5dB; 7.5s: -10dB }
+    fadeOut: 1s
+  }
+  layer air: audio {
+    src: "../06-vfx-and-3d-elements/vent-media/caldera.flac"; startAt: 3.1s
+    fadeIn: 0.24s; fadeOut: 1s
+    gain: keys{ 0s: -5dB; 1.85s: -3dB; 2s: 0dB; 3.4s: 1dB; 3.76s: -29dB; 4.04s: -4dB; 5.5s: -8dB; 7s: -12dB }
+    fx: [highpass(82), lowpass(4600)]
+  }
+  let strike = adsr(audio.kick, attack: 0.008, decay: 0.16, sustain: 0, release: 0.17)
+
+  // Keep the lettering in the shadow between the vents. Both languages share the negative space.
+  layer fountain: video {
+    src: "../06-vfx-and-3d-elements/vent-media/west.mp4"; startAt: 3.28s; for: 48f; speed: 0.8
+    at: center; fit: cover; w: 3010; h: 1693; mirrorLayout: false
+    transform: { x: 176; y: -90; scale: keys{ 0s: 1.13; 2s: 1 ease outSine } }
+    filter: [exposure(-0.24), contrast(1.24), saturate(1.12)]
+  }
+  layer shade: solid {
+    for: 48f; fill: "linear-gradient(90deg, #07070800 20%, #08040570 48%, #050305ed 83%)"
+    mirrorLayout: false
+  }
+  layer island: text {
+    at: center; transform: { x: 444; y: -95 }; mirrorLayout: false
+    content: tr{ en: "HAWAIʻI"; fa: "هاوایی" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }; line: 1.95
+    size: tr{ en: 29; fa: 42 }; tracking: tr{ en: 9; fa: 0 }; weight: 500; fill: "#ffb27c"
+    opacity: keys{ 0s: 0; 0.25s: 0; 0.57s: 1; 1.74s: 1; 1.99s: 0 }
+  }
+  layer summit: text {
+    at: center; transform: { x: 444; y: 21 }; mirrorLayout: false
+    content: tr{ en: "KĪLAUEA"; fa: "کیلاویا" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }; line: 1.94
+    size: tr{ en: 96; fa: 105 }; weight: 650; fill: "#ffebcf"
+    tracking: tr{ en: keys{ 0.42s: 5; 1.96s: 13 ease outSine }; fa: 0 }
+    opacity: keys{ 0s: 0; 0.46s: 0; 0.69s: 1; 1.81s: 1; 2s: 0 }
   }
 
-  layer bgPulse: solid { fill: "radial-gradient(ellipse at 50% 50%, #2a0d0d, #000000 70%)"
-    opacity: 0.6 + 0.4 * kickEnv }
+  // Widen on the second bar. Leave a few dark frames for the eye to adjust.
+  layer pair: video {
+    from: 48f; for: 48f; startAt: 2.5s; speed: 0.8
+    src: "../06-vfx-and-3d-elements/vent-media/south.mp4"; at: center; w: 1920; h: 1080; fit: cover
+    mirrorLayout: false
+    transform: { y: -45; scale: keys{ 0s: 1; 2s: 1.07 ease inSine } }
+    filter: [exposure(-0.26), contrast(1.2), saturate(1.12)]
+    opacity: keys{ 0s: 1; 1.46s: 1; 1.83s: 0 ease inOutSine }
+  }
+  layer lens: adjustment { for: 96f; filter: [vignette(0.55, 0.83), halation(11, 0.24, 0.5)] }
 
-  # ticking frame lines
-  layer frameTop: shape.rect { at: [160, 90]; w: 1600; h: 2; fill: "#b9b1a4"; opacity: 0.5
-    transform: { scaleX: keys{ 0s: 0; 0.8s: 1 ease outExpo } } }
-  layer frameBot: shape.rect { at: [160, 712]; w: 1600; h: 2; fill: "#b9b1a4"; opacity: 0.5
-    transform: { scaleX: keys{ 0s: 0; 0.8s: 1 ease outExpo } } }
-
-  # flash frames on big hits
-  layer flash: solid { fill: "#ffffff"; blend: "add"
-    opacity: keys{ 0s: 0; 2s: 0; 2.02s: 0.7; 2.15s: 0; 4s: 0; 4.02s: 0.9; 4.2s: 0 } }
-
-  layer date: text { content: "DECEMBER 18"; font: display; size: 120; weight: 800; tracking: 24; fill: "#f1ece2"
-    at: center; from: 0.5s
-    in: grow(1.25) + fade over 160ms ease outExpo
-    opacity: t < 1.5 ? 1 : 0 }
-  layer fmt: text { content: "FILMED FOR IMAX   ·   SHOT ON 65MM"; font: mono; size: 54; tracking: 10; fill: "#f1ece2"
-    at: center; from: 2.0s
-    in: fade over 80ms
-    opacity: t < 2.0 ? 1 : 0
-    transform: { scale: 1 + 0.03 * kickEnv } }
-
-  layer slate: text { content: "ONLY IN THEATERS"; font: display; size: 150; weight: 800; tracking: 14; fill: "#ffffff"
-    at: center; transform: { y: -20; scale: 1 + 0.05 * kickEnv }
-    from: 4.0s
-    in: grow(1.6) + fade over 220ms ease outExpo
-    filter: [ streak(0.5, 500, 0.8, "#ff6a4a"), glow(16, 0.4) ] }
-  layer rule: shape.rect { at: [560, 480]; w: 800; h: 3; fill: "#e2452f"
-    from: 4.3s; transform: { scaleX: keys{ 0s: 0; 0.6s: 1 ease outExpo } } }
-  layer tix: text { content: "GET TICKETS NOW"; font: body; size: 34; tracking: 16; fill: "#e2452f"
-    at: center; transform: { y: 120 }
-    from: 4.8s; in: fade over 300ms }
-
-  layer finish: adjustment { filter: [ grain(0.35, 1.4, 0.06), vignette(0.6), look("blockbuster", 0.4) ] }
+  // A live view moves inside the title. A warm base holds their thin edges.
+  layer afterglow: solid {
+    from: 96f; fill: "radial-gradient(ellipse at 50% 36%, #3b1007, #140908 34%, #030203 72%, #000000 100%)"
+    opacity: keys{ 0s: 0.95; 0.7s: 0.64 ease outCubic; 3.75s: 0.32 }
+  }
+  let scaleIn = keys{ 4s: 1.23; 4.42s: 1 ease outExpo; 7.9s: 0.97 ease outSine }
+  layer hotType: text {
+    at: center; fill: "#e9b077"
+    content: tr{ en: "RIFT"; fa: "گسل" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }; weight: 900; line: 1.9
+    size: tr{ en: 347; fa: 294 }; tracking: tr{ en: keys{ 4s: 30; 7.8s: 79 ease outSine }; fa: 0 }
+    transform: { y: tr{ en: -17; fa: -59 }; scale: scaleIn }
+    opacity: keys{ 0s: 0; 3.99s: 0; 4s: 0.6; 4.45s: 0.43; 7.8s: 0.4 }
+  }
+  layer stencil: text {
+    at: center; fill: "#ffffff"
+    content: tr{ en: "RIFT"; fa: "گسل" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }; weight: 900; line: 1.9
+    size: tr{ en: 347; fa: 294 }; tracking: tr{ en: keys{ 4s: 30; 7.8s: 79 ease outSine }; fa: 0 }
+    transform: { y: tr{ en: -17; fa: -59 }; scale: scaleIn }
+  }
+  layer fire: video {
+    from: 96f; for: 96f; startAt: 5.28s; speed: 0.8
+    src: "../06-vfx-and-3d-elements/vent-media/west.mp4"; matte: stencil; blend: screen
+    at: center; w: 3040; h: 1710; fit: cover; mirrorLayout: false
+    transform: { x: 596; y: -52 }
+    filter: [exposure(0.18), contrast(1.25), tritone("#270f05", "#ea5a1c", "#ffeac4")]
+  }
+  layer flare: adjustment { from: 96f; filter: [halation(12, 0.29, 0.54), streak(0.25, 340, 0.65, 29)] }
+  layer slate: text {
+    at: center; transform: { y: 158; scale: 1 + 0.017 * strike }
+    content: tr{ en: "ONLY IN THEATERS"; fa: "فقط در سینماها" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }; size: tr{ en: 45; fa: 56 }
+    line: 1.95; weight: 570; tracking: tr{ en: 11; fa: 0 }; fill: "#ffedd9"
+    opacity: keys{ 0s: 0; 4.46s: 0; 4.63s: 1 }
+  }
+  layer date: text {
+    at: center; transform: { y: 243 }
+    content: tr{ en: "DECEMBER 18"; fa: "۱۸ دسامبر" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }
+    size: tr{ en: 34; fa: 45 }; line: 1.92; weight: 550
+    tracking: tr{ en: 7; fa: 0 }; fill: "#fc9c65"
+    opacity: keys{ 0s: 0; 4.96s: 0; 5.26s: 1 ease outSine }
+  }
+  layer shutter: solid {
+    fill: "#000000"
+    opacity: keys{ 0s: 1; 0.25s: 0 ease outSine; 7.03s: 0; 7.82s: 1 ease inOutSine }
+  }
 }

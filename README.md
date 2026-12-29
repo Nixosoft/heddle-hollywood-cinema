@@ -8,6 +8,8 @@ The library holds **141 scenes** across nine categories, a standalone score, fiv
 
 ## Films to open in Studio
 
+[Rift](projects/03-trailer-cards/beat-synced-only-in-theaters-slate.heddlepack?raw=true) cuts from one lava fountain to two, then brings the eruption back inside the letters of a film title. Compare the two drum patterns in the [eight-second English and Persian timeline](projects/03-trailer-cards/beat-synced-only-in-theaters-slate.heddle) or try the [beat and matte exercise](projects/03-trailer-cards/rift-media/).
+
 [The Stain](projects/07-transitions-and-mattes/ink-matte.heddlepack) follows a letter from a rainy crossing to a reader in lamplight. Watch the ink run through the handwriting and expose the title. Open the [English and Persian timeline](projects/07-transitions-and-mattes/ink-matte.heddle) or follow the [matte exercise and credits](projects/07-transitions-and-mattes/stain-media/README.md). The cut runs 21 seconds with stereo field sound.
 
 [Across the Bay](projects/06-vfx-and-3d-elements/crane-shot-city.heddlepack) follows a crossing from San Francisco to Oakland after the 1906 earthquake. As the camera lifts, three moving film prints give way to a view from a kite. Study the [camera and sound edit](projects/06-vfx-and-3d-elements/crane-shot-city.heddle) or open the [shot guide and credits](projects/06-vfx-and-3d-elements/market-media/README.md). The 36-second film has English and Persian editions.
