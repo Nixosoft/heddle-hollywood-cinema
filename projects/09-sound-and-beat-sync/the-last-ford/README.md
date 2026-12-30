@@ -23,7 +23,7 @@ This is an original 85-second score in D major for seven sampled instruments. On
 
 ## Play and edit
 
-Open the pack in Heddle Studio 0.52.0 or later. The image is still cover art. Open Audio to work with the seven parts. The wood bus joins the guitar and piano in a small chamber. The air bus puts harp and strings in a hall.
+Open the pack in Heddle Studio 0.53.0. The image is still cover art. Open Audio to work with the seven parts. The wood bus joins the guitar and piano in a small chamber. The air bus puts harp and strings in a hall.
 
 The score is in 6/8. Count two groups of three. Each bar takes 2.5 seconds, with 48 dotted-quarter beats to the minute. In the source each pattern uses the same three quarter notes at 72 per minute. Every step in the outer angle brackets is a bar. In a six-part bar, a note with @3 lasts half the bar.
 
@@ -33,7 +33,7 @@ The cello takes the low A and C sharp while the guitar stays on the upper string
 
 Listen to the piano at 0:36 as F sharp moves up to G. With `.pedal()` the dampers clear the previous note. On the guitar `.pedal("1 1")` keeps the three notes of each group ringing together. The accompanying MIDI uses standard note numbers so another instrument can supply its own tuning.
 
-Try muting the strings from 50 seconds and bringing them back at 60 seconds. The same piano phrase changes character without any change in tempo. Dynamics come from note velocities and gain keys. The rhythmic parts share a clock and have no independent timing offsets or delay taps.
+Try muting the strings from 50 seconds and bringing them back at 60 seconds. The same piano phrase changes character without any change in tempo. Dynamics come from note velocities and gain keys. Every part uses `.humanize(0)` so that Heddle plays the written pulse and touch. On the quiet guitar D at 0:18, the same fingering now stays in tune with the much louder open D at the start. Keep the setting on if you edit the tempo.
 
 [Pattern notation](https://heddle.hiradnikoo.com/docs/?p=patterns) · [Heddle signal instruments](https://heddle.hiradnikoo.com/docs/?p=sound) · [Studio mixer](https://heddle.hiradnikoo.com/docs/?p=studio-05-sound-and-video#the-mixer)
 
@@ -128,7 +128,7 @@ scene "The Last Ford · The Far Bank" {
         [g2+4 d3+6 b3 d4 b3 d3+6] [g2+4 d3+6 b3 d4 b3 d3+6]
         [d3+6 a3 d4 fs4 d4 a3] [d3+6 a3 d4 e4@3] ~ ~
       >
-    """).s("cedar").velocity("0.63 0.41 0.37 0.41 0.34 0.36").pedal("1 1").channel(1).bpm(72,3)
+    """).s("cedar").velocity("0.63 0.41 0.37 0.41 0.34 0.36").pedal("1 1").channel(1).humanize(0).bpm(72,3)
     fx: [highpass(72), lowpass(freq: 2350)]
   }
 
@@ -181,7 +181,7 @@ scene "The Last Ford · The Far Bank" {
         [0.48 0.44 0.46 0.51 0.42 0.43] 0.44
         [0.4 0.39 0.4 0.46 0.39 0.31] [0.47 0.41 0.39 0.38 0.4 0.4]
         [0.41 0.35 0.35 0.34 0.3 0.31] 0.39 ~ ~ >
-    """).pedal().channel(2).bpm(72,3)
+    """).pedal().channel(2).humanize(0).bpm(72,3)
     fx: [highpass(85), eq(mid: -1.5dB, midFreq: 1880), lowpass(4050), reverb(size: 0.8, mix: 0.15)]
   }
 
@@ -204,7 +204,7 @@ scene "The Last Ford · The Far Bank" {
         d3 cs3 b2 g2 fs2 b2 a2 [a2@4 ~@2]
         g2 g2 d3 d2 ~ ~
       >
-    """).s("low").velocity(0.67).channel(3).bpm(72,3)
+    """).s("low").velocity(0.67).channel(3).humanize(0).bpm(72,3)
     fx: [highpass(48), lowpass(2200)]
   }
 
@@ -226,7 +226,7 @@ scene "The Last Ford · The Far Bank" {
         [a3-9,d4+2] [g3-12,d4+2] [fs3-6,d4+2] [[e3,cs4+2]@4 ~@2]
         d4+2 d4+2 a3-9 fs3-6 ~ ~
       >
-    """).s("mid").velocity(0.58).channel(4).bpm(72,3)
+    """).s("mid").velocity(0.58).channel(4).humanize(0).bpm(72,3)
     fx: [highpass(126), lowpass(3200)]
   }
 
@@ -247,7 +247,7 @@ scene "The Last Ford · The Far Bank" {
         [d5 fs5] [g5 e5] [d5 fs4-5] [e4@4 ~@2]
         ~!6
       >
-    """).s("high").velocity(0.59).channel(5).bpm(72,3)
+    """).s("high").velocity(0.59).channel(5).humanize(0).bpm(72,3)
     fx: [highpass(180), lowpass(3900)]
   }
 
@@ -256,7 +256,7 @@ scene "The Last Ford · The Far Bank" {
     sounds: { dark: "double-bass-bowed.hsignal" }
     bus: "air"; pan: 0.02
     gain: keys{ 0s: -55dB; 39.9s: -27dB; 47s: -19dB; 49.2s: -29dB; 51s: -18dB; 60s: -14dB; 63s: -12dB; 66s: -17dB; 69.6s: -40dB }
-    sequence: note("<~!16 e2 d2 g1 [a1@4 ~@2] d2 cs2 b1 g1 fs1 b1 a1 [a1@4 ~@2] ~!6>").s("dark").velocity(0.62).channel(7).bpm(72,3)
+    sequence: note("<~!16 e2 d2 g1 [a1@4 ~@2] d2 cs2 b1 g1 fs1 b1 a1 [a1@4 ~@2] ~!6>").s("dark").velocity(0.62).channel(7).humanize(0).bpm(72,3)
     fx: [highpass(32), lowpass(600)]
   }
 
@@ -275,7 +275,7 @@ scene "The Last Ford · The Far Bank" {
         ~ ~ [~@3 a4 d5 fs5] ~
         ~ ~ ~ [~@3 a4 e5 fs5] ~ ~
       >
-    """).s("glint").velocity("0.42 0.48 0.38").pedal().channel(6).bpm(72,3)
+    """).s("glint").velocity("0.42 0.48 0.38").pedal().channel(6).humanize(0).bpm(72,3)
     fx: [highpass(350), lowpass(5400)]
   }
 }
