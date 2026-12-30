@@ -8,6 +8,8 @@ The library holds **141 scenes** across nine categories, a standalone score, fiv
 
 ## Films to open in Studio
 
+[Iron Horizon · The Ascent](projects/03-trailer-cards/beat-synced-slate.heddlepack?raw=true) follows the sparks beneath a rocket to the edge of Earth. The [English and Persian scene](projects/03-trailer-cards/beat-synced-slate.heddle) uses four bars of drums and three recorded instruments. [Follow the cuts at 96 BPM](projects/03-trailer-cards/horizon-media/).
+
 [Rift](projects/03-trailer-cards/beat-synced-only-in-theaters-slate.heddlepack?raw=true) cuts from one lava fountain to two, then brings the eruption back inside the letters of a film title. Compare the two drum patterns in the [eight-second English and Persian timeline](projects/03-trailer-cards/beat-synced-only-in-theaters-slate.heddle) or try the [beat and matte exercise](projects/03-trailer-cards/rift-media/).
 
 [The Stain](projects/07-transitions-and-mattes/ink-matte.heddlepack) follows a letter from a rainy crossing to a reader in lamplight. Watch the ink run through the handwriting and expose the title. Open the [English and Persian timeline](projects/07-transitions-and-mattes/ink-matte.heddle) or follow the [matte exercise and credits](projects/07-transitions-and-mattes/stain-media/README.md). The cut runs 21 seconds with stereo field sound.
@@ -68,7 +70,7 @@ python3 scripts/generate-catalog.py
 
 `heddle live scene.heddle` opens a preview window that reloads on save. Heddle Studio can also open any `.heddle` file for live preview and editing.
 
-All 141 scenes, the components, both showcases and the standalone score pack pass `heddle validate` without errors or warnings on Heddle 0.52.0.
+All 141 scenes, the components, both showcases and the standalone score pack pass `heddle validate` without errors or warnings on Heddle 0.53.0.
 
 In [Equinox](projects/02-studio-idents/equinox.heddle), a camera pulls back from three brass hoops. Follow the `profile` points to see how the lathe cuts the bevels, then compare the keyframes on each hoop. The title stays fixed on screen while the camera moves. Use `--lang fa` to see how line height and spacing change for Persian.
 
