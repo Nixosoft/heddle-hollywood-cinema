@@ -8,6 +8,8 @@ The library holds **141 scenes** across nine categories, a standalone score, fiv
 
 ## Films to open in Studio
 
+[Freefall](projects/03-trailer-cards/countdown-five.heddlepack?raw=true) counts down from a passing aircraft to the last step off the ramp. In the [fifteen-second scene](projects/03-trailer-cards/countdown-five.heddle), the engine drops away just before the jump. [Edit the five cuts, score and bilingual titles](projects/03-trailer-cards/five-media/).
+
 [First Bloom](projects/03-trailer-cards/coming-soon-date.heddlepack?raw=true) follows a shaft of sunlight from a snowy canyon rim to a bee at the heart of a cactus flower. In the [fifteen-second scene](projects/03-trailer-cards/coming-soon-date.heddle), a soft matte brings the snowy rim back beneath the date. [Edit the English and Persian lettering](projects/03-trailer-cards/march-media/).
 
 [Iron Horizon · The Ascent](projects/03-trailer-cards/beat-synced-slate.heddlepack?raw=true) follows the sparks beneath a rocket to the edge of Earth. The [English and Persian scene](projects/03-trailer-cards/beat-synced-slate.heddle) uses four bars of drums and three recorded instruments. [Follow the cuts at 96 BPM](projects/03-trailer-cards/horizon-media/).
