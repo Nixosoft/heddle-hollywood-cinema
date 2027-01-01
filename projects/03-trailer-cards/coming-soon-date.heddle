@@ -1,16 +1,161 @@
 // @category 03-trailer-cards
-// @features type, shapes
-// @description COMING SOON date card with month lockup.
-heddle "0.47"
-using "@/components/film-look.heddle"
-
-scene "Coming Soon Date" {
+// @features release date, tr{} lettering, time-lapse, track matte, sampled chamber score
+// @description First Bloom. Follow the light from a snow-covered rim to the heart of a cactus flower.
+// Original film study. See march-media/README.md for the source credits and timing exercise.
+scene "First Bloom" {
   canvas: 1920x804
   fps: 24
-  duration: 4s
-  background: "#0b0c10"
-  layer eye: text { content: "COMING SOON"; font: mono; size: 24; fill: "#f0c36a"; at: center; tracking: 12; transform: { y: -90 }; in: fade over 300ms }
-  layer month: text { content: "MARCH"; font: display; size: 120; fill: "#f4efe4"; at: center; tracking: 16; in: rise(24) + fade over 500ms after 0.2s }
-  layer day: text { content: "21"; font: display; size: 64; fill: "#f0c36a"; at: center; transform: { y: 100 }; in: fade over 300ms after 0.8s }
-  use FilmLook(grainAmt: 0.16, vig: 0.4)
+  duration: 15s
+  seed: 321
+  background: "#000000"
+  lang: en
+  langs: [en, fa]
+  mark winter at 0s
+  mark shadow at 54f
+  mark sunrise at 108f
+  mark bee at 198f
+  mark flower at 234f
+  mark date at 252f
+
+  // Five bars, four beats to a bar. Each quarter note is eighteen frames.
+  audio {
+    rate: 48000; channels: 2
+    bus "rim" { fx: [space(room: "hall", mix: 0.37)] }
+    bus "near" { fx: [space(room: "chamber", mix: 0.18)] }
+    master { loudness: -17LUFS; truePeak: -2.8dBTP; limiter: true }
+  }
+  // Three high notes hang in the cold air. The flute answers as the light turns.
+  layer drops: audio {
+    sounds: { gut: "march-media/concert-harp.hsignal" }
+    sequence: note("""
+      < [~ b3 fs4 e4] [d4@2 ~ a4] [fs4@2 d4 a3]
+        [g3 d4 b4 a4] [[d4,a4] fs5 ~@2] >
+    """).s("gut").pedal("1 1").velocity(0.55).humanize(0).bpm(80)
+    bus: "near"; pan: -0.21
+    gain: keys{ 0s: -5dB; 3s: -5dB; 4.46s: -8dB; 9s: -6dB; 11.2s: -3dB; 13s: -5dB }
+    fadeOut: 1.8s
+  }
+  layer canyon: audio {
+    sounds: { ground: "march-media/cellos.hsignal" }
+    sequence: note("<b2 [g2@2 a2@2] d3 [g2@2 a2@2] [d2@3 ~]>")
+      .s("ground").velocity(0.55).humanize(0).bpm(80)
+    bus: "rim"; pan: -0.08
+    gain: keys{ 0s: -42dB; 1.45s: -15dB; 3.5s: -11dB; 5.94s: -7dB; 6.6s: -11dB; 8.25s: -16dB; 11.9s: -9dB; 13.8s: -12dB }
+    fadeOut: 1.7s
+  }
+  layer warmth: audio {
+    sounds: { bow: "march-media/violas.hsignal" }
+    sequence: note("<~ [d4 e4@3] [fs4@3 d4] [b3@2 cs4@2] [d4@3 ~]>")
+      .s("bow").velocity(0.51).humanize(0).bpm(80)
+    bus: "rim"; pan: 0.2
+    gain: keys{ 3s: -23dB; 4.5s: -12dB; 6s: -10dB; 8.18s: -17dB; 10.1s: -16dB; 12s: -9dB; 13.9s: -15dB }
+    fadeOut: 1.85s
+  }
+  layer breath: audio {
+    sounds: { silver: "march-media/flute.hsignal" }
+    sequence: note("<~ [~@2 a4 b4] [d5@2 a4@2] [~ g4 a4@2] [fs4@2 ~@2]>")
+      .s("silver").velocity(0.56).humanize(0).bpm(80)
+    bus: "rim"; pan: 0.09
+    gain: keys{ 4.48s: -15dB; 5.53s: -13dB; 6.7s: -10dB; 8.4s: -15dB; 10.5s: -12dB; 11.94s: -11dB; 13.37s: -17dB }
+    fadeOut: 1.75s
+  }
+
+  // Keep the tip of the rock in the middle of the frame across the first cut.
+  layer needle: video {
+    src: "march-media/spire.mp4"; startAt: 0.5s; for: 54f
+    at: center; fit: cover; w: 2056; h: 1156; mirrorLayout: false
+    transform: { y: 73; scale: keys{ 0s: 1.17; 2.25s: 1.04 ease outSine } }
+    filter: [levels(0.37,0.85,0.8,0,1), tint("#001e3d","#e1edf3",1)]
+  }
+  layer mountain: video {
+    src: "march-media/squall.mp4"; startAt: 0.48s; speed: 3.9; from: 54f; for: 54f
+    at: center; fit: cover; w: 2832; h: 1593; mirrorLayout: false
+    transform: { x: 457; y: 313; scale: keys{ 0s: 1.03; 2.25s: 1.14 ease inSine } }
+    filter: [contrast(1.38), tint("#071122","#dfcdd0",0.66), exposure(-0.26)]
+  }
+  layer daylight: video {
+    src: "march-media/rim.mp4"; startAt: 0.5s; speed: 2.6; from: 108f; for: 90f
+    at: center; fit: cover; w: 2136; h: 1202; mirrorLayout: false
+    transform: { y: 145; scale: keys{ 0s: 1.16; 3.75s: 1 ease outSine } }
+    filter: [saturate(0.82), exposure(0.24)]
+  }
+  layer spines: video {
+    src: "march-media/spines.mp4"; startAt: 0.5s; from: 198f; for: 36f
+    at: center; w: 2750; h: 1546; fit: cover; mirrorLayout: false
+    transform: { x: -162; y: 158; scale: keys{ 0s: 1; 1.5s: 1.13 ease inSine } }
+    filter: [hue(39), saturate(0.61), contrast(1.32), exposure(-0.32)]
+  }
+  layer petals: video {
+    src: "march-media/bee.mp4"; startAt: 0.74s; from: 234f; for: 126f
+    at: center; w: 2254; h: 1268; fit: cover; mirrorLayout: false
+    transform: { x: -109; y: 49; scale: keys{ 0s: 1.34; 5.25s: 1.19 ease outSine } }
+    filter: [hue(44), saturate(0.64), contrast(1.16), exposure(-0.07)]
+  }
+  // Bring the ridgeline into the shadow of the flower through a soft matte.
+  layer dusk: solid {
+    from: 234f
+    fill: "linear-gradient(90deg, #050810ff 0%, #090915fc 29%, #100918c6 44%, #1d0d1814 66%, #22101b00 100%)"
+  }
+  layer valley: solid {
+    from: 234f
+    fill: "radial-gradient(ellipse at 26% 112%, #ffffffff, #ffffff00 63%)"
+  }
+  layer memory: video {
+    src: "march-media/rim.mp4"; startAt: 2.2s; from: 234f; for: 126f
+    at: center; w: 1920; h: 1080; fit: cover; mirrorLayout: false
+    transform: { y: 135 }
+    matte: valley; blend: screen; opacity: keys{ 0s: 0; 2.25s: 0.44 ease outSine; 4s: 0.35 }
+    filter: [saturate(0.62)]
+  }
+  layer vignette: adjustment { filter: [vignette(0.48), grain(0.1,1.3)] }
+
+  layer shade: solid {
+    fill: "radial-gradient(ellipse at 50% 44%, #0b0605c9, #05060a00 72%)"
+    opacity: keys{ 0s: 0; 4.5s: 0; 5.1s: 1; 7.8s: 1; 8.23s: 0 }
+  }
+  layer film: text {
+    at: center; content: tr{ en: "FIRST BLOOM"; fa: "نخستین شکوفه" }
+    font: tr{ en: "march-media/CormorantGaramond.ttf"; fa: "Noto Sans Arabic" }
+    weight: 560; size: tr{ en: 170; fa: 132 }; line: 1.9; fill: "#fff0d1"
+    tracking: tr{ en: keys{ 4.5s: 5; 8.25s: 18 ease outSine }; fa: 0 }
+    transform: { y: tr{ en: -16; fa: -46 } }
+    filter: [dropShadow(0,5,24,"#100809d8")]
+    opacity: keys{ 0s: 0; 4.63s: 0; 5.45s: 1 ease inOutSine; 7.54s: 1; 8.15s: 0 ease inSine }
+  }
+
+  // Leave the right side to the bee in both editions. Separate lines keep the date unambiguous.
+  layer month: text {
+    at: center; mirrorLayout: false
+    content: tr{ en: "MARCH"; fa: "مارس" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }
+    size: tr{ en: 57; fa: 76 }; line: 1.96; weight: 500; fill: "#f8d3b1"
+    tracking: tr{ en: keys{ 9.75s: 13; 14.6s: 24 ease outSine }; fa: 0 }
+    transform: { x: -477; y: tr{ en: -197; fa: -208 } }
+    opacity: keys{ 0s: 0; 9.9s: 0; 10.57s: 1 ease inOutSine }
+  }
+  layer day: text {
+    at: center; mirrorLayout: false
+    content: tr{ en: "21"; fa: "۲۱" }
+    font: tr{ en: "march-media/BodoniModa.ttf"; fa: "Noto Sans Arabic" }
+    weight: tr{ en: 440; fa: 340 }; size: tr{ en: 302; fa: 284 }; line: 1.8
+    fill: "#fff1d7"; tracking: tr{ en: -5; fa: 0 }
+    transform: {
+      x: -477
+      y: keys{ 10.48s: 76; 11.41s: 37 ease outCubic }
+    }
+    opacity: keys{ 0s: 0; 10.5s: 0; 11.1s: 1 ease inOutSine }
+  }
+  layer release: text {
+    at: center; mirrorLayout: false
+    content: tr{ en: "COMING SOON"; fa: "به‌زودی" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }
+    weight: 510; size: tr{ en: 30; fa: 45 }; line: 2
+    tracking: tr{ en: 8; fa: 0 }; fill: "#ffd8c2"
+    transform: { x: -477; y: 204 }
+    opacity: keys{ 0s: 0; 11.33s: 0; 11.96s: 1 ease inOutSine }
+  }
+  layer black: solid {
+    fill: "#000000"
+    opacity: keys{ 0s: 1; 0.72s: 0 ease outSine; 13.8s: 0; 14.83s: 1 ease inOutSine }
+  }
 }

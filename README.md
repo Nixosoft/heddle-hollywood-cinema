@@ -8,6 +8,8 @@ The library holds **141 scenes** across nine categories, a standalone score, fiv
 
 ## Films to open in Studio
 
+[First Bloom](projects/03-trailer-cards/coming-soon-date.heddlepack?raw=true) follows a shaft of sunlight from a snowy canyon rim to a bee at the heart of a cactus flower. In the [fifteen-second scene](projects/03-trailer-cards/coming-soon-date.heddle), a soft matte brings the snowy rim back beneath the date. [Edit the English and Persian lettering](projects/03-trailer-cards/march-media/).
+
 [Iron Horizon · The Ascent](projects/03-trailer-cards/beat-synced-slate.heddlepack?raw=true) follows the sparks beneath a rocket to the edge of Earth. The [English and Persian scene](projects/03-trailer-cards/beat-synced-slate.heddle) uses four bars of drums and three recorded instruments. [Follow the cuts at 96 BPM](projects/03-trailer-cards/horizon-media/).
 
 [Rift](projects/03-trailer-cards/beat-synced-only-in-theaters-slate.heddlepack?raw=true) cuts from one lava fountain to two, then brings the eruption back inside the letters of a film title. Compare the two drum patterns in the [eight-second English and Persian timeline](projects/03-trailer-cards/beat-synced-only-in-theaters-slate.heddle) or try the [beat and matte exercise](projects/03-trailer-cards/rift-media/).
