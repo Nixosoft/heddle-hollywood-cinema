@@ -1,21 +1,215 @@
 // @category 03-trailer-cards
-// @features seq, type, shapes
-// @description Trailer countdown 5 to 1 with a final title hit.
-heddle "0.47"
-using "@/components/film-look.heddle"
-
-scene "Countdown Five" {
-  canvas: 1920x1080
-  fps: 24
-  duration: 6s
-  background: "#08090c"
-  seq {
-    clip 1s { layer n: text { content: "5"; font: display; size: 260; fill: "#f4efe4"; at: center; in: pop(1.2) + fade over 200ms } }
-    clip 1s { layer n: text { content: "4"; font: display; size: 260; fill: "#f4efe4"; at: center; in: pop(1.2) + fade over 200ms } }
-    clip 1s { layer n: text { content: "3"; font: display; size: 260; fill: "#f4efe4"; at: center; in: pop(1.2) + fade over 200ms } }
-    clip 1s { layer n: text { content: "2"; font: display; size: 260; fill: "#f4efe4"; at: center; in: pop(1.2) + fade over 200ms } }
-    clip 1s { layer n: text { content: "1"; font: display; size: 260; fill: "#f0c36a"; at: center; in: pop(1.2) + fade over 200ms } }
-    clip 1s { layer n: text { content: "TONIGHT"; font: display; size: 96; fill: "#f4efe4"; at: center; tracking: 14 } }
+// @features seq, slow motion, frame cuts, multilingual type, instrument patterns, field sound
+// @description Freefall. Five seconds at the door, then the camera falls away.
+// Independent film study. The camera and instrument credits are in five-media/README.md.
+// Each digit has the same one-second move. The red index drops one notch at each cut.
+component Count(west: text, east: text, level: number) {
+  layer shade: solid {
+    fill: "linear-gradient(90deg, #020c13f5 0%, #04121bed 15%, #061720aa 28%, #03101a00 58%)"
+    mirrorLayout: false
   }
-  use FilmLook(grainAmt: 0.18, vig: 0.42)
+  layer numeral: text {
+    content: tr{ en: west; fa: east }
+    at: center; mirrorLayout: false; line: 1.94
+    font: tr{ en: "display"; fa: "Noto Sans Arabic" }
+    size: tr{ en: 490; fa: 433 }; weight: 660; fill: "#f8ebcf"
+    transform: {
+      x: -559; y: tr{ en: 199; fa: 119 }
+      scale: keys{ 0s: 1.16; 0.24s: 1 ease outCubic; 1s: 0.96 ease outSine }
+    }
+    opacity: keys{ 0s: 1; 0.84s: 1; 1s: 0.08 ease inSine }
+  }
+  layer rail: shape.rect {
+    at: center; w: 2; h: 350; fill: "#fff1db75"; mirrorLayout: false
+    transform: { x: -786 }
+  }
+  layer index: shape.rect {
+    at: center; w: 22; h: 70; fill: "#ff553e"; mirrorLayout: false
+    transform: { x: -786; y: level }
+  }
+}
+
+scene "Freefall" {
+  canvas: 1920x804
+  fps: 24
+  duration: 15s
+  seed: 504
+  background: "#04090d"
+  lang: en
+  langs: [en, fa]
+  mark count at 0s
+  mark exit at 5s
+  mark trail at 8s
+  mark formation at 10s
+  mark hold at 13s
+
+  // One pattern step spans two beats at 120 BPM. Each step takes 24 frames.
+  audio {
+    rate: 48000; channels: 2
+    bus "cabin" { fx: [space(room: "chamber", mix: 0.11)] }
+    bus "air" { fx: [space(room: "hall", mix: 0.34)] }
+    master { loudness: -17LUFS; truePeak: -2.7dBTP; limiter: true }
+  }
+  layer heartbeat: audio {
+    sounds: { skin: "five-media/orchestral-bass-drum.hsignal" }
+    sequence: s("<skin skin skin skin skin skin ~ ~ skin ~ skin ~ ~ ~ ~>")
+      .velocity(0.76).humanize(0).bpm(120,2)
+    bus: "cabin"
+    gain: keys{ 0s: -7dB; 3s: -5dB; 4s: -3dB; 4.78s: -39dB; 5s: -1dB; 7s: -7dB; 10s: -3dB }
+  }
+  // Signed cents balance the exposed notes of these particular recordings.
+  layer latch: audio {
+    sounds: { pluck: "five-media/cello-plucked.hsignal" }
+    sequence: note("<d3+7 d3+9 [f3 d3+9] [e3+8 a2] d3+9 ~!10>")
+      .s("pluck").velocity(0.68).humanize(0).bpm(120,2)
+    bus: "cabin"; pan: -0.1
+    gain: keys{ 0s: 0dB; 1s: -1dB; 2s: -4dB; 4.1s: -4dB; 4.67s: -49dB }
+  }
+  // The sound dies before the last step. The next breath starts outside the plane.
+  layer engine: audio {
+    src: "five-media/cabin.flac"; for: 4.9s; startAt: 0.12s
+    gain: keys{ 0s: -21dB; 0.16s: 0dB; 2.26s: 0dB; 3.91s: 6dB; 4.23s: 2dB; 4.68s: -53dB }
+    fx: [highpass(85), lowpass(3300)]; fadeOut: 0.28s
+  }
+  layer slipstream: audio {
+    src: "five-media/air.flac"; from: 5s; for: 5.1s; startAt: 1.64s
+    gain: keys{ 0s: -26dB; 0.2s: -17dB; 0.91s: -18dB; 1.63s: -21dB; 2.9s: -22dB; 3.1s: -18dB; 4.72s: -33dB }
+    fx: [highpass(110), lowpass(4100)]; fadeIn: 0.05s; fadeOut: 0.45s
+  }
+  layer lower: audio {
+    sounds: { low: "five-media/cellos.hsignal" }
+    sequence: note("<d2@4 ~ bb2@2 c3 d3 c3 f2@2 [f2,c3]@2 ~>")
+      .s("low").velocity(0.65).humanize(0).bpm(120,2)
+    bus: "air"; pan: -0.18
+    gain: keys{ 0s: -26dB; 1.7s: -16dB; 3.92s: -10dB; 4.45s: -43dB; 4.96s: -31dB; 5.2s: -7dB; 9.42s: -5dB; 10.8s: -6dB; 13.82s: -9dB }
+    fadeOut: 1.94s
+  }
+  layer upper: audio {
+    sounds: { bow: "five-media/violas.hsignal" }
+    sequence: note("<~!5 f3@2 g3-14 a3-8 g3-14 a3-8@2 [a3-8,c4]@2 ~>")
+      .s("bow").velocity(0.6).humanize(0).bpm(120,2)
+    bus: "air"; pan: 0.26
+    gain: keys{ 5s: -13dB; 6.61s: -9dB; 8.75s: -11dB; 10.3s: -8dB; 11.8s: -7dB; 12.35s: -12dB }
+    fadeOut: 2.1s
+  }
+  layer call: audio {
+    sounds: { brass: "five-media/french-horn.hsignal" }
+    sequence: note("<~!5 [~ f3+7] bb3 c4 d4@2 c4 a3 f3+4@2 ~>")
+      .s("brass").velocity(0.64).humanize(0).bpm(120,2)
+    bus: "air"; pan: 0.06
+    gain: keys{ 5.5s: -13dB; 6.83s: -6dB; 8.41s: -3dB; 9.87s: -6dB; 10.9s: -6dB; 12.12s: -9dB; 13.8s: -18dB }
+    fadeOut: 1.8s
+  }
+
+  // Each startAt is a source time. Speed changes how much of the footage a clip uses.
+  // The first five clips are exactly the same length on the timeline.
+  seq {
+    clip 1s {
+      layer shadow: video {
+        src: "five-media/plane.mp4"; startAt: 0.36s; speed: 0.404
+        at: center; w: 2064; h: 1161; fit: cover; mirrorLayout: false
+        transform: { x: 70; y: 58 }
+        filter: [contrast(1.17), tint("#031927","#f2e8d6",0.58)]
+      }
+      use Count(west: "5", east: "۵", level: -140)
+    }
+    clip 1s {
+      layer gauge: video {
+        src: "five-media/glove.mp4"; startAt: 0.05s; speed: 0.45
+        at: center; w: 2896; h: 1629; fit: cover; mirrorLayout: false
+        transform: { x: 470; y: -198; scale: keys{ 0s: 1; 1s: 1.1 } }
+        filter: [contrast(1.19), exposure(0.58), tint("#031926","#eed7b6",0.42)]
+      }
+      use Count(west: "4", east: "۴", level: -70)
+    }
+    clip 1s {
+      layer lip: video {
+        src: "five-media/hatch.mp4"; startAt: 0.14s; speed: 0.84
+        at: center; w: 2304; h: 1296; fit: cover; mirrorLayout: false
+        transform: { x: 130; y: 209 }
+        filter: [contrast(1.2), exposure(-0.1), tint("#071b27","#fff2d6",0.48)]
+      }
+      use Count(west: "3", east: "۳", level: 0)
+    }
+    clip 1s {
+      layer visor: video {
+        src: "five-media/ramp.mp4"; startAt: 0.073s; speed: 0.41
+        at: center; w: 3328; h: 1872; fit: cover; mirrorLayout: false
+        transform: { x: 480; y: 404; scale: keys{ 0s: 1.1; 1s: 1 ease outSine } }
+        filter: [contrast(1.1), exposure(0.24), tint("#071b28","#ffe1ba",0.46)]
+      }
+      use Count(west: "2", east: "۲", level: 70)
+    }
+    clip 1s {
+      layer step: video {
+        src: "five-media/ramp.mp4"; startAt: 0.75s; speed: 0.46
+        at: center; w: 2448; h: 1377; fit: cover; mirrorLayout: false
+        transform: { x: 239; y: -25 }
+        filter: [contrast(1.16), tint("#031824","#f8e9d3",0.37)]
+      }
+      use Count(west: "1", east: "۱", level: 140)
+    }
+
+    // The last pulse opens the whole picture. Let the camera roll before the second cut.
+    clip 3s {
+      layer leave: video {
+        src: "five-media/clear.mp4"; startAt: 0.68s; speed: 0.805
+        at: center; w: 1920; h: 1080; fit: cover; mirrorLayout: false
+        transform: { y: keys{ 0s: 118; 1.2s: 135 ease outSine; 3s: 86 } }
+        filter: [grayscale(1), levels(0.37,0.94,1.49,0,1), tint("#010a10","#fffae8",1)]
+      }
+    }
+    clip 2s {
+      layer chase: video {
+        src: "five-media/turn.mp4"; startAt: 0.35s; speed: 2.18
+        at: center; w: 2072; h: 1166; fit: cover; mirrorLayout: false
+        transform: { y: 75; scale: keys{ 0s: 1; 2s: 1.26 ease inSine } }
+        filter: [contrast(1.18), exposure(-0.17), saturate(0.87)]
+      }
+    }
+    clip 5s {
+      layer fly: video {
+        src: "five-media/link.mp4"; startAt: 0.88s; speed: 0.804
+        at: center; w: 1920; h: 1080; fit: cover; mirrorLayout: false
+        transform: { y: keys{ 0s: -138; 2.5s: -119 ease inOutSine; 5s: -97 }; scale: keys{ 0s: 1; 5s: 1.025 ease outSine } }
+        filter: [contrast(1.17), saturate(0.93), exposure(-0.12)]
+      }
+    }
+  }
+  layer grain: adjustment { filter: [vignette(0.52), grain(0.09,1.2)] }
+
+  layer landing: solid {
+    from: 10s
+    fill: "linear-gradient(180deg, #040c1600 0%, #020f1a15 29%, #041321d2 60%, #03101cf5 86%, #02080dff 100%)"
+  }
+  layer title: text {
+    content: tr{ en: "FREEFALL"; fa: "سقوط آزاد" }
+    font: tr{ en: "display"; fa: "Noto Sans Arabic" }
+    at: center; line: 1.92; size: tr{ en: 185; fa: 136 }; weight: 710; fill: "#fff1d7"
+    tracking: tr{ en: keys{ 10.64s: 8; 11.64s: 21 ease outCubic; 15s: 38 ease outSine }; fa: 0 }
+    transform: {
+      y: tr{ en: 201; fa: 161 }
+      scale: keys{ 10.64s: 1.13; 11.14s: 1 ease outExpo }
+    }
+    opacity: keys{ 0s: 0; 10.64s: 0; 10.94s: 1 }
+    filter: [dropShadow(0,8,24,"#020610e0")]
+  }
+  layer date: text {
+    content: tr{ en: "TONIGHT"; fa: "امشب" }
+    font: tr{ en: "body"; fa: "Noto Sans Arabic" }; line: 2
+    at: center; size: tr{ en: 38; fa: 52 }; weight: 640; fill: "#ff8267"
+    tracking: tr{ en: 14; fa: 0 }
+    transform: { y: 257 }
+    opacity: keys{ 0s: 0; 11.55s: 0; 11.95s: 1 ease outCubic }
+  }
+  layer credit: text {
+    at: center; lang: "en"; font: body; size: 23; line: 1.6; fill: "#c2cbcd"
+    content: "The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement."
+    transform: { y: 339 }
+    opacity: keys{ 0s: 0; 10.6s: 0; 11.1s: 0.92 }
+  }
+  layer shutter: solid {
+    fill: "#000000"
+    opacity: keys{ 0s: 1; 0.22s: 0 ease outSine; 4.78s: 0; 4.95s: 1; 4.99s: 1; 5s: 0; 13.86s: 0; 14.83s: 1 ease inOutSine }
+  }
 }
